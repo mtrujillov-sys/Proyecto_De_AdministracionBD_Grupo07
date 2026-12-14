@@ -1,8 +1,8 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@{ ViewData["Title"] = "Panel principal"; }
+<h2>Panel principal</h2>
+<p>Bienvenido, administrador general.</p>
+<div class="row g-4">
+    <div class="col-md-4"><div class="tarjeta"><h3>Periodos</h3><p>Crea semestres y reutiliza categorías anteriores.</p><a class="btn btn-primary" asp-controller="Periodos" asp-action="Index">Ver</a></div></div>
+    <div class="col-md-4"><div class="tarjeta"><h3>Categorías</h3><p>Define los tipos de documento de cada periodo.</p><a class="btn btn-primary" asp-controller="Categorias" asp-action="Index">Ver</a></div></div>
+    <div class="col-md-4"><div class="tarjeta"><h3>Documentos</h3><p>Consulta y sube los documentos de tutorías.</p><a class="btn btn-primary" asp-controller="Documentos" asp-action="Index">Ver</a></div></div>
 </div>
