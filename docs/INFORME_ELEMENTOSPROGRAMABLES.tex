@@ -1,0 +1,2710 @@
+% !TeX program = pdflatex
+% Plantilla institucional editable — UTEQ 
+% Compatible con Overleaf usando pdfLaTeX (compilador predeterminado).
+\documentclass[12pt,a4paper,oneside]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+% NewTX es una fuente tipo Times compatible con pdfLaTeX y Overleaf.
+% Para la fuente exacta Times New Roman sería necesario usar XeLaTeX.
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[a4paper,top=2.25cm,bottom=2.2cm,left=2.4cm,right=2.2cm,headheight=28pt]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\definecolor{azul}{HTML}{122A46}
+\definecolor{azulmedio}{HTML}{254B71}
+\definecolor{turquesa}{HTML}{008D95}
+\definecolor{dorado}{HTML}{E2B45E}
+\definecolor{tint}{HTML}{F3F7FA}
+\definecolor{gris}{HTML}{566579}
+\definecolor{borde}{HTML}{D8E2EB}
+\definecolor{codigo}{HTML}{F7F9FC}
+\definecolor{verdeorcid}{HTML}{A6CE39}
+% =================== DATOS EDITABLES ===================
+\newcommand{\universidad}{UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}
+\newcommand{\facultad}{FACULTAD DE CIENCIAS DE LA COMPUTACIÓN Y DISEÑOS DIGITALES}
+\newcommand{\carrera}{CARRERA DE INGENIERÍA DE SOFTWARE}
+\newcommand{\materia}{Administración de Base de Datos}
+\newcommand{\tema}{Informe técnico: elementos programables del Repositorio de Tutorías}
+\newcommand{\estudiante}{Kamila Calle\newline Roselyn Sánchez\newline Mayummy Trujillo}
+\newcommand{\docente}{Cordero Bazurto Jose Steven}
+\newcommand{\orcidkamila}{0000-0000-0000-0000}
+\newcommand{\orcidroselyn}{0000-0000-0000-0000}
+\newcommand{\orcidmayummy}{0000-0000-0000-0000} % Reemplace con su ORCID real
+\newcommand{\curso}{Quinto nivel — Paralelo A — Grupo 07}
+\newcommand{\fechaentrega}{15 de diciembre de 2026}
+\newcommand{\lugar}{Quevedo -- Ecuador}
+\newcommand{\anio}{2026}
+% Colocar el escudo en logos/logo-uteq.png (carpeta logos junto al .tex).
+% Si no existe, se muestra un monograma decorativo.
+\newcommand{\logoinstitucional}{%
+  \IfFileExists{logos/logo-uteq.png}{\includegraphics[height=3.1cm,keepaspectratio]{logos/logo-uteq.png}}{%
+    \begin{tikzpicture}\draw[turquesa,line width=1.5pt] (0,0) circle (1.12);
+    \node[font=\bfseries\Large,text=azul] at (0,0) {UTEQ};\end{tikzpicture}}}
+\newcommand{\orcidperfil}[1]{\href{https://orcid.org/#1}{\tikz[baseline=-0.15em]{\node[circle,fill=verdeorcid,inner sep=1.8pt,text=white,font=\sffamily\bfseries\scriptsize]{iD};}\enspace\textcolor{black}{#1}}}
+% Numeraciones con punto final: 1. Introducción / 2.1. Objetivo general
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
+\hypersetup{unicode=true,colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black,pdftitle={\tema},pdfauthor={Kamila Calle, Roselyn Sánchez, Mayummy Trujillo}}
+\addto\captionsspanish{\renewcommand{\contentsname}{Contenido}\renewcommand{\listfigurename}{Índice de figuras}\renewcommand{\listtablename}{Índice de tablas}}
+\titleformat{\section}{\Large\bfseries\color{black}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{black}}{\thesubsection}{0.75em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{black}}{\thesubsubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{19pt}{10pt}
+\titlespacing*{\subsection}{0pt}{13pt}{5pt}
+\titlecontents{section}[0em]{\vspace{4pt}\bfseries\color{black}}{\contentslabel{2.2em}}{}{\titlerule*[0.6pc]{.}\contentspage}
+\captionsetup{font=small,labelfont={bf,color=black},labelsep=period}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textbf{UTEQ}\enspace|\enspace Ingeniería de Software}
+\fancyhead[R]{\small Informe académico}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{borde}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\footrulewidth}{0pt}
+\newtcolorbox{destacado}[1][]{enhanced,breakable,colback=tint,colframe=borde,boxrule=.6pt,arc=2mm,
+  borderline west={3pt}{0pt}{turquesa},left=13pt,right=11pt,top=9pt,bottom=9pt,#1}
+\newtcolorbox{resultado}[1][]{enhanced,breakable,colback=white,colframe=turquesa!55,boxrule=.75pt,arc=2mm,
+ title={\bfseries Resultado o hallazgo},coltitle=black,colbacktitle=tint,#1}
+\lstdefinestyle{estiloUTEQ}{backgroundcolor=\color{codigo},basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{black}\bfseries,commentstyle=\color{black}\itshape,
+  stringstyle=\color{black},numbers=left,numberstyle=\tiny\color{black},
+  numbersep=10pt,stepnumber=1,frame=single,rulecolor=\color{borde},framesep=8pt,
+  breaklines=true,breakatwhitespace=false,showstringspaces=false,tabsize=2,
+  keepspaces=true,columns=fullflexible,captionpos=b,xleftmargin=7pt,xrightmargin=3pt}
+\lstset{style=estiloUTEQ}
+\renewcommand{\lstlistingname}{Código}
+\renewcommand{\lstlistlistingname}{Índice de códigos}
+% Recuadro para una fotografía aún no disponible. Sustituir por \includegraphics.
+\newcommand{\imagenplaceholder}[1]{\begin{tikzpicture}
+ \node[draw=borde,fill=tint,rounded corners=3pt,minimum width=.89\linewidth,
+ minimum height=5.4cm,align=center,text=black,font=] {\Large\bfseries Evidencia fotográfica\\[6pt]\normalsize #1\\[7pt]\small Reemplazar con \texttt{\textbackslash includegraphics}};
+ \end{tikzpicture}}
+\lstset{literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1}
+\usepackage{url}
+\usepackage{float}
+\begin{document}
+% ========================= PORTADA =========================
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[azul] (current page.north west) rectangle ([yshift=-1.05cm]current page.north east);
+  \fill[turquesa] ([yshift=-1.05cm]current page.north west) rectangle ([yshift=-1.12cm]current page.north east);
+  \fill[azul] ([yshift=1.05cm]current page.south west) rectangle (current page.south east);
+  \fill[dorado] ([xshift=1.8cm,yshift=1.05cm]current page.south west) rectangle
+  ([xshift=5.7cm,yshift=1.12cm]current page.south west);
+\end{tikzpicture}
+\vspace*{0.35cm}
+\begin{center}
+\logoinstitucional\\[0.55cm]
+{\normalsize\bfseries\color{black}\universidad}\\[0.16cm]
+{\small\color{black}\facultad}\\[0.12cm]
+{\small\bfseries\color{black}\carrera}
+\end{center}
+\vspace{1.25cm}
+\begin{center}
+{\small\bfseries\color{black}\MakeUppercase{INFORME ACADÉMICO}}\\[0.48cm]
+{\fontsize{23}{27}\selectfont\bfseries\color{black}\tema}\\[0.65cm]
+{\color{dorado}\rule{3.7cm}{2pt}}\\[0.35cm]
+{\large\color{black}\materia}
+\end{center}
+\vfill
+\begin{tcolorbox}[colback=tint,colframe=borde,arc=2mm,boxrule=.7pt,left=15pt,right=15pt,top=12pt,bottom=12pt]
+% Ambas columnas centradas verticalmente para alinear etiqueta y valor.
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}m{3.1cm}>{\raggedright\arraybackslash}m{10.7cm}@{}}
+Estudiantes: & \estudiante\\
+ORCID: & \orcidperfil{\orcidkamila}\\ & \orcidperfil{\orcidroselyn}\\ & \orcidperfil{\orcidmayummy}\\
+Docente: & \docente\\
+Curso: & \curso\\
+Entrega: & \fechaentrega
+\end{tabular}
+\end{tcolorbox}
+\vspace{0.65cm}
+\begin{center}{\bfseries\color{black}\lugar\quad |\quad\anio}\end{center}
+\vspace{0.35cm}
+\end{titlepage}
+% ========================= PRELIMINARES =========================
+\pagenumbering{roman}
+\setcounter{page}{1}
+\setcounter{tocdepth}{2}\tableofcontents
+\clearpage
+% Activar estos índices si el documento contiene varias figuras o tablas:
+% \listoffigures\clearpage
+% \listoftables\clearpage
+% \lstlistoflistings\clearpage
+\pagenumbering{arabic}
+% ========================= CUERPO DEL INFORME =========================
+
+\section{Introducción}
+Este informe documenta 50 elementos programables de PostgreSQL aplicados al proyecto Repositorio de Tutorías, alojado en Supabase~\cite{supabase}: funciones, disparadores, cursores, vistas y procedimientos almacenados escritos en PL/pgSQL~\cite{plpgsql}.
+
+
+\section{Objetivos}
+Objetivo general: implementar elementos programables en Supabase para automatizar operaciones y aplicar las reglas de negocio del proyecto.
+
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item Crear 10 funciones y 10 disparadores para calcular y validar información.
+\item Aplicar 10 cursores al procesamiento secuencial de registros.
+\item Construir 10 vistas y 10 procedimientos para reportes y procesos.
+\item Probar cada elemento y registrar la evidencia.
+\end{itemize}
+
+\section{Descripción del proyecto integrador}
+Repositorio de Tutorías es una aplicación web (.NET MVC con PostgreSQL) para organizar documentos de tutorías. Gestiona periodos académicos y categorías documentales (RF-01), facultades, carreras y usuarios (RF-02), y documentos de los tutores (RF-03).
+
+
+\section{Configuración de la base de datos en Supabase}
+Se creó el proyecto en Supabase y se migró la estructura del proyecto con sus tablas, claves y restricciones. Los elementos se crearon y probaron en el SQL Editor.
+
+Proyecto Supabase: \url{https://supabase.com/dashboard/project/tsnkrsvnhdcizmrrqtve/sql}
+
+Repositorio GitHub: \url{https://github.com/mtrujillov-sys/Proyecto_De_AdministracionBD_Grupo07}
+
+Carpeta en línea de scripts SQL: los cinco scripts se entregan en el ZIP junto a este informe.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/eea46c5cc7.png}
+\caption{Evidencia de la configuración de la base de datos en Supabase (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/2a2f5f656f.png}
+\caption{Evidencia de la configuración de la base de datos en Supabase (captura 2).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/1e0944658b.png}
+\caption{Evidencia de la configuración de la base de datos en Supabase (captura 3).}
+\end{figure}
+Cambio previo en la base para anular documentos sin borrarlos:
+
+\begin{lstlisting}[language=SQL]
+ALTER TABLE documento
+  ADD COLUMN IF NOT EXISTS anulado boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS motivo_anulacion text,
+  ADD COLUMN IF NOT EXISTS fecha_anulacion timestamp;
+\end{lstlisting}
+
+\section{Matriz de elementos programables}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}>{\bfseries}p{1.0cm}p{4.5cm}p{2.0cm}p{6.0cm}@{}}
+\caption{Matriz de elementos programables}\label{tab:matriz}\\
+\toprule
+\textbf{Código} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Propósito / funcionalidad}\\ \midrule
+\endfirsthead
+\toprule
+\textbf{Código} & \textbf{Nombre} & \textbf{Tipo} & \textbf{Propósito / funcionalidad}\\ \midrule
+\endhead
+\bottomrule
+\endfoot
+F01 & \texttt{\small fn\_periodo\_activo} & Función & Saber en qué periodo se suben documentos.\\
+F02 & \texttt{\small fn\_total\_categorias\_periodo} & Función & Control de categorías por periodo (RF-01).\\
+F03 & \texttt{\small fn\_existe\_categoria} & Función & Evitar categorías repetidas (RF-01).\\
+F04 & \texttt{\small fn\_estado\_periodo} & Función & Gestión de periodos (RF-01).\\
+F05 & \texttt{\small fn\_nombre\_completo\_usuario} & Función & Se usa en reportes para saber quién es cada usuario y qué rol tiene, sin tener que unir las tablas cada vez.\\
+F06 & \texttt{\small fn\_contar\_carreras\_facultad} & Función & Sirve para los reportes por facultad y para saber si una facultad se puede eliminar (la usa el disparador T05).\\
+F07 & \texttt{\small fn\_validar\_correo} & Función & Valida los correos antes de registrar un usuario. La usan el disparador T04 y el procedimiento P06.\\
+F08 & \texttt{\small fn\_total\_documentos\_tutor} & Función & Permite dar seguimiento a las entregas de cada tutor.\\
+F09 & \texttt{\small fn\_validar\_extension} & Función & El repositorio solo admite archivos PDF y DOCX; valida la extensión antes de subir un documento (la usan T08 y P08).\\
+F10 & \texttt{\small fn\_porcentaje\_cumplimiento} & Función & Sirve para controlar el cumplimiento documental por carrera: porcentaje de categorías del periodo con documentos.\\
+T01 & \texttt{\small trg\_validar\_fechas\_periodo} & Disparador & Rechaza periodos con fecha fin menor o igual a la de inicio.\\
+T02 & \texttt{\small trg\_normalizar\_categoria} & Disparador & Limpia espacios y pone mayúscula inicial.\\
+T03 & \texttt{\small trg\_auditoria\_periodo} & Disparador & Guarda los valores anteriores del periodo.\\
+T04 & \texttt{\small trg\_validar\_correo\_usuario} & Disparador & Impide que se registren usuarios con el correo mal escrito.\\
+T05 & \texttt{\small trg\_bloquear\_eliminar\_facultad} & Disparador & Evita eliminar una facultad y dejar carreras sin facultad.\\
+T06 & \texttt{\small trg\_auditoria\_usuario} & Disparador & Lleva el historial de cambios de los usuarios.\\
+T07 & \texttt{\small trg\_coordinador\_unico\_carrera} & Disparador & Hace que cada carrera tenga un solo coordinador responsable.\\
+T08 & \texttt{\small trg\_validar\_documento} & Disparador & Evita que entren archivos inválidos al repositorio.\\
+T09 & \texttt{\small trg\_auditoria\_documento} & Disparador & Mantiene el historial de cambios.\\
+T10 & \texttt{\small trg\_bloquear\_periodo\_cerrado} & Disparador & Hace respetar el cierre de cada periodo.\\
+C01 & \texttt{\small cur\_categorias\_por\_periodo} & Cursor & Recorre los periodos y acumula sus categorías.\\
+C02 & \texttt{\small cur\_reutilizar\_categorias} & Cursor & Copia las categorías activas de un periodo a otro.\\
+C03 & \texttt{\small cur\_categorias\_sin\_uso} & Cursor & Lista las categorías que ningún periodo usa.\\
+C04 & \texttt{\small cur\_usuarios\_por\_rol} & Cursor & Da un resumen de cuántos usuarios tiene cada rol del repositorio.\\
+C05 & \texttt{\small cur\_usuarios\_por\_carrera} & Cursor & Permite saber cuántos usuarios tiene cada carrera.\\
+C06 & \texttt{\small cur\_usuarios\_sin\_carrera} & Cursor & Sirve para que el administrador revise los datos y complete las carreras que faltan.\\
+C07 & \texttt{\small cur\_documentos\_por\_categoria} & Cursor & Resume lo entregado en el periodo.\\
+C08 & \texttt{\small cur\_categorias\_sin\_documentos} & Cursor & Muestra las entregas pendientes.\\
+C09 & \texttt{\small cur\_documentos\_duplicados} & Cursor & Ayuda a evitar cargas repetidas.\\
+C10 & \texttt{\small cur\_reporte\_por\_tutor} & Cursor & Permite identificar a los tutores sin entregas.\\
+V01 & \texttt{\small vw\_periodos\_estado} & Vista & Consulta reutilizable y reportes: Periodos con su estado registrado y calculado.\\
+V02 & \texttt{\small vw\_categorias\_por\_periodo} & Vista & Consulta reutilizable y reportes: Categorías asignadas a cada periodo.\\
+V03 & \texttt{\small vw\_categorias\_sin\_uso} & Vista & Consulta reutilizable y reportes: Categorías que no se usan en ningún periodo.\\
+V04 & \texttt{\small vw\_resumen\_periodos} & Vista & Consulta reutilizable y reportes: Total de categorías y documentos por periodo.\\
+V05 & \texttt{\small vw\_usuarios\_rol\_carrera} & Vista & Es la consulta general de usuarios para el administrador.\\
+V06 & \texttt{\small vw\_carreras\_facultad} & Vista & Es un reporte de la estructura académica de la institución.\\
+V07 & \texttt{\small vw\_usuarios\_por\_rol} & Vista & Es un resumen para saber cómo está repartido el personal del repositorio.\\
+V08 & \texttt{\small vw\_documentos\_detalle} & Vista & Facilita las consultas frecuentes sin repetir los JOIN.\\
+V09 & \texttt{\small vw\_documentos\_carrera\_periodo} & Vista & Es un reporte para los coordinadores.\\
+V10 & \texttt{\small vw\_ranking\_tutores} & Vista & Permite ver la participación de cada tutor.\\
+P01 & \texttt{\small sp\_crear\_periodo} & Procedimiento & Registra un periodo validando que no se cruce con otro.\\
+P02 & \texttt{\small sp\_reutilizar\_categorias} & Procedimiento & Copia las categorías de un periodo origen a uno destino.\\
+P03 & \texttt{\small sp\_cerrar\_periodo} & Procedimiento & Cierra un periodo y registra la operación.\\
+P04 & \texttt{\small sp\_registrar\_facultad} & Procedimiento & Permite dar de alta facultades sin duplicados.\\
+P05 & \texttt{\small sp\_registrar\_carrera} & Procedimiento & Da de alta carreras cuidando la relación con facultad (clave foránea).\\
+P06 & \texttt{\small sp\_registrar\_usuario} & Procedimiento & Hace el alta de usuarios cumpliendo las reglas de cada rol.\\
+P07 & \texttt{\small sp\_cambiar\_rol\_usuario} & Procedimiento & Permite cambiar el rol de un usuario; el cambio queda en el historial gracias al disparador T06.\\
+P08 & \texttt{\small sp\_subir\_documento} & Procedimiento & Controla la carga de documentos: periodo activo y vigente por fechas, usuario con rol tutor, carrera igual a la del tutor, categoría del periodo y extensión permitida.\\
+P09 & \texttt{\small sp\_anular\_documento} & Procedimiento & Conserva el historial del repositorio.\\
+P10 & \texttt{\small sp\_resumen\_periodo} & Procedimiento & Sirve como reporte de avance del periodo.\\
+\end{longtable}}
+
+\section{Implementación de 10 funciones}
+
+\subsection{F01: fn\_periodo\_activo}
+\subsubsection*{Descripción}
+Devuelve el id del periodo activo en la fecha actual.
+
+\subsubsection*{Aplicación en el proyecto}
+Saber en qué periodo se suben documentos.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- F01: devuelve el id del periodo activo hoy
+CREATE OR REPLACE FUNCTION public.fn_periodo_activo()
+RETURNS integer
+LANGUAGE sql
+STABLE
+AS $function$
+    SELECT id_periodo
+    FROM periodo
+    WHERE estado = 'ACTIVO'
+      AND CURRENT_DATE BETWEEN fecha_inicio AND fecha_fin
+    ORDER BY fecha_inicio DESC
+    LIMIT 1;
+$function$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT fn_periodo_activo();
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/c7f78a88cd.png}
+\caption{Evidencia de ejecución de F01.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Devuelve el id del periodo vigente, o NULL si no hay ninguno.
+
+
+\subsection{F02: fn\_total\_categorias\_periodo}
+\subsubsection*{Descripción}
+Cuenta las categorías de un periodo.
+
+\subsubsection*{Aplicación en el proyecto}
+Control de categorías por periodo (RF-01).
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- F02: cuenta las categorías de un periodo
+CREATE OR REPLACE FUNCTION public.fn_total_categorias_periodo(p_periodo integer)
+RETURNS integer
+LANGUAGE sql
+STABLE
+AS $function$
+    SELECT COUNT(*)::INTEGER
+    FROM periodo_categoria
+    WHERE id_periodo = p_periodo;
+$function$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT fn_total_categorias_periodo((SELECT id_periodo FROM periodo ORDER BY id_periodo LIMIT 1));
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/840ec8dbba.png}
+\caption{Evidencia de ejecución de F02.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Muestra cuántas categorías tiene el periodo.
+
+
+\subsection{F03: fn\_existe\_categoria}
+\subsubsection*{Descripción}
+Indica si ya existe una categoría con ese nombre.
+
+\subsubsection*{Aplicación en el proyecto}
+Evitar categorías repetidas (RF-01).
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- F03: indica si ya existe una categoría con ese nombre
+CREATE OR REPLACE FUNCTION public.fn_existe_categoria(p_nombre text)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+AS $function$
+    SELECT EXISTS (
+        SELECT 1
+        FROM categoria_documental
+        WHERE lower(trim(nombre)) = lower(trim(p_nombre))
+    );
+$function$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT fn_existe_categoria((SELECT nombre FROM categoria_documental LIMIT 1));
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/a7666fa4d1.png}
+\caption{Evidencia de ejecución de F03.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Devuelve true cuando el nombre ya existe.
+
+
+\subsection{F04: fn\_estado\_periodo}
+\subsubsection*{Descripción}
+Calcula el estado del periodo: Activo, Futuro, Cerrado o No existe.
+
+\subsubsection*{Aplicación en el proyecto}
+Gestión de periodos (RF-01).
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- F04: devuelve el estado del periodo: Activo, Futuro o Cerrado
+CREATE OR REPLACE FUNCTION public.fn_estado_periodo(p_periodo integer)
+RETURNS text
+LANGUAGE plpgsql
+STABLE
+AS $function$
+DECLARE
+    v_estado VARCHAR(10);
+    v_inicio DATE;
+    v_fin    DATE;
+BEGIN
+    SELECT estado, fecha_inicio, fecha_fin
+      INTO v_estado, v_inicio, v_fin
+    FROM periodo
+    WHERE id_periodo = p_periodo;
+
+    IF NOT FOUND THEN
+        RETURN 'No existe';
+    ELSIF v_estado = 'CERRADO' OR CURRENT_DATE > v_fin THEN
+        RETURN 'Cerrado';
+    ELSIF CURRENT_DATE < v_inicio THEN
+        RETURN 'Futuro';
+    ELSE
+        RETURN 'Activo';
+    END IF;
+END;
+$function$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT id_periodo, nombre, fn_estado_periodo(id_periodo) FROM periodo;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/29095bd4cc.png}
+\caption{Evidencia de ejecución de F04.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Cada periodo aparece con su estado calculado.
+
+
+\subsection{F05: fn\_nombre\_completo\_usuario}
+\subsubsection*{Descripción}
+Recibe el id de un usuario y devuelve su nombre junto con el nombre de su rol, separados por un guion.
+
+\subsubsection*{Aplicación en el proyecto}
+Se usa en reportes para saber quién es cada usuario y qué rol tiene, sin tener que unir las tablas cada vez.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION fn_nombre_completo_usuario(p_usuario integer)
+RETURNS text
+LANGUAGE sql
+AS $$
+    SELECT CONCAT(u.nombres, ' - ', r.nombre)
+    FROM usuario u
+    INNER JOIN rol r ON r.id_rol = u.id_rol
+    WHERE u.id_usuario = p_usuario;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT id_usuario, fn_nombre_completo_usuario(id_usuario) AS usuario_y_rol
+FROM usuario
+ORDER BY id_usuario;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/887f19c28d.png}
+\caption{Evidencia de ejecución de F05.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La consulta devuelve una fila por cada usuario de la base y en la columna usuario\_y\_rol aparece el nombre unido a su rol, por ejemplo «Admin General - administrador general». La función funciona con todos los roles.
+
+
+\subsection{F06: fn\_contar\_carreras\_facultad}
+\subsubsection*{Descripción}
+Recibe el id de una facultad y devuelve cuántas carreras tiene.
+
+\subsubsection*{Aplicación en el proyecto}
+Sirve para los reportes por facultad y para saber si una facultad se puede eliminar (la usa el disparador T05).
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION fn_contar_carreras_facultad(p_facultad integer)
+RETURNS bigint
+LANGUAGE sql
+AS $$
+    SELECT COUNT(*)
+    FROM carrera
+    WHERE id_facultad = p_facultad;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT id_facultad, nombre, fn_contar_carreras_facultad(id_facultad) AS total_carreras
+FROM facultad
+ORDER BY id_facultad;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/47ebd4f71e.png}
+\caption{Evidencia de ejecución de F06.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La función devuelve 2, 2, 1 y 0 carreras para las cuatro facultades. La facultad que tiene 0 es la que se puede borrar sin problema, y las demás no.
+
+
+\subsection{F07: fn\_validar\_correo}
+\subsubsection*{Descripción}
+Recibe un correo y devuelve true si tiene un arroba, un punto después del arroba y no tiene espacios. Si no, devuelve false.
+
+\subsubsection*{Aplicación en el proyecto}
+Valida los correos antes de registrar un usuario. La usan el disparador T04 y el procedimiento P06.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION fn_validar_correo(p_correo text)
+RETURNS boolean
+LANGUAGE sql
+AS $$
+    SELECT p_correo LIKE '%@%.%'
+       AND p_correo NOT LIKE '% %';
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT fn_validar_correo('tutor1@prueba.edu.ec') AS correo_valido,
+       fn_validar_correo('correo-sin-arroba') AS correo_invalido;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/66d7c8a4ee.png}
+\caption{Evidencia de ejecución de F07.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Con un correo bien escrito la función devuelve true y con «correo-sin-arroba» devuelve false, como se esperaba.
+
+
+\subsection{F08: fn\_total\_documentos\_tutor}
+\subsubsection*{Descripción}
+Cuenta los documentos vigentes que ha subido un usuario.
+
+\subsubsection*{Aplicación en el proyecto}
+Permite dar seguimiento a las entregas de cada tutor.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION fn_total_documentos_tutor(p_usuario int)
+RETURNS bigint
+LANGUAGE plpgsql
+STABLE
+AS $$
+DECLARE
+  v_total bigint;
+BEGIN
+  -- Cuenta los documentos del tutor que no están anulados
+  SELECT count(*) INTO v_total
+  FROM documento
+  WHERE id_usuario = p_usuario AND NOT anulado;
+
+  RETURN v_total;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT nombres, fn_total_documentos_tutor(id_usuario) AS total
+FROM usuario ORDER BY total DESC LIMIT 5;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/4e91c5ab75.png}
+\caption{Evidencia de ejecución de F08.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Los tutores de Software Uno y Software Dos encabezan la lista con 5 documentos cada uno.
+
+
+\subsection{F09: fn\_validar\_extension}
+\subsubsection*{Descripción}
+Calcula qué porcentaje de las categorías de un periodo ya tiene al menos un documento en una carrera.
+
+\subsubsection*{Aplicación en el proyecto}
+Sirve para controlar el cumplimiento documental por carrera.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION fn_porcentaje_cumplimiento(p_periodo int, p_carrera int)
+RETURNS numeric
+LANGUAGE plpgsql
+STABLE
+AS $$
+DECLARE
+  v_categorias int;
+  v_cubiertas int;
+BEGIN
+  -- Total de categorías que tiene el periodo
+  SELECT count(*) INTO v_categorias
+  FROM periodo_categoria
+  WHERE id_periodo = p_periodo;
+
+  IF v_categorias = 0 THEN
+    RETURN 0;
+  END IF;
+
+  -- Categorías que tienen al menos un documento en la carrera
+  SELECT count(*) INTO v_cubiertas
+  FROM periodo_categoria pc
+  WHERE pc.id_periodo = p_periodo
+    AND EXISTS (SELECT 1 FROM documento d
+                WHERE d.id_periodo = pc.id_periodo
+                  AND d.id_categoria = pc.id_categoria
+                  AND d.id_carrera = p_carrera
+                  AND NOT d.anulado);
+
+  RETURN round(100.0 * v_cubiertas / v_categorias, 2);
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT p.nombre AS periodo, c.nombre AS carrera,
+       fn_porcentaje_cumplimiento(p.id_periodo, c.id_carrera) AS porcentaje
+FROM periodo p CROSS JOIN carrera c ORDER BY porcentaje DESC LIMIT 10;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/0851c990f7.png}
+\caption{Evidencia de ejecución de F09.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Ingeniería de Software tiene el avance más alto, con 75 \% en los periodos 2026-2 y 2025-2.
+
+
+\subsection{F10: fn\_porcentaje\_cumplimiento}
+\subsubsection*{Descripción}
+Indica si la extensión de un archivo está permitida.
+
+\subsubsection*{Aplicación en el proyecto}
+El repositorio solo admite archivos PDF y DOCX.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION fn_validar_extension(p_archivo text)
+RETURNS boolean
+LANGUAGE plpgsql
+IMMUTABLE
+AS $$
+BEGIN
+  -- Un nombre vacío no es válido
+  IF p_archivo IS NULL THEN
+    RETURN false;
+  END IF;
+
+  -- Solo se permiten archivos PDF y DOCX
+  IF LOWER(p_archivo) LIKE '%.pdf' OR LOWER(p_archivo) LIKE '%.docx' THEN
+    RETURN true;
+  END IF;
+
+  RETURN false;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT a, fn_validar_extension(a) AS permitido
+FROM (VALUES ('informe.pdf'), ('ACTA.DOCX'), ('notas.xlsx'), ('virus.exe')) AS t(a);
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/2e1b769795.png}
+\caption{Evidencia de ejecución de F10.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Se aceptan informe.pdf y ACTA.DOCX, sin importar las mayúsculas. Se rechazan notas.xlsx y virus.exe.
+
+
+\section{Implementación de 10 disparadores}
+
+\subsection{T01: trg\_validar\_fechas\_periodo}
+\subsubsection*{Descripción}
+Rechaza periodos con fecha fin menor o igual a la de inicio. Tabla: periodo. Evento: INSERT/UPDATE. Momento: BEFORE. Función asociada: trgfn\_validar\_fechas\_periodo. Resultado esperado: La base rechaza la operación con un mensaje de error.
+
+\subsubsection*{Aplicación en el proyecto}
+Rechaza periodos con fecha fin menor o igual a la de inicio.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- T01: valida las fechas del periodo (BEFORE INSERT/UPDATE en periodo)
+CREATE OR REPLACE FUNCTION public.trgfn_validar_fechas_periodo()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    IF NEW.fecha_inicio IS NULL OR NEW.fecha_fin IS NULL THEN
+        RAISE EXCEPTION 'El periodo debe tener fecha de inicio y fecha de fin';
+    END IF;
+    IF NEW.fecha_fin <= NEW.fecha_inicio THEN
+        RAISE EXCEPTION 'La fecha fin (%) debe ser mayor que la fecha inicio (%)', NEW.fecha_fin, NEW.fecha_inicio;
+    END IF;
+    RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS trg_validar_fechas_periodo ON public.periodo;
+CREATE TRIGGER trg_validar_fechas_periodo
+BEFORE INSERT OR UPDATE ON public.periodo
+FOR EACH ROW EXECUTE FUNCTION trgfn_validar_fechas_periodo();
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+INSERT INTO periodo (nombre, fecha_inicio, fecha_fin) VALUES ('Prueba T01', CURRENT_DATE, CURRENT_DATE - 1);
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/7a0e0ff8f9.png}
+\caption{Evidencia de ejecución de T01.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La base rechaza la operación con un mensaje de error.
+
+
+\subsection{T02: trg\_normalizar\_categoria}
+\subsubsection*{Descripción}
+Limpia espacios y pone mayúscula inicial. Tabla: categoria\_documental. Evento: INSERT/UPDATE. Momento: BEFORE. Función asociada: trgfn\_normalizar\_categoria. Resultado esperado: El nombre se guarda limpio y con mayúscula.
+
+\subsubsection*{Aplicación en el proyecto}
+Limpia espacios y pone mayúscula inicial.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- T02: normaliza el nombre de la categoría (BEFORE INSERT/UPDATE en categoria_documental)
+CREATE OR REPLACE FUNCTION public.trgfn_normalizar_categoria()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_nombre text;
+BEGIN
+    -- quita espacios al inicio y al final
+    v_nombre := btrim(NEW.nombre);
+
+    -- cambia los espacios dobles por uno solo
+    WHILE position('  ' in v_nombre) > 0 LOOP
+        v_nombre := replace(v_nombre, '  ', ' ');
+    END LOOP;
+
+    -- primera letra en mayuscula
+    IF v_nombre <> '' THEN
+        v_nombre := upper(left(v_nombre, 1)) || substr(v_nombre, 2);
+    END IF;
+
+    NEW.nombre := v_nombre;
+    RETURN NEW;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS trg_normalizar_categoria ON public.categoria_documental;
+CREATE TRIGGER trg_normalizar_categoria
+BEFORE INSERT OR UPDATE ON public.categoria_documental
+FOR EACH ROW EXECUTE FUNCTION trgfn_normalizar_categoria();
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+INSERT INTO categoria_documental (nombre) VALUES ('   prueba   t02  ') RETURNING nombre;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/5ac9d02c0f.png}
+\caption{Evidencia de ejecución de T02.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+El nombre se guarda limpio y con mayúscula.
+
+
+\subsection{T03: trg\_auditoria\_periodo}
+\subsubsection*{Descripción}
+Guarda los valores anteriores del periodo. Tabla: periodo. Evento: UPDATE/DELETE. Momento: AFTER. Función asociada: trgfn\_auditoria\_periodo. Resultado esperado: La tabla de auditoría muestra el registro del cambio.
+
+\subsubsection*{Aplicación en el proyecto}
+Guarda los valores anteriores del periodo.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- T03: guarda los valores anteriores del periodo (AFTER UPDATE/DELETE en periodo)
+CREATE OR REPLACE FUNCTION public.trgfn_auditoria_periodo()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $function$
+BEGIN
+    INSERT INTO public.auditoria_periodo (id_periodo, nombre, fecha_inicio, fecha_fin, estado, operacion)
+    VALUES (OLD.id_periodo, OLD.nombre, OLD.fecha_inicio, OLD.fecha_fin, OLD.estado, TG_OP);
+    RETURN NULL;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS trg_auditoria_periodo ON public.periodo;
+CREATE TRIGGER trg_auditoria_periodo
+AFTER UPDATE OR DELETE ON public.periodo
+FOR EACH ROW EXECUTE FUNCTION trgfn_auditoria_periodo();
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+UPDATE periodo SET nombre = nombre WHERE id_periodo = (SELECT id_periodo FROM periodo ORDER BY id_periodo LIMIT 1);
+SELECT * FROM auditoria_periodo;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/caf7625393.png}
+\caption{Evidencia de ejecución de T03.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La tabla de auditoría muestra el registro del cambio.
+
+
+\subsection{T04: trg\_validar\_correo\_usuario}
+\subsubsection*{Descripción}
+Revisa el correo del usuario antes de guardarlo, usando la función fn\_validar\_correo. Si el correo no es válido, lanza un error.\\ Tabla: usuario\\ Evento: INSERT y UPDATE\\ Momento: BEFORE\\ Función asociada: trgfn\_validar\_correo\_usuario\\ Resultado esperado: Error si el correo es inválido; si es válido se guarda.
+
+\subsubsection*{Aplicación en el proyecto}
+Impide que se registren usuarios con el correo mal escrito.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION trgfn_validar_correo_usuario()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NOT fn_validar_correo(NEW.correo) THEN
+        RAISE EXCEPTION 'El correo no es valido';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validar_correo_usuario
+BEFORE INSERT OR UPDATE ON usuario
+FOR EACH ROW
+EXECUTE FUNCTION trgfn_validar_correo_usuario();
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+INSERT INTO usuario (nombres, correo, id_rol, id_carrera)
+VALUES ('Prueba T04', 'correo-malo', 4, 1);
+
+INSERT INTO usuario (nombres, correo, id_rol, id_carrera)
+VALUES ('Prueba T04 valido', 'prueba.t04@prueba.edu.ec', 4, 1);
+
+SELECT id_usuario, nombres, correo, id_rol, id_carrera
+FROM usuario
+WHERE correo = 'prueba.t04@prueba.edu.ec';
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/2328536114.png}
+\caption{Evidencia de ejecución de T04 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/1d9317b35e.png}
+\caption{Evidencia de ejecución de T04 (captura 2).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Con «correo-malo» el disparador detiene la operación y muestra el mensaje «El correo no es valido», y el usuario no se guarda. Con un correo bien escrito el usuario se inserta y aparece en la consulta.
+
+
+\subsection{T05: trg\_bloquear\_eliminar\_facultad}
+\subsubsection*{Descripción}
+Antes de borrar una facultad revisa, con fn\_contar\_carreras\_facultad, si todavía tiene carreras. Si las tiene, cancela el borrado con un error.\\ Tabla: facultad\\ Evento: DELETE\\ Momento: BEFORE\\ Función asociada: trgfn\_bloquear\_eliminar\_facultad\\ Resultado esperado: Error si la facultad tiene carreras; si no tiene, se elimina.
+
+\subsubsection*{Aplicación en el proyecto}
+Evita eliminar una facultad y dejar carreras sin facultad.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION trgfn_bloquear_eliminar_facultad()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF fn_contar_carreras_facultad(OLD.id_facultad) > 0 THEN
+        RAISE EXCEPTION 'No se puede eliminar la facultad porque tiene carreras';
+    END IF;
+    RETURN OLD;
+END;
+$$;
+
+CREATE TRIGGER trg_bloquear_eliminar_facultad
+BEFORE DELETE ON facultad
+FOR EACH ROW
+EXECUTE FUNCTION trgfn_bloquear_eliminar_facultad();
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+DELETE FROM facultad WHERE id_facultad = 1;
+
+INSERT INTO facultad (nombre) VALUES ('Facultad Sin Carreras KC');
+
+DELETE FROM facultad WHERE nombre = 'Facultad Sin Carreras KC';
+
+SELECT COUNT(*) AS facultades_encontradas
+FROM facultad
+WHERE nombre = 'Facultad Sin Carreras KC';
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/2896060403.png}
+\caption{Evidencia de ejecución de T05 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/72d82fd2fc.png}
+\caption{Evidencia de ejecución de T05 (captura 2).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Al borrar la facultad 1, que tiene carreras, sale el mensaje «No se puede eliminar la facultad porque tiene carreras» y la fila se conserva. La facultad de prueba que no tenía carreras sí se borra, y la consulta final devuelve 0 filas encontradas.
+
+
+\subsection{T06: trg\_auditoria\_usuario}
+\subsubsection*{Descripción}
+Después de insertar, modificar o borrar un usuario guarda en auditoria\_usuario qué acción se hizo, los datos anteriores, los nuevos y la fecha.\\ Tabla: usuario\\ Evento: INSERT, UPDATE y DELETE\\ Momento: AFTER\\ Función asociada: trgfn\_auditoria\_usuario\\ Resultado esperado: Una fila nueva en auditoria\_usuario por cada cambio.
+
+\subsubsection*{Aplicación en el proyecto}
+Lleva el historial de cambios de los usuarios.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE TABLE IF NOT EXISTS auditoria_usuario (
+    id_auditoria serial PRIMARY KEY,
+    accion text NOT NULL,
+    id_usuario integer,
+    nombres_anterior text,
+    nombres_nuevo text,
+    correo_anterior text,
+    correo_nuevo text,
+    rol_anterior integer,
+    rol_nuevo integer,
+    fecha timestamp NOT NULL DEFAULT now()
+);
+
+CREATE OR REPLACE FUNCTION trgfn_auditoria_usuario()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        INSERT INTO auditoria_usuario (accion, id_usuario, nombres_nuevo, correo_nuevo, rol_nuevo)
+        VALUES ('INSERT', NEW.id_usuario, NEW.nombres, NEW.correo, NEW.id_rol);
+    ELSIF TG_OP = 'UPDATE' THEN
+        INSERT INTO auditoria_usuario (accion, id_usuario, nombres_anterior, nombres_nuevo,
+                                       correo_anterior, correo_nuevo, rol_anterior, rol_nuevo)
+        VALUES ('UPDATE', NEW.id_usuario, OLD.nombres, NEW.nombres,
+                OLD.correo, NEW.correo, OLD.id_rol, NEW.id_rol);
+    ELSIF TG_OP = 'DELETE' THEN
+        INSERT INTO auditoria_usuario (accion, id_usuario, nombres_anterior, correo_anterior, rol_anterior)
+        VALUES ('DELETE', OLD.id_usuario, OLD.nombres, OLD.correo, OLD.id_rol);
+    END IF;
+    RETURN NULL;
+END;
+$$;
+
+CREATE TRIGGER trg_auditoria_usuario
+AFTER INSERT OR UPDATE OR DELETE ON usuario
+FOR EACH ROW
+EXECUTE FUNCTION trgfn_auditoria_usuario();
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT id_auditoria, accion, nombres_anterior, nombres_nuevo, fecha
+FROM auditoria_usuario
+ORDER BY id_auditoria;
+
+INSERT INTO usuario (nombres, correo, id_rol, id_carrera)
+VALUES ('Usuario Auditoria KC', 'auditoria.kc@prueba.edu.ec', 4, 1);
+
+UPDATE usuario SET nombres = 'Usuario Auditoria KC editado'
+WHERE correo = 'auditoria.kc@prueba.edu.ec';
+
+DELETE FROM usuario WHERE correo = 'auditoria.kc@prueba.edu.ec';
+
+SELECT id_auditoria, accion, nombres_anterior, nombres_nuevo, fecha
+FROM auditoria_usuario
+ORDER BY id_auditoria;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/daa4a22f32.png}
+\caption{Evidencia de ejecución de T06 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/15c75ffeaf.png}
+\caption{Evidencia de ejecución de T06 (captura 2).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/19c6744b8c.png}
+\caption{Evidencia de ejecución de T06 (captura 3).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Antes de la prueba la tabla no tenía filas. Después de insertar, editar y borrar el usuario de prueba aparecen tres filas (INSERT, UPDATE y DELETE) con el nombre anterior, el nuevo y la fecha, así que el disparador registra cada cambio.
+
+
+\subsection{T07: trg\_coordinador\_unico\_carrera}
+\subsubsection*{Descripción}
+Antes de guardar un usuario con rol de coordinador de carrera revisa si esa carrera ya tiene otro coordinador. Si ya lo tiene, lanza un error.\\ Tabla: usuario\\ Evento: INSERT y UPDATE\\ Momento: BEFORE\\ Función asociada: trgfn\_coordinador\_unico\_carrera\\ Resultado esperado: Error si la carrera ya tiene coordinador de carrera.
+
+\subsubsection*{Aplicación en el proyecto}
+Hace que cada carrera tenga un solo coordinador responsable.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION trgfn_coordinador_unico_carrera()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_rol_coordinador integer;
+BEGIN
+    SELECT id_rol INTO v_rol_coordinador
+    FROM rol
+    WHERE nombre = 'coordinador de carrera';
+
+    IF NEW.id_rol = v_rol_coordinador AND NEW.id_carrera IS NOT NULL THEN
+        IF EXISTS (SELECT 1
+                   FROM usuario
+                   WHERE id_rol = v_rol_coordinador
+                   AND id_carrera = NEW.id_carrera
+                   AND id_usuario <> COALESCE(NEW.id_usuario, 0)) THEN
+            RAISE EXCEPTION 'Esta carrera ya tiene un coordinador de carrera';
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_coordinador_unico_carrera
+BEFORE INSERT OR UPDATE ON usuario
+FOR EACH ROW
+EXECUTE FUNCTION trgfn_coordinador_unico_carrera();
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+INSERT INTO usuario (nombres, correo, id_rol, id_carrera)
+VALUES ('Coordinador repetido KC', 'coord.repetido.kc@prueba.edu.ec', 2, 1);
+
+INSERT INTO usuario (nombres, correo, id_rol, id_carrera)
+VALUES ('Coordinador valido KC', 'coord.valido.kc@prueba.edu.ec', 2, 5);
+
+SELECT id_usuario, nombres, correo, id_rol, id_carrera
+FROM usuario
+WHERE correo = 'coord.valido.kc@prueba.edu.ec';
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/7121b6cc6b.png}
+\caption{Evidencia de ejecución de T07 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/b97e7c9889.png}
+\caption{Evidencia de ejecución de T07 (captura 2).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+En la carrera 1 el disparador responde «Esta carrera ya tiene un coordinador de carrera» y no guarda al usuario. En la carrera 5, que no tenía coordinador, el usuario se guarda y se ve en la consulta.
+
+
+\subsection{T08: trg\_validar\_documento}
+\subsubsection*{Descripción}
+Rechaza documentos sin nombre de archivo, sin categoría o con una extensión no permitida.\\ Tabla, evento y momento: documento, INSERT, BEFORE\\ Resultado esperado: Error y ningún registro nuevo.
+
+\subsubsection*{Aplicación en el proyecto}
+Evita que entren archivos inválidos al repositorio.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION trg_validar_documento()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  -- El documento necesita nombre de archivo y categoría
+  IF NEW.nombre_archivo IS NULL OR TRIM(NEW.nombre_archivo) = '' OR NEW.id_categoria IS NULL THEN
+    RAISE EXCEPTION 'El documento necesita nombre de archivo y categoría';
+  END IF;
+
+  -- La extensión debe ser permitida
+  IF NOT fn_validar_extension(NEW.nombre_archivo) THEN
+    RAISE EXCEPTION 'Extensión no permitida: %', NEW.nombre_archivo;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE TRIGGER trg_validar_documento
+BEFORE INSERT ON documento
+FOR EACH ROW EXECUTE FUNCTION trg_validar_documento();
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+-- Debe dar error: la extensión .exe no está permitida
+-- (se usa un periodo activo para que no actúe antes T10)
+INSERT INTO documento (titulo, nombre_archivo, ruta_archivo, tipo_archivo,
+  tamano_bytes, id_usuario, id_periodo, id_categoria, id_carrera)
+SELECT 'PRUEBA T08', 'virus.exe', 'uploads/virus.exe', 'PDF', 10,
+  d.id_usuario, d.id_periodo, d.id_categoria, d.id_carrera
+FROM documento d JOIN periodo p USING (id_periodo)
+WHERE p.estado = 'ACTIVO' LIMIT 1;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/b87b57e4e1.png}
+\caption{Evidencia de ejecución de T08.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+El disparador rechaza virus.exe y el documento no se guarda.
+
+
+\subsection{T09: trg\_auditoria\_documento}
+\subsubsection*{Descripción}
+Guarda los datos anteriores de un documento cuando se modifica o se elimina.\\ Tabla, evento y momento: documento, UPDATE y DELETE, AFTER\\ Resultado esperado: Una fila nueva en auditoria\_documento por cada cambio.
+
+\subsubsection*{Aplicación en el proyecto}
+Mantiene el historial de cambios.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE TABLE IF NOT EXISTS auditoria_documento (
+  id_auditoria int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  id_documento int,
+  operacion text,
+  datos_anteriores jsonb,
+  usuario_bd text DEFAULT current_user,
+  fecha timestamp DEFAULT now()
+);
+
+CREATE OR REPLACE FUNCTION trg_auditoria_documento()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  -- Guarda cómo estaba el documento antes del cambio
+  INSERT INTO auditoria_documento (id_documento, operacion, datos_anteriores)
+  VALUES (OLD.id_documento, TG_OP, to_jsonb(OLD));
+
+  RETURN NULL;
+END;
+$$;
+
+CREATE OR REPLACE TRIGGER trg_auditoria_documento
+AFTER UPDATE OR DELETE ON documento
+FOR EACH ROW EXECUTE FUNCTION trg_auditoria_documento();
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+-- Prueba con UPDATE
+UPDATE documento SET titulo = 'PRUEBA MT editada'
+WHERE id_documento = (SELECT max(id_documento) FROM documento WHERE titulo LIKE 'PRUEBA MT%');
+SELECT * FROM auditoria_documento ORDER BY id_auditoria DESC;
+
+-- Prueba con DELETE: se crea un documento de prueba, se borra y se revisa la auditoría
+DO $$
+DECLARE
+  v_usuario int;
+  v_carrera int;
+  v_periodo int;
+  v_categoria int;
+BEGIN
+  SELECT id_usuario, id_carrera INTO v_usuario, v_carrera
+  FROM usuario JOIN rol USING (id_rol)
+  WHERE rol.nombre = 'tutor' AND id_carrera IS NOT NULL LIMIT 1;
+
+  SELECT id_periodo, id_categoria INTO v_periodo, v_categoria
+  FROM periodo_categoria JOIN periodo USING (id_periodo)
+  WHERE estado = 'ACTIVO' LIMIT 1;
+
+  CALL sp_subir_documento('PRUEBA DEL', 'prueba_del.pdf', 1000,
+                          v_usuario, v_periodo, v_categoria, v_carrera);
+END $$;
+DELETE FROM documento WHERE titulo = 'PRUEBA DEL';
+SELECT id_auditoria, id_documento, operacion,
+       datos_anteriores->>'titulo' AS titulo
+FROM auditoria_documento ORDER BY id_auditoria DESC LIMIT 3;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/18ed1e0747.png}
+\caption{Evidencia de ejecución de T09 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/88db4ae381.png}
+\caption{Evidencia de ejecución de T09 (captura 2).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Cada cambio queda registrado con el documento, la operación y los datos que tenía antes.
+
+
+\subsection{T10: trg\_bloquear\_periodo\_cerrado}
+\subsubsection*{Descripción}
+Impide registrar documentos en un periodo cerrado.\\ Tabla, evento y momento: documento, INSERT, BEFORE\\ Resultado esperado: Error y ningún registro nuevo.
+
+\subsubsection*{Aplicación en el proyecto}
+Hace respetar el cierre de cada periodo.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION trg_bloquear_periodo_cerrado()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  v_estado text;
+BEGIN
+  SELECT estado INTO v_estado FROM periodo WHERE id_periodo = NEW.id_periodo;
+
+  -- No se permiten documentos en periodos cerrados
+  IF v_estado = 'CERRADO' THEN
+    RAISE EXCEPTION 'No se pueden subir documentos a un periodo cerrado';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE OR REPLACE TRIGGER trg_bloquear_periodo_cerrado
+BEFORE INSERT ON documento
+FOR EACH ROW EXECUTE FUNCTION trg_bloquear_periodo_cerrado();
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+-- Debe dar error: el periodo elegido está cerrado
+INSERT INTO documento (titulo, nombre_archivo, ruta_archivo, tipo_archivo,
+  tamano_bytes, id_usuario, id_periodo, id_categoria, id_carrera)
+SELECT 'PRUEBA T10', 'tarde.pdf', 'uploads/tarde.pdf', 'PDF', 10,
+  d.id_usuario, p.id_periodo, d.id_categoria, d.id_carrera
+FROM documento d CROSS JOIN periodo p WHERE p.estado = 'CERRADO' LIMIT 1;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/7b93967e8a.png}
+\caption{Evidencia de ejecución de T10.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La base rechazó la carga porque el periodo elegido está cerrado.
+
+
+\section{Implementación de 10 cursores}
+
+\subsection{C01: cur\_categorias\_por\_periodo}
+\subsubsection*{Descripción}
+Recorre los periodos y acumula sus categorías. Justificación del cursor: El total acumulado se calcula fila por fila.
+
+\subsubsection*{Aplicación en el proyecto}
+Recorre los periodos y acumula sus categorías.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- C01: cur_categorias_por_periodo
+CREATE OR REPLACE FUNCTION public.cur_categorias_por_periodo()
+RETURNS TABLE(periodo_id integer, periodo_nombre character varying, total_categorias integer, acumulado integer)
+LANGUAGE plpgsql
+STABLE
+AS $function$
+DECLARE
+    cur_periodos CURSOR FOR SELECT p.id_periodo, p.nombre FROM public.periodo p ORDER BY p.id_periodo;
+    v_id integer;
+    v_nombre varchar;
+    v_total integer;
+    v_acum integer := 0;
+BEGIN
+    OPEN cur_periodos;
+    LOOP
+        FETCH cur_periodos INTO v_id, v_nombre;
+        EXIT WHEN NOT FOUND;
+        v_total := public.fn_total_categorias_periodo(v_id);
+        v_acum := v_acum + v_total;
+        periodo_id := v_id;
+        periodo_nombre := v_nombre;
+        total_categorias := v_total;
+        acumulado := v_acum;
+        RETURN NEXT;
+    END LOOP;
+    CLOSE cur_periodos;
+END;
+$function$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM cur_categorias_por_periodo();
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/34b70ca7cf.png}
+\caption{Evidencia de ejecución de C01.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+El cursor recorrió los periodos en orden y, para cada uno, obtuvo su total de categorías. La columna acumulado suma esos totales fila por fila, y el último valor es el total de todos los periodos. Se usa un cursor porque cada acumulado depende de la fila anterior.
+
+
+\subsection{C02: cur\_reutilizar\_categorias}
+\subsubsection*{Descripción}
+Copia las categorías activas de un periodo a otro. Justificación del cursor: Cada categoría se revisa antes de insertarla, para no repetirla.
+
+\subsubsection*{Aplicación en el proyecto}
+Copia las categorías activas de un periodo a otro.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- C02: cur_reutilizar_categorias
+CREATE OR REPLACE FUNCTION public.cur_reutilizar_categorias(p_origen integer, p_destino integer)
+RETURNS integer
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+    cur_cat CURSOR (c_periodo integer) FOR
+        SELECT pc.id_categoria
+        FROM public.periodo_categoria pc
+        JOIN public.categoria_documental c ON c.id_categoria = pc.id_categoria
+        WHERE pc.id_periodo = c_periodo AND c.activa
+        ORDER BY pc.id_categoria;
+    v_cat integer;
+    v_copiadas integer := 0;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM public.periodo WHERE id_periodo = p_origen) THEN
+        RAISE EXCEPTION 'El periodo origen % no existe', p_origen;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM public.periodo WHERE id_periodo = p_destino) THEN
+        RAISE EXCEPTION 'El periodo destino % no existe', p_destino;
+    END IF;
+    IF p_origen = p_destino THEN
+        RAISE EXCEPTION 'El periodo origen y destino no pueden ser el mismo';
+    END IF;
+    OPEN cur_cat(p_origen);
+    LOOP
+        FETCH cur_cat INTO v_cat;
+        EXIT WHEN NOT FOUND;
+        IF NOT EXISTS (SELECT 1 FROM public.periodo_categoria WHERE id_periodo = p_destino AND id_categoria = v_cat) THEN
+            INSERT INTO public.periodo_categoria (id_periodo, id_categoria) VALUES (p_destino, v_cat);
+            v_copiadas := v_copiadas + 1;
+        END IF;
+    END LOOP;
+    CLOSE cur_cat;
+    RETURN v_copiadas;
+END;
+$function$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+CALL sp_crear_periodo('2029-1','2029-03-01','2029-08-31');
+SELECT id_periodo, nombre FROM periodo WHERE nombre='2029-1';
+SELECT * FROM periodo_categoria WHERE id_periodo=(SELECT id_periodo FROM periodo WHERE nombre='2029-1');
+SELECT cur_reutilizar_categorias(3, (SELECT id_periodo FROM periodo WHERE nombre='2029-1'));
+SELECT * FROM periodo_categoria WHERE id_periodo=(SELECT id_periodo FROM periodo WHERE nombre='2029-1');
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/206ed51d1f.png}
+\caption{Evidencia de ejecución de C02.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Al ejecutar el cursor sobre el periodo 2029-1, que estaba sin categorías, devolvió 4. Recorrió las categorías activas del periodo origen y las insertó una por una en el destino. La consulta posterior confirma que el periodo quedó con las categorías 1, 2, 3 y 6, sin duplicados.
+
+
+\subsection{C03: cur\_categorias\_sin\_uso}
+\subsubsection*{Descripción}
+Lista las categorías que ningún periodo usa. Justificación del cursor: Cada categoría se evalúa una por una.
+
+\subsubsection*{Aplicación en el proyecto}
+Lista las categorías que ningún periodo usa.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- C03: cur_categorias_sin_uso
+CREATE OR REPLACE FUNCTION public.cur_categorias_sin_uso()
+RETURNS TABLE(categoria_id integer, categoria_nombre character varying)
+LANGUAGE plpgsql
+STABLE
+AS $function$
+DECLARE
+    cur_categorias CURSOR FOR SELECT c.id_categoria, c.nombre FROM public.categoria_documental c ORDER BY c.id_categoria;
+    v_id integer;
+    v_nombre varchar;
+BEGIN
+    OPEN cur_categorias;
+    LOOP
+        FETCH cur_categorias INTO v_id, v_nombre;
+        EXIT WHEN NOT FOUND;
+        IF NOT EXISTS (SELECT 1 FROM public.periodo_categoria pc WHERE pc.id_categoria = v_id) THEN
+            categoria_id := v_id;
+            categoria_nombre := v_nombre;
+            RETURN NEXT;
+        END IF;
+    END LOOP;
+    CLOSE cur_categorias;
+END;
+$function$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+INSERT INTO categoria_documental (nombre) VALUES ('Categoría sin uso demo');
+SELECT * FROM cur_categorias_sin_uso();
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/2395c50fc6.png}
+\caption{Evidencia de ejecución de C03.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+El cursor revisó cada categoría y comprobó si algún periodo la usa. Devolvió dos: “Encuestas de satisfacción” (id 7), que no está asociada a ningún periodo, y “Categoría sin uso demo” (id 11), recién insertada para la prueba.
+
+
+\subsection{C04: cur\_usuarios\_por\_rol}
+\subsubsection*{Descripción}
+Recorre los roles uno por uno, cuenta los usuarios de cada rol y va acumulando un total general.\\ Justificación: Se necesita tomar cada rol fila por fila, contar sus usuarios y sumarlos a un total que se va acumulando. Un cursor permite ese recorrido paso a paso.
+
+\subsubsection*{Aplicación en el proyecto}
+Da un resumen de cuántos usuarios tiene cada rol del repositorio.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION cur_usuarios_por_rol()
+RETURNS TABLE(rol_nombre text, total_usuarios integer, acumulado integer)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    cur CURSOR FOR SELECT id_rol, nombre FROM rol ORDER BY id_rol;
+    fila RECORD;
+    v_total integer;
+    v_suma integer := 0;
+BEGIN
+    OPEN cur;
+    FETCH cur INTO fila;
+    WHILE FOUND LOOP
+        SELECT COUNT(*) INTO v_total FROM usuario WHERE id_rol = fila.id_rol;
+        v_suma := v_suma + v_total;
+
+        rol_nombre := fila.nombre;
+        total_usuarios := v_total;
+        acumulado := v_suma;
+        RETURN NEXT;
+
+        FETCH cur INTO fila;
+    END LOOP;
+    CLOSE cur;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+-- Prueba C04
+SELECT * FROM cur_usuarios_por_rol();
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/dbd8d2d8fc.png}
+\caption{Evidencia de ejecución de C04.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La función devuelve una tabla con una fila por rol: administrador general 1, coordinador de carrera 3, coordinador de área 1 y tutor 6. En la columna acumulado se va sumando el total y la última fila llega a 11, que coincide con los usuarios de la tabla.
+
+
+\subsection{C05: cur\_usuarios\_por\_carrera}
+\subsubsection*{Descripción}
+Recorre las carreras de cada facultad, cuenta los usuarios de cada una y acumula el total.\\ Justificación: Se visita cada carrera junto con su facultad, una por una, y por cada una se cuentan sus usuarios y se acumula el total general. Ese recorrido fila por fila es lo que resuelve el cursor.
+
+\subsubsection*{Aplicación en el proyecto}
+Permite saber cuántos usuarios tiene cada carrera.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION cur_usuarios_por_carrera()
+RETURNS TABLE(facultad_nombre text, carrera_nombre text, total_usuarios integer, acumulado integer)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    cur CURSOR FOR
+        SELECT c.id_carrera, c.nombre AS carrera, f.nombre AS facultad
+        FROM carrera c
+        INNER JOIN facultad f ON f.id_facultad = c.id_facultad
+        ORDER BY f.nombre, c.nombre;
+    fila RECORD;
+    v_total integer;
+    v_suma integer := 0;
+BEGIN
+    OPEN cur;
+    FETCH cur INTO fila;
+    WHILE FOUND LOOP
+        SELECT COUNT(*) INTO v_total FROM usuario WHERE id_carrera = fila.id_carrera;
+        v_suma := v_suma + v_total;
+
+        facultad_nombre := fila.facultad;
+        carrera_nombre := fila.carrera;
+        total_usuarios := v_total;
+        acumulado := v_suma;
+        RETURN NEXT;
+
+        FETCH cur INTO fila;
+    END LOOP;
+    CLOSE cur;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+-- Prueba C05
+SELECT * FROM cur_usuarios_por_carrera();
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/8ef6d77c0e.png}
+\caption{Evidencia de ejecución de C05.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La tabla tiene una fila por carrera con su facultad: Ingeniería de Software 3, Ingeniería Industrial 2, Administración de Empresas 2, Contabilidad y Auditoría 1 y Medicina Veterinaria 0. La columna acumulado termina en 8, que es el total de usuarios que tienen carrera.
+
+
+\subsection{C06: cur\_usuarios\_sin\_carrera}
+\subsubsection*{Descripción}
+Recorre los usuarios y encuentra a los que no tienen carrera pero la necesitan por su rol (coordinador de carrera y tutor).\\ Justificación: Hay que revisar usuario por usuario si su rol necesita carrera y si el campo está vacío, y solo entonces agregarlo a la lista. Esa decisión fila por fila se hace con un cursor.
+
+\subsubsection*{Aplicación en el proyecto}
+Sirve para que el administrador revise los datos y complete las carreras que faltan.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION cur_usuarios_sin_carrera()
+RETURNS TABLE(usuario_id integer, usuario_nombres text, usuario_rol text)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    cur CURSOR FOR
+        SELECT u.id_usuario, u.nombres, r.nombre AS rol, u.id_carrera
+        FROM usuario u
+        INNER JOIN rol r ON r.id_rol = u.id_rol
+        ORDER BY u.id_usuario;
+    fila RECORD;
+BEGIN
+    OPEN cur;
+    FETCH cur INTO fila;
+    WHILE FOUND LOOP
+        IF fila.id_carrera IS NULL AND fila.rol IN ('coordinador de carrera', 'tutor') THEN
+            usuario_id := fila.id_usuario;
+            usuario_nombres := fila.nombres;
+            usuario_rol := fila.rol;
+            RETURN NEXT;
+        END IF;
+        FETCH cur INTO fila;
+    END LOOP;
+    CLOSE cur;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+-- Prueba C06
+SELECT * FROM cur_usuarios_sin_carrera();
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/6fef592f85.png}
+\caption{Evidencia de ejecución de C06.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La tabla muestra una sola fila: el usuario 9, «Tutor Sin Carrera», que es tutor y no tiene carrera. El administrador general no aparece porque su rol no necesita carrera.
+
+
+\subsection{C07: cur\_documentos\_por\_categoria}
+\subsubsection*{Descripción}
+Acumula el total de documentos de cada categoría en un periodo.\\ Por qué se usa un cursor: Lee los documentos fila por fila y cierra el total cada vez que cambia la categoría.
+
+\subsubsection*{Aplicación en el proyecto}
+Resume lo entregado en el periodo.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION cur_documentos_por_categoria(p_periodo int)
+RETURNS TABLE(categoria text, total int)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  cur_docs CURSOR FOR
+    SELECT cd.nombre::text AS nom
+    FROM documento d
+    JOIN categoria_documental cd USING (id_categoria)
+    WHERE d.id_periodo = p_periodo AND NOT d.anulado
+    ORDER BY cd.nombre;
+  v_fila record;
+  v_actual text;
+  v_contador int := 0;
+BEGIN
+  OPEN cur_docs;
+  LOOP
+    FETCH cur_docs INTO v_fila;
+    EXIT WHEN NOT FOUND;
+
+    -- Si cambió la categoría, se entrega el total de la anterior
+    IF v_actual IS NOT NULL AND v_actual <> v_fila.nom THEN
+      categoria := v_actual;
+      total := v_contador;
+      RETURN NEXT;
+      v_contador := 0;
+    END IF;
+
+    v_actual := v_fila.nom;
+    v_contador := v_contador + 1;
+  END LOOP;
+  CLOSE cur_docs;
+
+  -- Total de la última categoría
+  IF v_actual IS NOT NULL THEN
+    categoria := v_actual;
+    total := v_contador;
+    RETURN NEXT;
+  END IF;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM cur_documentos_por_categoria(
+  (SELECT id_periodo FROM documento WHERE NOT anulado LIMIT 1));
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/06bbdbe95c.png}
+\caption{Evidencia de ejecución de C07.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Planificación de tutorías tiene 2 documentos y las demás categorías mostradas tienen 1.
+
+
+\subsection{C08: cur\_categorias\_sin\_documentos}
+\subsubsection*{Descripción}
+Identifica las categorías de un periodo que cada carrera todavía no ha cubierto.\\ Por qué se usa un cursor: Revisa una por una cada combinación de carrera y categoría.
+
+\subsubsection*{Aplicación en el proyecto}
+Muestra las entregas pendientes.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION cur_categorias_sin_documentos(p_periodo int)
+RETURNS TABLE(carrera text, categoria text)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  cur_pendientes CURSOR FOR
+    SELECT ca.id_carrera, ca.nombre AS nom_carrera,
+           cd.id_categoria, cd.nombre AS nom_categoria
+    FROM carrera ca
+    CROSS JOIN periodo_categoria pc
+    JOIN categoria_documental cd USING (id_categoria)
+    WHERE pc.id_periodo = p_periodo AND ca.activa
+    ORDER BY ca.nombre, cd.nombre;
+  v_fila record;
+BEGIN
+  OPEN cur_pendientes;
+  LOOP
+    FETCH cur_pendientes INTO v_fila;
+    EXIT WHEN NOT FOUND;
+
+    -- Si la carrera no tiene documentos en esa categoría, se muestra
+    IF NOT EXISTS (SELECT 1 FROM documento d
+                   WHERE d.id_periodo = p_periodo
+                     AND d.id_carrera = v_fila.id_carrera
+                     AND d.id_categoria = v_fila.id_categoria
+                     AND NOT d.anulado) THEN
+      carrera := v_fila.nom_carrera;
+      categoria := v_fila.nom_categoria;
+      RETURN NEXT;
+    END IF;
+  END LOOP;
+  CLOSE cur_pendientes;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM cur_categorias_sin_documentos(
+  (SELECT id_periodo FROM periodo WHERE estado = 'ACTIVO' LIMIT 1));
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/b750396021.png}
+\caption{Evidencia de ejecución de C08.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Cada fila es una entrega pendiente. Administración de Empresas, por ejemplo, tiene varias categorías sin documentos.
+
+
+\subsection{C09: cur\_documentos\_duplicados}
+\subsubsection*{Descripción}
+Detecta documentos vigentes con el mismo archivo, tutor y periodo.\\ Por qué se usa un cursor: Compara cada fila con la anterior.
+
+\subsubsection*{Aplicación en el proyecto}
+Ayuda a evitar cargas repetidas.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION cur_documentos_duplicados()
+RETURNS TABLE(id_documento int, archivo text, id_tutor int, id_periodo int)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  cur_docs CURSOR FOR
+    SELECT d.id_documento AS id, d.nombre_archivo AS arch,
+           d.id_usuario AS usu, d.id_periodo AS per
+    FROM documento d
+    WHERE NOT d.anulado
+    ORDER BY d.id_usuario, d.id_periodo, LOWER(d.nombre_archivo), d.id_documento;
+  v_fila record;
+  v_anterior record;
+  v_hay_anterior boolean := false;
+BEGIN
+  OPEN cur_docs;
+  LOOP
+    FETCH cur_docs INTO v_fila;
+    EXIT WHEN NOT FOUND;
+
+    -- Se compara cada documento con el anterior
+    IF v_hay_anterior THEN
+      IF v_fila.usu = v_anterior.usu
+         AND v_fila.per = v_anterior.per
+         AND LOWER(v_fila.arch) = LOWER(v_anterior.arch) THEN
+        id_documento := v_fila.id;
+        archivo := v_fila.arch;
+        id_tutor := v_fila.usu;
+        id_periodo := v_fila.per;
+        RETURN NEXT;
+      END IF;
+    END IF;
+
+    v_anterior := v_fila;
+    v_hay_anterior := true;
+  END LOOP;
+  CLOSE cur_docs;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM cur_documentos_duplicados();
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/d0e2730d91.png}
+\caption{Evidencia de ejecución de C09.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La función devuelve la copia repetida de prueba\_mt.pdf y no el primer registro.
+
+
+\subsection{C10: cur\_reporte\_por\_tutor}
+\subsubsection*{Descripción}
+Resume cuántos documentos ha subido cada tutor.\\ Por qué se usa un cursor: Procesa un tutor a la vez y le asigna una observación.
+
+\subsubsection*{Aplicación en el proyecto}
+Permite identificar a los tutores sin entregas.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE FUNCTION cur_reporte_por_tutor()
+RETURNS TABLE(tutor text, total bigint, observacion text)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  cur_tutores CURSOR FOR
+    SELECT u.id_usuario, u.nombres
+    FROM usuario u
+    JOIN rol r USING (id_rol)
+    WHERE r.nombre = 'tutor'
+    ORDER BY u.nombres;
+  v_fila record;
+BEGIN
+  OPEN cur_tutores;
+  LOOP
+    FETCH cur_tutores INTO v_fila;
+    EXIT WHEN NOT FOUND;
+
+    -- Se cuentan los documentos de cada tutor
+    tutor := v_fila.nombres;
+    total := fn_total_documentos_tutor(v_fila.id_usuario);
+
+    -- Se deja una observación según el total
+    IF total = 0 THEN
+      observacion := 'Sin documentos';
+    ELSE
+      observacion := 'Con documentos';
+    END IF;
+
+    RETURN NEXT;
+  END LOOP;
+  CLOSE cur_tutores;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM cur_reporte_por_tutor();
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/35d208e166.png}
+\caption{Evidencia de ejecución de C10.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Tutor Sin Carrera es el único que no tiene documentos.
+
+
+\section{Implementación de 10 vistas}
+
+\subsection{V01: vw\_periodos\_estado}
+\subsubsection*{Descripción}
+Periodos con su estado registrado y calculado.
+
+\subsubsection*{Aplicación en el proyecto}
+Consulta reutilizable y reportes: Periodos con su estado registrado y calculado.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- V01: vw_periodos_estado
+CREATE OR REPLACE VIEW vw_periodos_estado AS
+SELECT id_periodo, nombre, fecha_inicio, fecha_fin, estado AS estado_registrado,
+       fn_estado_periodo(id_periodo) AS estado_calculado
+FROM periodo p
+ORDER BY fecha_inicio;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM vw_periodos_estado LIMIT 20;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/734aeb9cd4.png}
+\caption{Evidencia de ejecución de V01 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/b36200cd86.png}
+\caption{Evidencia de ejecución de V01 (captura 2).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La vista presenta la información consolidada en una sola consulta.
+
+
+\subsection{V02: vw\_categorias\_por\_periodo}
+\subsubsection*{Descripción}
+Categorías asignadas a cada periodo.
+
+\subsubsection*{Aplicación en el proyecto}
+Consulta reutilizable y reportes: Categorías asignadas a cada periodo.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- V02: vw_categorias_por_periodo
+CREATE OR REPLACE VIEW vw_categorias_por_periodo AS
+SELECT p.id_periodo, p.nombre AS periodo, c.id_categoria, c.nombre AS categoria, c.activa
+FROM ((periodo p
+JOIN periodo_categoria pc ON ((pc.id_periodo = p.id_periodo)))
+JOIN categoria_documental c ON ((c.id_categoria = pc.id_categoria)))
+ORDER BY p.id_periodo, c.nombre;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM vw_categorias_por_periodo LIMIT 20;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/c6f2313d26.png}
+\caption{Evidencia de ejecución de V02 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/d3ab34eae4.png}
+\caption{Evidencia de ejecución de V02 (captura 2).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La vista presenta la información consolidada en una sola consulta.
+
+
+\subsection{V03: vw\_categorias\_sin\_uso}
+\subsubsection*{Descripción}
+Categorías que no se usan en ningún periodo.
+
+\subsubsection*{Aplicación en el proyecto}
+Consulta reutilizable y reportes: Categorías que no se usan en ningún periodo.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- V03: vw_categorias_sin_uso
+CREATE OR REPLACE VIEW vw_categorias_sin_uso AS
+SELECT id_categoria, nombre, descripcion, activa
+FROM categoria_documental c
+WHERE (NOT (EXISTS ( SELECT 1
+                     FROM periodo_categoria pc
+                     WHERE (pc.id_categoria = c.id_categoria))))
+ORDER BY nombre;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM vw_categorias_sin_uso LIMIT 20;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/8388cef51a.png}
+\caption{Evidencia de ejecución de V03 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/a2d5900bdc.png}
+\caption{Evidencia de ejecución de V03 (captura 2).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La vista presenta la información consolidada en una sola consulta.
+
+
+\subsection{V04: vw\_resumen\_periodos}
+\subsubsection*{Descripción}
+Total de categorías y documentos por periodo.
+
+\subsubsection*{Aplicación en el proyecto}
+Consulta reutilizable y reportes: Total de categorías y documentos por periodo.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+-- V04: vw_resumen_periodos
+CREATE OR REPLACE VIEW vw_resumen_periodos AS
+SELECT p.id_periodo, p.nombre AS periodo,
+       COALESCE(cat.total, (0)::bigint) AS total_categorias,
+       COALESCE(doc.total, (0)::bigint) AS total_documentos
+FROM ((periodo p
+LEFT JOIN ( SELECT periodo_categoria.id_periodo, count(*) AS total
+            FROM periodo_categoria
+            GROUP BY periodo_categoria.id_periodo) cat ON ((cat.id_periodo = p.id_periodo)))
+LEFT JOIN ( SELECT documento.id_periodo, count(*) AS total
+            FROM documento
+            GROUP BY documento.id_periodo) doc ON ((doc.id_periodo = p.id_periodo)))
+ORDER BY p.id_periodo;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM vw_resumen_periodos LIMIT 20;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/c348e936d9.png}
+\caption{Evidencia de ejecución de V04 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/d3dd94f13f.png}
+\caption{Evidencia de ejecución de V04 (captura 2).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La vista presenta la información consolidada en una sola consulta.
+
+
+\subsection{V05: vw\_usuarios\_rol\_carrera}
+\subsubsection*{Descripción}
+Lista todos los usuarios con su correo, su rol y su carrera. Usa un LEFT JOIN con carrera porque hay usuarios sin carrera.
+
+\subsubsection*{Aplicación en el proyecto}
+Es la consulta general de usuarios para el administrador.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE VIEW vw_usuarios_rol_carrera AS
+SELECT u.id_usuario, u.nombres, u.correo, r.nombre AS rol, c.nombre AS carrera
+FROM usuario u
+INNER JOIN rol r ON r.id_rol = u.id_rol
+LEFT JOIN carrera c ON c.id_carrera = u.id_carrera;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM vw_usuarios_rol_carrera ORDER BY id_usuario;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/cae6014b46.png}
+\caption{Evidencia de ejecución de V05.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La vista muestra los 11 usuarios con su rol y su carrera. Quienes no tienen carrera, como el administrador general, aparecen con la carrera vacía (NULL) y no se pierden.
+
+
+\subsection{V06: vw\_carreras\_facultad}
+\subsubsection*{Descripción}
+Muestra cada facultad con el total de carreras que tiene, usando LEFT JOIN, COUNT y GROUP BY.
+
+\subsubsection*{Aplicación en el proyecto}
+Es un reporte de la estructura académica de la institución.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE VIEW vw_carreras_facultad AS
+SELECT f.id_facultad, f.nombre AS facultad, COUNT(c.id_carrera) AS total_carreras
+FROM facultad f
+LEFT JOIN carrera c ON c.id_facultad = f.id_facultad
+GROUP BY f.id_facultad, f.nombre;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM vw_carreras_facultad ORDER BY id_facultad;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/514a5675e6.png}
+\caption{Evidencia de ejecución de V06.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Las facultades tienen 2, 2, 1 y 0 carreras. La que tiene 0 aparece igual en la lista gracias al LEFT JOIN. Estos valores coinciden con los de la función F06.
+
+
+\subsection{V07: vw\_usuarios\_por\_rol}
+\subsubsection*{Descripción}
+Cuenta cuántos usuarios tiene cada rol, usando LEFT JOIN, COUNT y GROUP BY.
+
+\subsubsection*{Aplicación en el proyecto}
+Es un resumen para saber cómo está repartido el personal del repositorio.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE VIEW vw_usuarios_por_rol AS
+SELECT r.id_rol, r.nombre AS rol, COUNT(u.id_usuario) AS total_usuarios
+FROM rol r
+LEFT JOIN usuario u ON u.id_rol = r.id_rol
+GROUP BY r.id_rol, r.nombre;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM vw_usuarios_por_rol ORDER BY id_rol;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/85cfe57b5c.png}
+\caption{Evidencia de ejecución de V07.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La vista da 1 administrador general, 3 coordinadores de carrera, 1 coordinador de área y 6 tutores, igual que el cursor C04.
+
+
+\subsection{V08: vw\_documentos\_detalle}
+\subsubsection*{Descripción}
+Muestra cada documento con su tutor, categoría, periodo y carrera.
+
+\subsubsection*{Aplicación en el proyecto}
+Facilita las consultas frecuentes sin repetir los JOIN.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE VIEW vw_documentos_detalle AS
+SELECT d.id_documento, d.titulo, d.nombre_archivo,
+       u.nombres AS tutor, c.nombre AS categoria,
+       p.nombre AS periodo, ca.nombre AS carrera,
+       d.fecha_subida, d.anulado
+FROM documento d
+JOIN usuario u USING (id_usuario)
+JOIN categoria_documental c USING (id_categoria)
+JOIN periodo p USING (id_periodo)
+JOIN carrera ca ON ca.id_carrera = d.id_carrera;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM vw_documentos_detalle ORDER BY fecha_subida DESC LIMIT 10;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/35196d53a1.png}
+\caption{Evidencia de ejecución de V08 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/1c5e970086.png}
+\caption{Evidencia de ejecución de V08 (captura 2).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La consulta muestra nombres en lugar de identificadores, ordenados por la fecha de subida.
+
+
+\subsection{V09: vw\_documentos\_carrera\_periodo}
+\subsubsection*{Descripción}
+Cuenta los documentos vigentes por carrera y periodo.
+
+\subsubsection*{Aplicación en el proyecto}
+Es un reporte para los coordinadores.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE VIEW vw_documentos_carrera_periodo AS
+SELECT ca.nombre AS carrera, p.nombre AS periodo,
+       count(*) AS total_documentos
+FROM documento d
+JOIN carrera ca USING (id_carrera)
+JOIN periodo p USING (id_periodo)
+WHERE NOT d.anulado
+GROUP BY ca.id_carrera, ca.nombre, p.id_periodo, p.nombre;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM vw_documentos_carrera_periodo ORDER BY total_documentos DESC;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/14d6045fed.png}
+\caption{Evidencia de ejecución de V09.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Ingeniería de Software en 2026-2 tiene el mayor número, con 4 documentos.
+
+
+\subsection{V10: vw\_ranking\_tutores}
+\subsubsection*{Descripción}
+Ordena a los tutores según los documentos que han subido.
+
+\subsubsection*{Aplicación en el proyecto}
+Permite ver la participación de cada tutor.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE VIEW vw_ranking_tutores AS
+SELECT rank() OVER (ORDER BY count(d.id_documento) DESC) AS puesto,
+       u.nombres AS tutor,
+       count(d.id_documento) AS total_documentos
+FROM usuario u
+JOIN rol r USING (id_rol)
+LEFT JOIN documento d ON d.id_usuario = u.id_usuario AND NOT d.anulado
+WHERE r.nombre = 'tutor'
+GROUP BY u.id_usuario, u.nombres
+ORDER BY puesto, tutor;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT * FROM vw_ranking_tutores LIMIT 10;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/b408387d7c.png}
+\caption{Evidencia de ejecución de V10.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Software Dos y Software Uno comparten el primer puesto con 5 documentos.
+
+
+\section{Implementación de 10 procedimientos almacenados}
+
+\subsection{P01: sp\_crear\_periodo}
+\subsubsection*{Descripción}
+Registra un periodo validando que no se cruce con otro.
+
+\subsubsection*{Aplicación en el proyecto}
+Registra un periodo validando que no se cruce con otro.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE PROCEDURE sp_crear_periodo(p_nombre varchar, p_inicio date, p_fin date)
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_id integer;
+BEGIN
+    IF p_nombre IS NULL OR btrim(p_nombre) = '' THEN
+        RAISE EXCEPTION 'El nombre del periodo es obligatorio';
+    END IF;
+    IF p_inicio IS NULL OR p_fin IS NULL OR p_fin <= p_inicio THEN
+        RAISE EXCEPTION 'Las fechas son obligatorias y la fecha fin debe ser mayor que la fecha inicio';
+    END IF;
+    IF EXISTS (SELECT 1 FROM periodo WHERE lower(nombre) = lower(btrim(p_nombre))) THEN
+        RAISE EXCEPTION 'Ya existe un periodo con el nombre %', p_nombre;
+    END IF;
+    IF EXISTS (SELECT 1 FROM periodo WHERE p_inicio <= fecha_fin AND p_fin >= fecha_inicio) THEN
+        RAISE EXCEPTION 'Las fechas % a % se cruzan con otro periodo existente', p_inicio, p_fin;
+    END IF;
+    INSERT INTO periodo (nombre, fecha_inicio, fecha_fin, estado)
+    VALUES (btrim(p_nombre), p_inicio, p_fin, 'ACTIVO')
+    RETURNING id_periodo INTO v_id;
+    RAISE NOTICE 'Periodo % creado con id %', p_nombre, v_id;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+CALL sp_crear_periodo('2029-1', '2029-04-01', '2029-09-28');
+SELECT * FROM periodo WHERE nombre = '2029-1';
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/21aed88b16.png}
+\caption{Evidencia de ejecución de P01 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/1c58ffe207.png}
+\caption{Evidencia de ejecución de P01 (captura 2).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+El CALL registra el periodo 2029-1 con estado ACTIVO y la consulta lo muestra con su id. Si se vuelve a ejecutar con el mismo nombre o con fechas que se cruzan con otro periodo, el procedimiento lanza un error y no inserta nada.
+
+
+\subsection{P02: sp\_reutilizar\_categorias}
+\subsubsection*{Descripción}
+Copia las categorías de un periodo origen a uno destino.
+
+\subsubsection*{Aplicación en el proyecto}
+Copia las categorías de un periodo origen a uno destino.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE PROCEDURE sp_reutilizar_categorias(p_origen integer, p_destino integer)
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_copiadas integer;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM periodo WHERE id_periodo = p_origen) THEN
+        RAISE EXCEPTION 'El periodo origen % no existe', p_origen;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM periodo WHERE id_periodo = p_destino) THEN
+        RAISE EXCEPTION 'El periodo destino % no existe', p_destino;
+    END IF;
+    IF p_origen = p_destino THEN
+        RAISE EXCEPTION 'El periodo origen y destino no pueden ser el mismo';
+    END IF;
+    IF EXISTS (SELECT 1 FROM periodo WHERE id_periodo = p_destino AND estado = 'CERRADO') THEN
+        RAISE EXCEPTION 'El periodo destino % esta cerrado', p_destino;
+    END IF;
+    INSERT INTO periodo_categoria (id_periodo, id_categoria)
+    SELECT p_destino, pc.id_categoria
+    FROM periodo_categoria pc
+    JOIN categoria_documental c ON c.id_categoria = pc.id_categoria
+    WHERE pc.id_periodo = p_origen AND c.activa
+    ON CONFLICT DO NOTHING;
+    GET DIAGNOSTICS v_copiadas = ROW_COUNT;
+    RAISE NOTICE 'Categorias copiadas del periodo % al %: %', p_origen, p_destino, v_copiadas;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+CALL sp_reutilizar_categorias(3, 4);
+SELECT * FROM periodo_categoria WHERE id_periodo = 4 ORDER BY id_categoria;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/8ac92fc496.png}
+\caption{Evidencia de ejecución de P02 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/5c4c340afe.png}
+\caption{Evidencia de ejecución de P02 (captura 2).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/4991ce3bf6.png}
+\caption{Evidencia de ejecución de P02 (captura 3).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+El procedimiento copia al periodo destino las categorías activas del periodo origen. Como usa ON CONFLICT DO NOTHING, las categorías que el destino ya tiene no se repiten. Si el destino está cerrado, lanza un error.
+
+
+\subsection{P03: sp\_cerrar\_periodo}
+\subsubsection*{Descripción}
+Cierra un periodo y registra la operación.
+
+\subsubsection*{Aplicación en el proyecto}
+Cierra un periodo y registra la operación.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE PROCEDURE sp_cerrar_periodo(p_periodo integer)
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_estado varchar;
+BEGIN
+    SELECT estado INTO v_estado FROM periodo WHERE id_periodo = p_periodo;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'El periodo % no existe', p_periodo;
+    END IF;
+    IF v_estado = 'CERRADO' THEN
+        RAISE EXCEPTION 'El periodo % ya esta cerrado', p_periodo;
+    END IF;
+    UPDATE periodo SET estado = 'CERRADO' WHERE id_periodo = p_periodo;
+    RAISE NOTICE 'Periodo % cerrado (la operacion queda en auditoria_periodo)', p_periodo;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+CALL sp_cerrar_periodo(1);
+-- el periodo 1 ya esta cerrado, por eso el procedimiento debe lanzar el error
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/34d6775ee6.png}
+\caption{Evidencia de ejecución de P03 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/3fe1dcd5be.png}
+\caption{Evidencia de ejecución de P03 (captura 2).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/c92336cc67.png}
+\caption{Evidencia de ejecución de P03 (captura 3).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+El periodo 1 ya tiene estado CERRADO, así que el procedimiento lanza el error de periodo ya cerrado y no cambia nada. Con un periodo abierto, cambia su estado a CERRADO y el disparador T03 guarda el cambio en auditoria\_periodo.
+
+
+\subsection{P04: sp\_registrar\_facultad}
+\subsubsection*{Descripción}
+Registra una facultad nueva, pero antes revisa que el nombre no exista. Si ya existe, lanza un error.
+
+\subsubsection*{Aplicación en el proyecto}
+Permite dar de alta facultades sin duplicados.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE PROCEDURE sp_registrar_facultad(p_nombre text)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM facultad WHERE nombre = p_nombre) THEN
+        RAISE EXCEPTION 'La facultad ya existe';
+    END IF;
+
+    INSERT INTO facultad (nombre) VALUES (p_nombre);
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+CALL sp_registrar_facultad('Facultad Prueba KC');
+SELECT * FROM facultad WHERE nombre = 'Facultad Prueba KC';
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/70f6825de1.png}
+\caption{Evidencia de ejecución de P04.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+Después del CALL, la consulta muestra la fila de «Facultad Prueba KC» con su id generado, así que la facultad se registró.
+
+
+\subsection{P05: sp\_registrar\_carrera}
+\subsubsection*{Descripción}
+Registra una carrera dentro de una facultad. Primero comprueba que la facultad exista; si no, lanza un error.
+
+\subsubsection*{Aplicación en el proyecto}
+Da de alta carreras cuidando la relación con facultad (clave foránea).
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE PROCEDURE sp_registrar_carrera(p_id_facultad integer, p_nombre text)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM facultad WHERE id_facultad = p_id_facultad) THEN
+        RAISE EXCEPTION 'La facultad no existe';
+    END IF;
+
+    INSERT INTO carrera (id_facultad, nombre) VALUES (p_id_facultad, p_nombre);
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+DO $$
+DECLARE
+    v_facultad integer;
+BEGIN
+    SELECT id_facultad INTO v_facultad FROM facultad WHERE nombre = 'Facultad Prueba KC';
+    CALL sp_registrar_carrera(v_facultad, 'Carrera Prueba KC');
+END;
+$$;
+
+SELECT c.id_carrera, c.nombre AS carrera, f.nombre AS facultad
+FROM carrera c
+INNER JOIN facultad f ON f.id_facultad = c.id_facultad
+WHERE c.nombre = 'Carrera Prueba KC';
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/a9e8ef5ddc.png}
+\caption{Evidencia de ejecución de P05.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+La consulta final muestra la carrera «Carrera Prueba KC» unida a la facultad «Facultad Prueba KC», por lo que quedó asociada correctamente.
+
+
+\subsection{P06: sp\_registrar\_usuario}
+\subsubsection*{Descripción}
+Registra un usuario con su rol y carrera. Valida que el correo sea correcto, que el rol exista y que el coordinador de carrera y el tutor tengan carrera.
+
+\subsubsection*{Aplicación en el proyecto}
+Hace el alta de usuarios cumpliendo las reglas de cada rol.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE PROCEDURE sp_registrar_usuario(p_nombres text, p_correo text,
+                                                 p_id_rol integer, p_id_carrera integer)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_rol text;
+BEGIN
+    IF NOT fn_validar_correo(p_correo) THEN
+        RAISE EXCEPTION 'El correo no es valido';
+    END IF;
+
+    SELECT nombre INTO v_rol FROM rol WHERE id_rol = p_id_rol;
+    IF v_rol IS NULL THEN
+        RAISE EXCEPTION 'El rol no existe';
+    END IF;
+
+    IF v_rol IN ('coordinador de carrera', 'tutor') AND p_id_carrera IS NULL THEN
+        RAISE EXCEPTION 'Este rol necesita una carrera';
+    END IF;
+
+    INSERT INTO usuario (nombres, correo, id_rol, id_carrera)
+    VALUES (p_nombres, p_correo, p_id_rol, p_id_carrera);
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+CALL sp_registrar_usuario('Usuario Prueba KC', 'usuario.kc@prueba.edu.ec', 2, 5);
+SELECT * FROM vw_usuarios_rol_carrera WHERE correo = 'usuario.kc@prueba.edu.ec';
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/85f54f7359.png}
+\caption{Evidencia de ejecución de P06.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+El usuario nuevo aparece en la vista con el rol de coordinador de carrera y la carrera Medicina Veterinaria, que no tenía coordinador. El procedimiento aprovecha la función F07 y la vista V05.
+
+
+\subsection{P07: sp\_cambiar\_rol\_usuario}
+\subsubsection*{Descripción}
+Cambia el rol de un usuario, pero primero valida que el rol exista. El registro del cambio lo deja el disparador T06.
+
+\subsubsection*{Aplicación en el proyecto}
+Permite cambiar roles dejando historial de lo que se modificó.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE PROCEDURE sp_cambiar_rol_usuario(p_id_usuario integer, p_id_rol integer)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM rol WHERE id_rol = p_id_rol) THEN
+        RAISE EXCEPTION 'El rol no existe';
+    END IF;
+
+    UPDATE usuario SET id_rol = p_id_rol WHERE id_usuario = p_id_usuario;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+SELECT id_usuario, nombres, id_rol FROM usuario WHERE correo = 'usuario.kc@prueba.edu.ec';
+
+DO $$
+DECLARE
+    v_usuario integer;
+BEGIN
+    SELECT id_usuario INTO v_usuario FROM usuario WHERE correo = 'usuario.kc@prueba.edu.ec';
+    CALL sp_cambiar_rol_usuario(v_usuario, 4);
+END;
+$$;
+
+SELECT id_usuario, nombres, id_rol FROM usuario WHERE correo = 'usuario.kc@prueba.edu.ec';
+
+SELECT accion, rol_anterior, rol_nuevo, fecha
+FROM auditoria_usuario
+WHERE correo_nuevo = 'usuario.kc@prueba.edu.ec' OR correo_anterior = 'usuario.kc@prueba.edu.ec'
+ORDER BY id_auditoria;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/183754d7a4.png}
+\caption{Evidencia de ejecución de P07 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/9917a9b581.png}
+\caption{Evidencia de ejecución de P07 (captura 2).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/d7e63cfe23.png}
+\caption{Evidencia de ejecución de P07 (captura 3).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/f9b84efb0f.png}
+\caption{Evidencia de ejecución de P07 (captura 4).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+El usuario pasó del rol 2 al rol 4. En la tabla auditoria\_usuario quedaron dos filas: el INSERT del alta y el UPDATE del cambio, con rol anterior 2 y rol nuevo 4.
+
+
+\subsection{P08: sp\_subir\_documento}
+\subsubsection*{Descripción}
+Registra un documento después de validar que el periodo esté activo y vigente por fechas, que el usuario sea tutor, que la carrera sea la del tutor, que la categoría pertenezca al periodo y que la extensión sea permitida.
+
+\subsubsection*{Aplicación en el proyecto}
+Controla la carga de documentos: solo un tutor puede subir documentos a su propia carrera, dentro de un periodo vigente.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE PROCEDURE public.sp_subir_documento(IN p_titulo text, IN p_archivo text, IN p_tamano integer, IN p_usuario integer, IN p_periodo integer, IN p_categoria integer, IN p_carrera integer)
+ LANGUAGE plpgsql
+AS $procedure$
+DECLARE
+  v_tipo text; v_ini date; v_fin date; v_rol text; v_carrera_tutor int;
+BEGIN
+  SELECT fecha_inicio, fecha_fin INTO v_ini, v_fin
+  FROM periodo WHERE id_periodo = p_periodo AND estado = 'ACTIVO';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'El periodo no existe o no está activo';
+  END IF;
+  IF CURRENT_DATE NOT BETWEEN v_ini AND v_fin THEN
+    RAISE EXCEPTION 'El periodo no está vigente: va del % al %', v_ini, v_fin;
+  END IF;
+
+  SELECT r.nombre, u.id_carrera INTO v_rol, v_carrera_tutor
+  FROM usuario u JOIN rol r ON r.id_rol = u.id_rol WHERE u.id_usuario = p_usuario;
+  IF NOT FOUND THEN RAISE EXCEPTION 'El usuario no existe'; END IF;
+  IF v_rol <> 'tutor' THEN RAISE EXCEPTION 'Solo un tutor puede subir documentos'; END IF;
+  IF v_carrera_tutor IS DISTINCT FROM p_carrera THEN
+    RAISE EXCEPTION 'La carrera % no corresponde a la carrera del tutor', p_carrera;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM periodo_categoria
+                 WHERE id_periodo = p_periodo AND id_categoria = p_categoria) THEN
+    RAISE EXCEPTION 'La categoría no pertenece al periodo';
+  END IF;
+  IF NOT fn_validar_extension(p_archivo) THEN
+    RAISE EXCEPTION 'Extensión no permitida: %', p_archivo;
+  END IF;
+
+  v_tipo := CASE WHEN LOWER(RIGHT(p_archivo, 5)) = '.docx' THEN 'DOCX' ELSE 'PDF' END;
+
+  INSERT INTO documento (titulo, nombre_archivo, ruta_archivo, tipo_archivo,
+                         tamano_bytes, id_usuario, id_periodo, id_categoria, id_carrera)
+  VALUES (p_titulo, p_archivo, 'uploads/' || p_archivo, v_tipo,
+          p_tamano, p_usuario, p_periodo, p_categoria, p_carrera);
+END;
+$procedure$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\textbf{Caso 1: subida correcta}
+
+\begin{lstlisting}[language=SQL]
+DO $$
+DECLARE v_u int; v_c int; v_p int; v_cat int;
+BEGIN
+  SELECT u.id_usuario, u.id_carrera INTO v_u, v_c
+  FROM usuario u JOIN rol r USING (id_rol)
+  WHERE r.nombre='tutor' AND u.id_carrera IS NOT NULL LIMIT 1;
+  v_p := fn_periodo_activo();
+  SELECT id_categoria INTO v_cat FROM periodo_categoria WHERE id_periodo=v_p LIMIT 1;
+  CALL sp_subir_documento('PRUEBA P08 OK','prueba_p08.pdf',1000,v_u,v_p,v_cat,v_c);
+END $$;
+SELECT id_documento, titulo, id_usuario, id_periodo, id_carrera FROM documento WHERE titulo='PRUEBA P08 OK';
+\end{lstlisting}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/4b84aa6b77.png}
+\caption{Evidencia de ejecución de P08 (caso 1).}
+\end{figure}
+\textbf{Caso 2: periodo fuera de fechas (debe dar error)}
+
+\begin{lstlisting}[language=SQL]
+DO $$
+DECLARE v_u int; v_c int; v_p int;
+BEGIN
+  SELECT u.id_usuario, u.id_carrera INTO v_u, v_c
+  FROM usuario u JOIN rol r USING (id_rol)
+  WHERE r.nombre='tutor' AND u.id_carrera IS NOT NULL LIMIT 1;
+  SELECT id_periodo INTO v_p FROM periodo
+  WHERE estado='ACTIVO' AND CURRENT_DATE NOT BETWEEN fecha_inicio AND fecha_fin LIMIT 1;
+  CALL sp_subir_documento('PRUEBA P08 FECHAS','prueba_fechas.pdf',1000,v_u,v_p,1,v_c);
+END $$;
+\end{lstlisting}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/04ae7878cd.png}
+\caption{Evidencia de ejecución de P08 (caso 2).}
+\end{figure}
+\textbf{Caso 3: carrera distinta a la del tutor (debe dar error)}
+
+\begin{lstlisting}[language=SQL]
+DO $$
+DECLARE v_u int; v_c int; v_otra int; v_p int; v_cat int;
+BEGIN
+  SELECT u.id_usuario, u.id_carrera INTO v_u, v_c
+  FROM usuario u JOIN rol r USING (id_rol)
+  WHERE r.nombre='tutor' AND u.id_carrera IS NOT NULL LIMIT 1;
+  SELECT id_carrera INTO v_otra FROM carrera WHERE id_carrera <> v_c LIMIT 1;
+  v_p := fn_periodo_activo();
+  SELECT id_categoria INTO v_cat FROM periodo_categoria WHERE id_periodo=v_p LIMIT 1;
+  CALL sp_subir_documento('PRUEBA P08 CARRERA','prueba_carrera.pdf',1000,v_u,v_p,v_cat,v_otra);
+END $$;
+\end{lstlisting}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/e4f2208a9d.png}
+\caption{Evidencia de ejecución de P08 (caso 3).}
+\end{figure}
+\subsubsection*{Evidencia del resultado}
+Las capturas de cada caso se muestran inmediatamente debajo de su código de prueba.
+
+\subsubsection*{Interpretación del resultado}
+Caso 1: el procedimiento aceptó la subida porque el periodo está vigente, el usuario es tutor y la carrera es la suya. La consulta final muestra el documento registrado. Caso 2: el procedimiento rechazó la subida con el mensaje “El periodo no está vigente”, porque la fecha actual está fuera de las fechas del periodo. Caso 3: el procedimiento rechazó la subida con el mensaje “La carrera X no corresponde a la carrera del tutor”. No se insertó ningún documento.
+
+
+\subsection{P09: sp\_anular\_documento}
+\subsubsection*{Descripción}
+Marca un documento como anulado sin borrarlo.
+
+\subsubsection*{Aplicación en el proyecto}
+Conserva el historial del repositorio.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE OR REPLACE PROCEDURE sp_anular_documento(p_documento int, p_motivo text)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  -- Se marca como anulado, no se borra
+  UPDATE documento
+  SET anulado = true, motivo_anulacion = p_motivo, fecha_anulacion = now()
+  WHERE id_documento = p_documento AND NOT anulado;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'El documento no existe o ya está anulado';
+  END IF;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+DO $$
+DECLARE
+  v_documento int;
+BEGIN
+  SELECT max(id_documento) INTO v_documento
+  FROM documento WHERE titulo = 'PRUEBA MT' AND NOT anulado;
+
+  CALL sp_anular_documento(v_documento, 'Archivo de prueba');
+END $$;
+SELECT id_documento, titulo, anulado, motivo_anulacion, fecha_anulacion
+FROM documento WHERE titulo = 'PRUEBA MT';
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/fa1e798cbd.png}
+\caption{Evidencia de ejecución de P09 (captura 1).}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/5b8c857a7f.png}
+\caption{Evidencia de ejecución de P09 (captura 2).}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+El documento 32 sigue en la tabla, ahora con anulado en true, el motivo y la fecha.
+
+
+\subsection{P10: sp\_resumen\_periodo}
+\subsubsection*{Descripción}
+Genera el resumen de documentos por categoría y el cumplimiento de cada carrera en un periodo.
+
+\subsubsection*{Aplicación en el proyecto}
+Sirve como reporte de avance del periodo.
+
+\subsubsection*{Código SQL}
+\begin{lstlisting}[language=SQL]
+CREATE TABLE IF NOT EXISTS resumen_periodo (
+  id_periodo int,
+  carrera text,
+  categoria text,
+  total_documentos bigint,
+  cumplimiento numeric,
+  generado timestamp DEFAULT now()
+);
+
+CREATE OR REPLACE PROCEDURE sp_resumen_periodo(p_periodo int)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  -- Se borra el resumen anterior del periodo y se vuelve a generar
+  DELETE FROM resumen_periodo WHERE id_periodo = p_periodo;
+
+  INSERT INTO resumen_periodo (id_periodo, carrera, categoria,
+                               total_documentos, cumplimiento)
+  SELECT p_periodo, ca.nombre, c.nombre, count(*),
+         fn_porcentaje_cumplimiento(p_periodo, ca.id_carrera)
+  FROM documento d
+  JOIN carrera ca USING (id_carrera)
+  JOIN categoria_documental c USING (id_categoria)
+  WHERE d.id_periodo = p_periodo AND NOT d.anulado
+  GROUP BY ca.id_carrera, ca.nombre, c.id_categoria, c.nombre;
+END;
+$$;
+\end{lstlisting}
+\subsubsection*{Código de prueba}
+\begin{lstlisting}[language=SQL]
+DO $$
+DECLARE
+  v_periodo int;
+BEGIN
+  SELECT id_periodo INTO v_periodo FROM documento WHERE NOT anulado LIMIT 1;
+  CALL sp_resumen_periodo(v_periodo);
+END $$;
+SELECT * FROM resumen_periodo;
+\end{lstlisting}
+\subsubsection*{Evidencia del resultado}
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.38\textheight,keepaspectratio]{imagenes/c844aaaeeb.png}
+\caption{Evidencia de ejecución de P10.}
+\end{figure}
+\subsubsection*{Interpretación del resultado}
+En el periodo 1, Ingeniería de Software alcanza 75 \% de cumplimiento e Ingeniería Industrial 50 \%.
+
+
+\section{Conclusiones}
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item Las funciones y vistas permiten reutilizar cálculos y consultas del proyecto.
+\item Los disparadores aplican reglas de negocio dentro de la base de datos y guardan historial.
+\item Los cursores sirven cuando se necesita tratar fila por fila, como en acumulados y comparaciones.
+\item Los procedimientos agrupan validaciones y cambios en una sola llamada.
+\end{itemize}
+
+\clearpage
+\renewcommand{\refname}{Referencias bibliográficas}
+\addcontentsline{toc}{section}{Referencias bibliográficas}
+\begin{thebibliography}{99}
+\bibitem{plpgsql}
+PostgreSQL Global Development Group, ``PostgreSQL Documentation: PL/pgSQL.'' [En línea]. Disponible en: \url{https://www.postgresql.org/docs/current/plpgsql.html}
+
+\bibitem{supabase}
+Supabase, ``Database documentation.'' [En línea]. Disponible en: \url{https://supabase.com/docs/guides/database/overview}
+\end{thebibliography}
+\end{document}
