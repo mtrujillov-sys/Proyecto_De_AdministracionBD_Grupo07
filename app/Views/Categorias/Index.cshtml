@@ -1,21 +1,24 @@
 @model List<RepositorioTutorias.Models.Categoria>
-@{ ViewData["Title"] = "Categorias documentales"; }
-<h2>Categorias documentales</h2>
+@{ ViewData["Title"] = "Categorías"; }
+<div class="page-head">
+    <div><h2>Categorías</h2><p>Tipos de documento que se piden en cada periodo.</p></div>
+    <a class="btn btn-add" asp-action="Crear">Nueva categoría</a>
+</div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success">@TempData["Ok"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
-<a class="btn btn-primary mb-3" asp-action="Crear">Nueva categoria</a>
-<table class="table table-striped">
-    <thead><tr><th>Nombre</th><th>Descripcion</th><th>Activa</th><th></th></tr></thead>
+<div class="table-wrap">
+<table class="table">
+    <thead><tr><th>Nombre</th><th>Descripción</th><th>Activa</th><th></th></tr></thead>
     <tbody>
     @foreach (var c in Model)
     {
         <tr>
             <td>@c.Nombre</td>
             <td>@c.Descripcion</td>
-            <td>@(c.Activa ? "Si" : "No")</td>
+            <td><span class="estado @(c.Activa ? "activo" : "")">@(c.Activa ? "Sí" : "No")</span></td>
             <td>
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@c.IdCategoria">Editar</a>
-                <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('Eliminar esta categoria?');">
+                <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar esta categoría?');">
                     <input type="hidden" name="id" value="@c.IdCategoria" />
                     <button class="btn btn-sm btn-outline-danger">Eliminar</button>
                 </form>
@@ -24,3 +27,4 @@
     }
     </tbody>
 </table>
+</div>

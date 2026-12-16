@@ -1,4 +1,8 @@
 ﻿@model RepositorioTutorias.Models.PeriodoForm
 @{ ViewData["Title"] = "Nuevo periodo"; }
-<h2>Nuevo periodo</h2>
-<partial name="_Form" model="Model" />
+<div class="page-head">
+    <div><h2>Nuevo periodo</h2><p>Crea un semestre y elige las categorías que se piden.</p></div>
+</div>
+<div class="card">
+    <partial name="_Form" model="Model" />
+</div>

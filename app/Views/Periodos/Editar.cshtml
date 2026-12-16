@@ -1,4 +1,8 @@
 @model RepositorioTutorias.Models.PeriodoForm
 @{ ViewData["Title"] = "Editar periodo"; }
-<h2>Editar periodo</h2>
-<partial name="_Form" model="Model" />
+<div class="page-head">
+    <div><h2>Editar periodo</h2><p>Modifica las fechas, el estado o las categorías del semestre.</p></div>
+</div>
+<div class="card">
+    <partial name="_Form" model="Model" />
+</div>
