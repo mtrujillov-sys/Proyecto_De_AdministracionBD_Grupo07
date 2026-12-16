@@ -6,15 +6,16 @@ Proyecto de la materia Administracion de Bases de Datos (UTEQ, 5to nivel, Ingeni
 
 ## Integrantes
 
-- Roselyn Sanchez (RF-01: periodos y categorias)
+- Roselyn Sanchez (RF-01: periodos y categorias; inicio de sesion y diseno base)
 - Kamila Calle (RF-02: facultades, carreras y usuarios)
 - Mayummy Trujillo (RF-03: documentos)
 
 ## Tecnologias
 
 - C# con ASP.NET Core MVC (.NET 11)
+- Autenticacion por cookies (inicio de sesion con correo y contrasena)
 - Npgsql (conector de PostgreSQL) con consultas parametrizadas
-- PostgreSQL (se puede ejecutar con Docker)
+- PostgreSQL con la extension pgcrypto (se puede ejecutar con Docker)
 - Git y GitHub
 
 ## Requisitos previos
@@ -25,7 +26,7 @@ Proyecto de la materia Administracion de Bases de Datos (UTEQ, 5to nivel, Ingeni
 
 ## Como ejecutar el proyecto desde cero
 
-Los comandos son para PowerShell, una linea cada uno.
+Los comandos son para PowerShell, una linea cada uno. Cambiar `USUARIO` y `CLAVE` por los propios.
 
 ### Paso 1. Clonar el repositorio
 
@@ -36,10 +37,8 @@ cd Proyecto_De_AdministracionBD_Grupo07
 
 ### Paso 2. Iniciar PostgreSQL con Docker
 
-Cambiar `USUARIO` y `CLAVE` por los propios:
-
 ```powershell
-docker run --name postgres_abd -e POSTGRES_USER=USUARIO -e POSTGRES_PASSWORD=CLAVE -p 5432:5432 -d postgres
+docker run --name postgres_abd -e POSTGRES_USER=USUARIO -e POSTGRES_PASSWORD=CLAVE -p 5432:5432 -d postgres:16
 ```
 
 Si el contenedor ya existe, solo se inicia con:
@@ -58,7 +57,7 @@ docker exec -it postgres_abd createdb -U USUARIO repositorioTutorias
 
 ### Paso 4. Ejecutar los scripts SQL en este orden
 
-Orden obligatorio (dependencias entre tablas/modulos):
+Orden obligatorio (dependencias entre tablas y modulos):
 
 ```powershell
 # Base y RF (tablas)
@@ -67,18 +66,25 @@ Get-Content sql\base\rf01.sql   -Raw | docker exec -i postgres_abd psql -U USUAR
 Get-Content sql\base\rf02.sql   -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\base\rf03.sql   -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 
-# Elementos programables (50 en total: funciones, disparadores, cursores, vistas, procedimientos)
-Get-Content sql\elementos\01_funciones.sql     -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
-Get-Content sql\elementos\02_disparadores.sql  -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
-Get-Content sql\elementos\03_cursores.sql      -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
-Get-Content sql\elementos\04_vistas.sql        -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
+# Elementos programables (funciones, disparadores, cursores, vistas, procedimientos)
+Get-Content sql\elementos\01_funciones.sql      -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
+Get-Content sql\elementos\02_disparadores.sql   -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
+Get-Content sql\elementos\03_cursores.sql       -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
+Get-Content sql\elementos\04_vistas.sql         -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\elementos\05_procedimientos.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
+
+# Datos masivos (incluye los usuarios MASIVO de prueba)
+Get-Content sql\datos\datos_masivos.sql -Raw | docker exec -i postgres_abd psql -v ON_ERROR_STOP=1 -U USUARIO -d repositorioTutorias
+
+# Contrasenas del inicio de sesion (ejecutar DESPUES de los datos masivos)
+Get-Content sql\base\usuario_contrasena.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 ```
 
 Notas:
 - `rf03.sql` depende de tablas creadas en `rf01.sql` y `rf02.sql`.
-- `05_procedimientos.sql` depende de funciones/vistas/tablas de los scripts anteriores.
-- `05_procedimientos.sql` incluye P01-P10 (P01-P03 extraidos de la BD: crear/cerrar periodo y reutilizar categorias; P04-P07 Kamila; P08-P10 Mayummy).
+- `05_procedimientos.sql` depende de funciones, vistas y tablas de los scripts anteriores.
+- `usuario_contrasena.sql` agrega la columna `contrasena_hash` y asigna la contrasena de prueba a los usuarios que no tienen una. Se puede ejecutar varias veces sin error. Si se cargan usuarios nuevos despues, volver a ejecutarlo.
+- Los datos masivos son opcionales para probar rendimiento (200 000 documentos), pero el usuario de prueba del inicio de sesion sale de ahi.
 
 ### Paso 5. Guardar la cadena de conexion
 
@@ -97,12 +103,27 @@ dotnet run
 
 ### Paso 7. Abrir el navegador
 
-Abrir la direccion que muestra la consola (por defecto http://localhost:5093).
+Abrir la direccion que muestra la consola (por defecto http://localhost:5093). La aplicacion siempre empieza en la pantalla de inicio de sesion.
+
+## Iniciar sesion
+
+Usuario de prueba:
+
+- Correo: `masivo.tutor1@prueba.edu.ec`
+- Contrasena: `Cambiar123`
+
+Como funciona:
+
+- La contrasena se guarda cifrada (pgcrypto, bcrypt) en `usuario.contrasena_hash` y se compara en la consulta con `crypt(@contrasena, contrasena_hash)`.
+- Al iniciar sesion se crea una cookie. Marcar "Recordarme" la mantiene aunque se cierre el navegador.
+- Todas las paginas exigen sesion por defecto. Solo `CuentaController` (login y salir) es publico.
+- Si se abre una pagina sin sesion, la aplicacion redirige al login.
 
 ## Modulos
 
 | Requisito | Modulo | Direccion | Responsable |
 |---|---|---|---|
+| Acceso | Inicio de sesion y cierre de sesion | /Cuenta/Login y /Cuenta/Salir | Roselyn |
 | RF-01 | Periodos y categorias documentales | /Periodos y /Categorias | Roselyn |
 | RF-02 | Facultades, carreras y usuarios | /Facultades, /Carreras y /Usuarios | Kamila |
 | RF-03 | Documentos (subir y consultar) | /Documentos | Mayummy |
@@ -113,19 +134,57 @@ Abrir la direccion que muestra la consola (por defecto http://localhost:5093).
 |---|---|
 | `app/Controllers` | Controladores en C# (logica y validaciones) |
 | `app/Models` | Modelos de datos |
-| `app/Views` | Vistas Razor (HTML) |
+| `app/Views` | Vistas Razor (HTML). `Shared/` tiene el menu en pestanas y los layouts |
 | `app/Data` | Db.cs: conexion a PostgreSQL y consultas parametrizadas |
-| `sql/base` | Scripts base/RF: `00_base.sql`, `rf01.sql`, `rf02.sql`, `rf03.sql` |
-| `sql/elementos` | 50 elementos programables: `01_funciones.sql` a `05_procedimientos.sql` |
+| `app/wwwroot/css` | `site.css`: estilos comunes de todas las ventanas |
+| `sql/base` | Scripts base y RF: `00_base.sql`, `rf01.sql`, `rf02.sql`, `rf03.sql`, `usuario_contrasena.sql` |
+| `sql/elementos` | Elementos programables: `01_funciones.sql` a `05_procedimientos.sql` |
 | `sql/datos` | `datos_masivos.sql` (prueba de rendimiento, opcional) |
 | `sql/_legacy` | Copias historicas de scripts por integrante (conservadas, no usadas en la ejecucion principal) |
 | `docs` | Informe final (PDF + fuente) y `borradores/` |
 | `evidencias` | Capturas de pruebas (rf, elementos, rendimiento, base) |
 
+## Guia para las ventanas
+
+### Patron de diseno
+
+- Todas las ventanas usan el mismo `app/wwwroot/css/site.css`. No cambiar colores ni crear CSS propio por cuenta propia: la app debe coincidir con el prototipo de Figma.
+- Copiar la estructura de `app/Views/Periodos/Index.cshtml`:
+  - `page-head`: titulo de la pagina y boton de accion.
+  - `btn-add`: boton de crear.
+  - `table-wrap`: contenedor de las tablas de listado.
+  - `card`: contenedor de formularios y bloques.
+  - `stats` y `stat`: tarjetas de resumen (pagina de Inicio).
+- El menu en pestanas esta en `Views/Shared/_Layout.cshtml`. Las vistas no lo repiten.
+- Las pantallas de acceso usan `Views/Shared/_LayoutLogin.cshtml`.
+
+### Sesion
+
+- Los controladores nuevos no necesitan configurar nada: la sesion se exige automaticamente.
+- Para saber quien inicio sesion, usar `User.Identity.Name` (nombre) y el claim `id_rol` (rol).
+
+### Acceso a la base de datos
+
+- Usar siempre `Db` (`app/Data/Db.cs`) con parametros: `ConsultarAsync` para SELECT y `EjecutarAsync` para INSERT, UPDATE o DELETE.
+- Prohibido concatenar texto dentro del SQL.
+
+### Scripts SQL
+
+- Los scripts deben poder ejecutarse varias veces (`CREATE OR REPLACE` o `DROP ... IF EXISTS`).
+- Nadie cambia columnas de tablas de otra persona. Si hace falta un cambio, se pide por mensaje al duenio de la tabla.
+
+## Flujo de trabajo en Git
+
+- Cada integrante trabaja en su propia rama.
+- Se une a `main` solo cuando su parte funciona y la aplicacion arranca.
+- Antes de unir: `git pull origin main`, ejecutar `dotnet run` y comprobar que el login y las demas pantallas siguen funcionando.
+- Nunca subir claves: las cadenas de conexion van en `dotnet user-secrets`.
+
 ## Seguridad
 
 - Todas las consultas usan parametros. Nunca se arma el SQL pegando texto del usuario.
-- Las claves se guardan con `dotnet user-secrets` y no se suben al repositorio.
+- Las claves de la base se guardan con `dotnet user-secrets` y no se suben al repositorio.
+- Las contrasenas de usuario se guardan cifradas (pgcrypto), nunca en texto plano.
 - Las claves foraneas usan `ON DELETE RESTRICT` para no borrar datos que esten en uso.
 
 ## Datos de prueba masivos (opcional)
