@@ -1,4 +1,4 @@
--- rf03.sql: RF-03 Documentos
+﻿-- rf03.sql: RF-03 Documentos
 -- Ejecutar DESPUES de 00_base.sql, rf01.sql y rf02.sql
 
 CREATE TABLE IF NOT EXISTS documento (
@@ -38,3 +38,10 @@ CREATE INDEX IF NOT EXISTS idx_documento_carrera
     ON documento (id_carrera);
 CREATE INDEX IF NOT EXISTS idx_documento_fecha
     ON documento (fecha_subida DESC);
+
+-- Campos de anulacion (usados por elementos programables P09/F08/V08/V09/V10).
+-- Idempotente: seguro ejecutar en una BD donde ya existan.
+ALTER TABLE documento
+  ADD COLUMN IF NOT EXISTS anulado boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS motivo_anulacion text,
+  ADD COLUMN IF NOT EXISTS fecha_anulacion timestamp;

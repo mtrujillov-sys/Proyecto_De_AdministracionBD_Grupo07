@@ -486,3 +486,15 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 app/wwwroot/uploads/*
+
+# LaTeX build artifacts
+*.aux
+*.toc
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.bbl
+*.blg
+*.lot
+*.lof
