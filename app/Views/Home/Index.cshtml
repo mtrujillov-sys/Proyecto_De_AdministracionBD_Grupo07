@@ -1,8 +1,35 @@
-@{ ViewData["Title"] = "Panel principal"; }
-<h2>Panel principal</h2>
-<p>Bienvenido, administrador general.</p>
-<div class="row g-4">
-    <div class="col-md-4"><div class="tarjeta"><h3>Periodos</h3><p>Crea semestres y reutiliza categorías anteriores.</p><a class="btn btn-primary" asp-controller="Periodos" asp-action="Index">Ver</a></div></div>
-    <div class="col-md-4"><div class="tarjeta"><h3>Categorías</h3><p>Define los tipos de documento de cada periodo.</p><a class="btn btn-primary" asp-controller="Categorias" asp-action="Index">Ver</a></div></div>
-    <div class="col-md-4"><div class="tarjeta"><h3>Documentos</h3><p>Consulta y sube los documentos de tutorías.</p><a class="btn btn-primary" asp-controller="Documentos" asp-action="Index">Ver</a></div></div>
+@model RepositorioTutorias.Models.InicioResumen
+@{ ViewData["Title"] = "Inicio"; }
+
+<div class="page-head">
+    <h2>Inicio</h2>
+</div>
+<p>Bienvenida, @User.Identity?.Name.</p>
+
+<div class="stats">
+    <div class="stat">
+        <span>Periodo activo</span>
+        <strong>@(Model.PeriodoActivo ?? "Ninguno")</strong>
+    </div>
+    <div class="stat">
+        <span>Categorías</span>
+        <strong>@Model.Categorias.ToString("N0")</strong>
+    </div>
+    <div class="stat">
+        <span>Carreras</span>
+        <strong>@Model.Carreras.ToString("N0")</strong>
+    </div>
+    <div class="stat">
+        <span>Documentos</span>
+        <strong>@Model.Documentos.ToString("N0")</strong>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Accesos rápidos</h3>
+    <p>
+        <a asp-controller="Periodos" asp-action="Index">Periodos</a> ·
+        <a asp-controller="Categorias" asp-action="Index">Categorías</a> ·
+        <a asp-controller="Documentos" asp-action="Index">Documentos</a>
+    </p>
 </div>
