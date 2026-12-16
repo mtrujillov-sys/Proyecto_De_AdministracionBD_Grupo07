@@ -1,4 +1,8 @@
 @model RepositorioTutorias.Models.Categoria
-@{ ViewData["Title"] = "Editar categoria"; }
-<h2>Editar categoria</h2>
-<partial name="_Form" model="Model" />
+@{ ViewData["Title"] = "Editar categoría"; }
+<div class="page-head">
+    <div><h2>Editar categoría</h2><p>Modifica el nombre, la descripción o el estado.</p></div>
+</div>
+<div class="card">
+    <partial name="_Form" model="Model" />
+</div>

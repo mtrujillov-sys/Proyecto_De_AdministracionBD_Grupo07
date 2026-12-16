@@ -95,7 +95,7 @@ public class CategoriasController : Controller
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
         {
-            TempData["Error"] = "No se puede eliminar: la categoria esta en uso en un periodo o documento";
+            TempData["Error"] = "No se puede eliminar: la categoría está en uso en un periodo o documento";
         }
         return RedirectToAction(nameof(Index));
     }
