@@ -69,3 +69,14 @@ SELECT id_periodo AS nuevo FROM periodo WHERE nombre = 'PRUEBA 2030-1' \gset
 SELECT cur_reutilizar_categorias(5, :nuevo) AS categorias_copiadas;
 SELECT fn_total_categorias_periodo(:nuevo) AS total_en_periodo_nuevo;
 ROLLBACK;
+\echo '=== T03 trg_auditoria_periodo'
+BEGIN;
+UPDATE periodo SET nombre = 'PERIODO EDITADO' WHERE id_periodo = 1;
+SELECT id_periodo, nombre AS nombre_anterior, estado, operacion FROM auditoria_periodo ORDER BY id_auditoria DESC LIMIT 1;
+ROLLBACK;
+
+\echo '=== T03 trg_auditoria_periodo'
+BEGIN;
+UPDATE periodo SET nombre = 'PERIODO EDITADO' WHERE id_periodo = 1;
+SELECT id_periodo, nombre AS nombre_anterior, estado, operacion FROM auditoria_periodo ORDER BY id_auditoria DESC LIMIT 1;
+ROLLBACK;
