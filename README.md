@@ -1,4 +1,4 @@
-# Repositorio de Tutorias
+﻿# Repositorio de Tutorias
 
 Aplicacion web para guardar y clasificar los documentos de tutorias por periodo (semestre), para cualquier facultad y carrera.
 
@@ -78,7 +78,7 @@ Get-Content sql\elementos\05_procedimientos.sql -Raw | docker exec -i postgres_a
 Notas:
 - `rf03.sql` depende de tablas creadas en `rf01.sql` y `rf02.sql`.
 - `05_procedimientos.sql` depende de funciones/vistas/tablas de los scripts anteriores.
-- `05_procedimientos.sql` incluye P04-P10. P01-P03 (periodos/categorias) no estaban en el repo al momento de ordenar los scripts; ver `sql/_legacy/` y el informe.
+- `05_procedimientos.sql` incluye P01-P10 (P01-P03 extraidos de la BD: crear/cerrar periodo y reutilizar categorias; P04-P07 Kamila; P08-P10 Mayummy).
 
 ### Paso 5. Guardar la cadena de conexion
 
