@@ -21,7 +21,6 @@ builder.Services.AddAuthorization(o =>
         .RequireAuthenticatedUser()
         .Build();
 });
-builder.Services.AddScoped<RepositorioTutorias.Services.EmailService>();
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
