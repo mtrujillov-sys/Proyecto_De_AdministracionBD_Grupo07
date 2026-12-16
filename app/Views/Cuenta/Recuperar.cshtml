@@ -1,0 +1,18 @@
+@{ Layout = "_LayoutLogin"; ViewData["Title"] = "Recuperar contraseña"; var error = ViewBag.Error as string; var enviado = ViewBag.Enviado == true; }
+<h1>Recuperar contraseña</h1>
+<p class="sub">Ingresa el correo de tu cuenta y te enviaremos las instrucciones para restablecerla.</p>
+@if (enviado)
+{
+    <div class="alert alert-success">Si el correo está registrado, recibirás las instrucciones en unos minutos.</div>
+}
+else
+{
+    <form asp-controller="Cuenta" asp-action="Recuperar" method="post">
+        <input class="form-control @(error != null ? "is-invalid" : "")" name="correo" type="email" placeholder="Correo" value="@(ViewBag.Correo as string)" autocomplete="username" />
+        @if (error != null) { <div class="error-login">@error</div> }
+        <button class="btn btn-primary">ENVIAR INSTRUCCIONES</button>
+    </form>
+}
+<div class="fila-login">
+    <a asp-controller="Cuenta" asp-action="Login">← Volver a iniciar sesión</a>
+</div>

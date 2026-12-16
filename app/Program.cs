@@ -5,7 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<RepositorioTutorias.Data.Db>();
-
+builder.Services.AddSingleton<RepositorioTutorias.Services.EmailService>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
     {
@@ -21,7 +21,7 @@ builder.Services.AddAuthorization(o =>
         .RequireAuthenticatedUser()
         .Build();
 });
-
+builder.Services.AddScoped<RepositorioTutorias.Services.EmailService>();
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
