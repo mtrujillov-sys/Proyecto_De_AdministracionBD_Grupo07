@@ -1,31 +1,25 @@
 @{
-    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
-    string Activo(string nombre) => controlador == nombre ? "activo" : "";
+    var c = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Act(params string[] n) => n.Contains(c) ? "activo" : "";
 }
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Repositorio de Tutorías</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" />
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-</head>
+<head><partial name="_Head" /></head>
 <body>
-    <aside class="menu">
-        <div class="marca">Repositorio de Tutorías</div>
-        <nav>
-            <a class="@Activo("Home")" asp-controller="Home" asp-action="Index">Panel</a>
-            <a class="@Activo("Periodos")" asp-controller="Periodos" asp-action="Index">Periodos</a>
-            <a class="@Activo("Categorias")" asp-controller="Categorias" asp-action="Index">Categorías</a>
-            <a class="@Activo("Facultades")" asp-controller="Facultades" asp-action="Index">Facultades</a>
-            <a class="@Activo("Carreras")" asp-controller="Carreras" asp-action="Index">Carreras</a>
-            <a class="@Activo("Usuarios")" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
-            <a class="@Activo("Documentos")" asp-controller="Documentos" asp-action="Index">Documentos</a>
+    <header class="encabezado">
+        <div class="fila">
+            <div class="marca"><b>R</b> Repositorio de Tutorías</div>
+            <div class="usuario">Administrador general <a href="/Cuenta/Salir">Cerrar sesión</a></div>
+        </div>
+        <nav class="tabs">
+            <a class="@Act("Home")" asp-controller="Home" asp-action="Index">Inicio</a>
+            <a class="@Act("Periodos")" asp-controller="Periodos" asp-action="Index">Periodos</a>
+            <a class="@Act("Categorias")" asp-controller="Categorias" asp-action="Index">Categorías</a>
+            <a class="@Act("Facultades", "Carreras")" asp-controller="Facultades" asp-action="Index">Facultades y carreras</a>
+            <a class="@Act("Usuarios")" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
+            <a class="@Act("Documentos")" asp-controller="Documentos" asp-action="Index">Documentos</a>
         </nav>
-        <div class="rol">Administrador general</div>
-    </aside>
+    </header>
     <main class="contenido">
         @RenderBody()
     </main>

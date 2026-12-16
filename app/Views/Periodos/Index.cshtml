@@ -1,10 +1,13 @@
 @model List<RepositorioTutorias.Models.PeriodoFila>
 @{ ViewData["Title"] = "Periodos"; }
-<h2>Periodos</h2>
+<div class="page-head">
+    <div><h2>Periodos</h2><p>Semestres con sus categorías documentales.</p></div>
+    <a class="btn btn-add" asp-action="Crear">Nuevo periodo</a>
+</div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success">@TempData["Ok"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
-<a class="btn btn-primary mb-3" asp-action="Crear">Nuevo periodo</a>
-<table class="table table-striped">
+<div class="table-wrap">
+<table class="table">
     <thead><tr><th>Nombre</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Categorias</th><th></th></tr></thead>
     <tbody>
     @foreach (var p in Model)
@@ -33,3 +36,4 @@
     }
     </tbody>
 </table>
+</div>

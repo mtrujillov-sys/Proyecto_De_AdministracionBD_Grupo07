@@ -1,0 +1,13 @@
+﻿@{ Layout = "_LayoutLogin"; ViewData["Title"] = "Iniciar sesión"; var error = ViewBag.Error as string; }
+<h1>Iniciar sesión</h1>
+<p class="sub">Ingresa tu usuario y contraseña para entrar al repositorio.</p>
+<form asp-controller="Cuenta" asp-action="Login" method="post">
+    <input class="form-control @(error != null ? "is-invalid" : "")" name="correo" placeholder="Usuario o correo" autocomplete="username" />
+    <input class="form-control @(error != null ? "is-invalid" : "")" type="password" name="contrasena" placeholder="Contraseña" autocomplete="current-password" />
+    @if (error != null) { <div class="error-login">@error</div> }
+    <div class="fila-login">
+        <label class="form-check"><input type="checkbox" class="form-check-input" name="recordar" /> Recordarme</label>
+        <a href="/Cuenta/Recuperar">¿Olvidaste tu contraseña?</a>
+    </div>
+    <button class="btn btn-primary">INGRESAR</button>
+</form>
