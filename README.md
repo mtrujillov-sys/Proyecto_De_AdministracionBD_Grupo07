@@ -80,6 +80,8 @@ Get-Content sql\datos\datos_masivos.sql -Raw | docker exec -i postgres_abd psql 
 # Contrasenas del inicio de sesion (ejecutar DESPUES de los datos masivos)
 Get-Content sql\base\usuario_contrasena.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 ```
+# Recuperar contrasena por correo
+Get-Content sql\base\recuperacion_contrasena.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 
 Notas:
 - `rf03.sql` depende de tablas creadas en `rf01.sql` y `rf02.sql`.
@@ -94,6 +96,16 @@ La clave no se sube a GitHub:
 ```powershell
 dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Port=5432;Database=repositorioTutorias;Username=USUARIO;Password=CLAVE" --project app
 ```
+Opcional: para que "Recuperar contrasena" envie el correo (el resto de la app funciona sin esto):
+
+```powershell
+dotnet user-secrets set "Smtp:Host" "smtp.gmail.com" --project app
+dotnet user-secrets set "Smtp:Puerto" "587" --project app
+dotnet user-secrets set "Smtp:Usuario" "CORREO_DEL_PROYECTO" --project app
+dotnet user-secrets set "Smtp:Clave" "CONTRASENA_DE_APLICACION" --project app
+```
+
+El enlace usa localhost, por lo que se abre en el mismo equipo donde corre la app.
 
 ### Paso 6. Ejecutar la aplicacion
 
