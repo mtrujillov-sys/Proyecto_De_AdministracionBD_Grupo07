@@ -67,6 +67,7 @@ Get-Content sql\base\rf02.sql   -Raw | docker exec -i postgres_abd psql -U USUAR
 Get-Content sql\base\rf03.sql   -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 
 # Elementos programables (funciones, disparadores, cursores, vistas, procedimientos)
+Get-Content sql\elementos\00_auditoria.sql      -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\elementos\01_funciones.sql      -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\elementos\02_disparadores.sql   -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\elementos\03_cursores.sql       -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
