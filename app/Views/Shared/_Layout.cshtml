@@ -1,28 +1,52 @@
 @{
     var c = ViewContext.RouteData.Values["controller"]?.ToString();
     string Act(params string[] n) => n.Contains(c) ? "activo" : "";
+    string Side(params string[] n) => n.Contains(c) ? "active" : "";
+    var inicio = c == "Home";
+    var nombre = User.Identity?.Name ?? "Usuario";
 }
 <!DOCTYPE html>
 <html lang="es">
 <head><partial name="_Head" /></head>
 <body>
-    <header class="encabezado">
-        <div class="fila">
-            <div class="marca"><b>R</b> Repositorio de Tutorías</div>
-            <div class="usuario">@User.Identity?.Name <a href="/Cuenta/Salir">Cerrar sesión</a></div>
-        </div>
-        <nav class="tabs">
-            <a class="@Act("Home")" asp-controller="Home" asp-action="Index">Inicio</a>
-            <a class="@Act("Periodos")" asp-controller="Periodos" asp-action="Index">Periodos</a>
-            <a class="@Act("Categorias")" asp-controller="Categorias" asp-action="Index">Categorías</a>
-            <a class="@Act("Facultades", "Carreras")" asp-controller="Facultades" asp-action="Index">Facultades y carreras</a>
-            <a class="@Act("Usuarios")" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
-            <a class="@Act("Documentos")" asp-controller="Documentos" asp-action="Index">Documentos</a>
-        </nav>
-    </header>
-    <main class="contenido">
-        @RenderBody()
-    </main>
+    <div class="app @(inicio ? "home-view" : "section-view")">
+        <aside class="sidebar">
+            <div class="side-sep"></div>
+            <nav class="side-nav">
+                <a class="@Side("Home")" asp-controller="Home" asp-action="Index"><span class="ico">⌂</span>Panel</a>
+                <a class="@Side("Periodos")" asp-controller="Periodos" asp-action="Index"><span class="ico">▦</span>Periodos</a>
+                <a class="@Side("Categorias")" asp-controller="Categorias" asp-action="Index"><span class="ico">◇</span>Categorías</a>
+                <a class="@Side("Facultades")" asp-controller="Facultades" asp-action="Index"><span class="ico">▤</span>Facultades</a>
+                <a class="@Side("Carreras")" asp-controller="Carreras" asp-action="Index"><span class="ico">▣</span>Carreras</a>
+                <a class="@Side("Usuarios")" asp-controller="Usuarios" asp-action="Index"><span class="ico">♟</span>Usuarios</a>
+                <a class="@Side("Documentos")" asp-controller="Documentos" asp-action="Index"><span class="ico">▤</span>Documentos</a>
+            </nav>
+            <div class="side-foot">UTEQ • 2026</div>
+        </aside>
+        <main class="main">
+            <header class="hero">
+                <div class="bookicon"></div>
+                <h1>Repositorio de Tutorías</h1>
+                <p>Documentos por periodo, facultad y carrera</p>
+                <div class="user">
+                    <span class="user-avatar" aria-hidden="true">♟</span>
+                    <span class="user-meta"><strong>@nombre</strong><small>Perfil activo <a href="/Cuenta/Salir">Cerrar sesión</a></small></span>
+                </div>
+            </header>
+            <nav class="tabs">
+                <a class="@Act("Home")" asp-controller="Home" asp-action="Index">Inicio</a>
+                <a class="@Act("Periodos")" asp-controller="Periodos" asp-action="Index">Periodos</a>
+                <a class="@Act("Categorias")" asp-controller="Categorias" asp-action="Index">Categorías</a>
+                <a class="@Act("Facultades")" asp-controller="Facultades" asp-action="Index">Facultades</a>
+                <a class="@Act("Carreras")" asp-controller="Carreras" asp-action="Index">Carreras</a>
+                <a class="@Act("Usuarios")" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
+                <a class="@Act("Documentos")" asp-controller="Documentos" asp-action="Index">Documentos</a>
+            </nav>
+            <section class="content contenido">
+                @RenderBody()
+            </section>
+        </main>
+    </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

@@ -1,7 +1,7 @@
 @model List<RepositorioTutorias.Models.Categoria>
 @{ ViewData["Title"] = "Categorías"; }
 <div class="page-head">
-    <div><h2>Categorías</h2><p>Tipos de documento que se piden en cada periodo.</p></div>
+    <div><h2>Categorías</h2><p>Documentos por periodo, facultad y carrera</p></div>
     <a class="btn btn-add" asp-action="Crear">Nueva categoría</a>
 </div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success">@TempData["Ok"]</div> }

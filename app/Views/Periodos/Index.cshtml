@@ -1,7 +1,7 @@
 @model List<RepositorioTutorias.Models.PeriodoFila>
 @{ ViewData["Title"] = "Periodos"; }
 <div class="page-head">
-    <div><h2>Periodos</h2><p>Semestres con sus categorías documentales.</p></div>
+    <div><h2>Periodos</h2><p>Documentos por periodo, facultad y carrera</p></div>
     <a class="btn btn-add" asp-action="Crear">Nuevo periodo</a>
 </div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success">@TempData["Ok"]</div> }
