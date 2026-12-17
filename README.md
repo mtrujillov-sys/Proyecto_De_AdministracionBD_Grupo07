@@ -61,10 +61,14 @@ Orden obligatorio (dependencias entre tablas y modulos):
 
 ```powershell
 # Base y RF (tablas)
+# Base y RF (tablas)
 Get-Content sql\base\00_base.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\base\rf01.sql   -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\base\rf02.sql   -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\base\rf03.sql   -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
+
+# Datos masivos (incluye los usuarios MASIVO de prueba). Van ANTES de los disparadores
+Get-Content sql\datos\datos_masivos.sql -Raw | docker exec -i postgres_abd psql -v ON_ERROR_STOP=1 -U USUARIO -d repositorioTutorias
 
 # Elementos programables (funciones, disparadores, cursores, vistas, procedimientos)
 Get-Content sql\elementos\00_auditoria.sql      -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
@@ -74,18 +78,14 @@ Get-Content sql\elementos\03_cursores.sql       -Raw | docker exec -i postgres_a
 Get-Content sql\elementos\04_vistas.sql         -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\elementos\05_procedimientos.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 
-# Datos masivos (incluye los usuarios MASIVO de prueba)
-Get-Content sql\datos\datos_masivos.sql -Raw | docker exec -i postgres_abd psql -v ON_ERROR_STOP=1 -U USUARIO -d repositorioTutorias
-
 # Contrasenas del inicio de sesion (ejecutar DESPUES de los datos masivos)
 Get-Content sql\base\usuario_contrasena.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
-# Recuperar contrasena por correo
-Get-Content sql\base\recuperacion_contrasena.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 
 # Recuperar contrasena por correo
 Get-Content sql\base\recuperacion_contrasena.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 ```
 Notas:
+- Los datos masivos se cargan antes de los elementos programables, porque el disparador T09 impide insertar documentos en periodos cerrados.
 - `rf03.sql` depende de tablas creadas en `rf01.sql` y `rf02.sql`.
 - `05_procedimientos.sql` depende de funciones, vistas y tablas de los scripts anteriores.
 - `usuario_contrasena.sql` agrega la columna `contrasena_hash` y asigna la contrasena de prueba a los usuarios que no tienen una. Se puede ejecutar varias veces sin error. Si se cargan usuarios nuevos despues, volver a ejecutarlo.
@@ -209,5 +209,15 @@ Para probar el rendimiento con 200 000 documentos ficticios, ejecutar despues de
 ```powershell
 Get-Content sql\datos\datos_masivos.sql -Raw | docker exec -i postgres_abd psql -v ON_ERROR_STOP=1 -U USUARIO -d repositorioTutorias
 ```
-
 Los datos llevan el prefijo MASIVO. Es una prueba de diseno: los archivos no existen fisicamente.
+
+## Problemas frecuentes
+
+- **`NETSDK1045`: el SDK no admite .NET 11.** Instalar el SDK de .NET 11 desde https://aka.ms/dotnet/download y abrir una terminal nueva.
+- **`28P01` autenticacion password fallo.** La clave guardada con `user-secrets` no coincide con la del contenedor. Si la clave es correcta, comprobar si hay otro PostgreSQL en el puerto 5432 (ver el siguiente punto).
+- **Otro PostgreSQL ocupa el puerto 5432.** Ver quien lo usa con `Get-NetTCPConnection -LocalPort 5432 -State Listen | ForEach-Object { Get-Process -Id $_.OwningProcess } | Select-Object Name, Id -Unique`. Debe aparecer `com.docker.backend`. Si aparece `postgres`, detener ese servicio de Windows (PowerShell como administrador: `Stop-Service -Name postgresql-x64-17`) y ejecutar `docker restart postgres_abd`.
+- **El puerto 5093 esta ocupado.** Queda una copia anterior de la app abierta. Cerrarla con Ctrl+C o con `Stop-Process -Id NUMERO`.
+- **Las vistas V08 a V10 fallan por la columna `anulado`.** Ejecutar antes `sql/base/rf03.sql`, que agrega `anulado`, `motivo_anulacion` y `fecha_anulacion`.
+- **No se puede iniciar sesion.** Ejecutar `usuario_contrasena.sql` despues de los datos masivos.
+- **La pagina no abre (`ERR_CONNECTION_REFUSED`).** La aplicacion no esta corriendo: ejecutar `dotnet run` dentro de la carpeta `app` y no cerrar esa ventana.
+- **Git abre Vim al unir ramas.** Escribir `:wq` y Enter, o configurar `git config --global core.editor "code --wait"`.
