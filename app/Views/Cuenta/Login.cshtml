@@ -1,13 +1,28 @@
 @{ Layout = "_LayoutLogin"; ViewData["Title"] = "Iniciar sesión"; var error = ViewBag.Error as string; }
-<h1>Iniciar sesión</h1>
-<p class="sub">Repositorio de Tutorías · Documentos por periodo, facultad y carrera.</p>
+<h1>Repositorio de Tutorías</h1>
+<p class="sub">Ingresa con tu usuario y contraseña</p>
 <form asp-controller="Cuenta" asp-action="Login" method="post">
-    @if (error != null) { <div class="alert alert-danger">Usuario o contraseña incorrectos. Inténtalo nuevamente.</div> }
-    <div class="field"><label>Usuario o correo institucional</label>
-        <input class="form-control @(error != null ? "is-invalid" : "")" name="correo" placeholder="Usuario o correo institucional" autocomplete="username" /></div>
-    <div class="field"><label>Contraseña</label>
-        <input class="form-control @(error != null ? "is-invalid" : "")" type="password" name="contrasena" placeholder="Contraseña" autocomplete="current-password" /></div>
-    <label class="form-check recordar"><input type="checkbox" class="form-check-input" name="recordar" /> Recordarme</label>
-    <button class="btn btn-primary">Continuar</button>
+    @if (error != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>Usuario o contraseña incorrectos. Inténtalo nuevamente.</div> }
+    <div class="field">
+        <label for="correo">Usuario</label>
+        <div class="campo-icono">
+            <svg class="i"><use href="#i-user" /></svg>
+            <input id="correo" class="form-control @(error != null ? "is-invalid" : "")" name="correo" value="@(ViewBag.Correo as string)" placeholder="Escribe tu usuario" autocomplete="username" />
+        </div>
+    </div>
+    <div class="field">
+        <label for="contrasena">Contraseña</label>
+        <div class="campo-icono">
+            <svg class="i"><use href="#i-lock" /></svg>
+            <input id="contrasena" class="form-control @(error != null ? "is-invalid" : "")" type="password" name="contrasena" placeholder="Escribe tu contraseña" autocomplete="current-password" />
+            <button type="button" class="ver-clave" data-ver-clave aria-label="Mostrar u ocultar contraseña"><svg class="i"><use href="#i-eye" /></svg></button>
+        </div>
+    </div>
+    <div class="fila-login">
+        <label class="recordar"><input type="checkbox" class="form-check-input" name="recordar" /> Recordarme</label>
+        <a href="/Cuenta/Recuperar">¿Olvidaste tu contraseña?</a>
+    </div>
+    <button class="btn btn-primary btn-bloque"><svg class="i"><use href="#i-login" /></svg>Ingresar</button>
 </form>
-<p class="enlace"><a href="/Cuenta/Recuperar">¿Olvidaste tu contraseña?</a></p>
+<div class="separador"><span>o</span></div>
+<div class="proximamente"><svg class="i"><use href="#i-school" /></svg>Ingresar con correo @@uteq.edu.ec · Próximamente</div>

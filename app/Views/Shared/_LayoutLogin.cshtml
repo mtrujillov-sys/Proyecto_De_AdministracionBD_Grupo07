@@ -2,12 +2,14 @@
 <html lang="es">
 <head><partial name="_Head" /></head>
 <body class="login">
-    <section class="login-form">@RenderBody()</section>
-    <section class="login-art">
-        <div>
-            <h2>Repositorio de<br><span style="color:var(--mint)">Tutorías</span></h2>
-            <p>Aprender • Compartir • Crecer</p>
-        </div>
-    </section>
+    <partial name="_Iconos" />
+    <span class="deco deco-1" aria-hidden="true"></span>
+    <span class="deco deco-2" aria-hidden="true"></span>
+    <main class="login-tarjeta">
+        <div class="login-logo"><svg class="i"><use href="#i-school" /></svg></div>
+        @RenderBody()
+        <p class="login-pie">Universidad Técnica Estatal de Quevedo</p>
+    </main>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>

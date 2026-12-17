@@ -1,52 +1,53 @@
 @{
     var c = ViewContext.RouteData.Values["controller"]?.ToString();
-    string Act(params string[] n) => n.Contains(c) ? "activo" : "";
-    string Side(params string[] n) => n.Contains(c) ? "active" : "";
-    var inicio = c == "Home";
+    string Act(string n) => n == c ? "activo" : "";
     var nombre = User.Identity?.Name ?? "Usuario";
+    var rol = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+    var esAdmin = rol == "administrador general";
+    var rolCorto = rol switch
+    {
+        "administrador general" => "Administrador",
+        "coordinador de carrera" => "Coordinador",
+        "coordinador de area" => "Coordinador de área",
+        "tutor" => "Tutor",
+        _ => rol
+    };
 }
 <!DOCTYPE html>
 <html lang="es">
 <head><partial name="_Head" /></head>
 <body>
-    <div class="app @(inicio ? "home-view" : "section-view")">
-        <aside class="sidebar">
-            <div class="side-sep"></div>
-            <nav class="side-nav">
-                <a class="@Side("Home")" asp-controller="Home" asp-action="Index"><span class="ico">⌂</span>Panel</a>
-                <a class="@Side("Periodos")" asp-controller="Periodos" asp-action="Index"><span class="ico">▦</span>Periodos</a>
-                <a class="@Side("Categorias")" asp-controller="Categorias" asp-action="Index"><span class="ico">◇</span>Categorías</a>
-                <a class="@Side("Facultades")" asp-controller="Facultades" asp-action="Index"><span class="ico">▤</span>Facultades</a>
-                <a class="@Side("Carreras")" asp-controller="Carreras" asp-action="Index"><span class="ico">▣</span>Carreras</a>
-                <a class="@Side("Usuarios")" asp-controller="Usuarios" asp-action="Index"><span class="ico">♟</span>Usuarios</a>
-                <a class="@Side("Documentos")" asp-controller="Documentos" asp-action="Index"><span class="ico">▤</span>Documentos</a>
+    <partial name="_Iconos" />
+    <header class="topbar @(esAdmin ? "admin" : "")">
+        <div class="topbar-in">
+            <a class="marca" asp-controller="Home" asp-action="Index">
+                <svg class="i"><use href="#i-folders" /></svg><span>Repositorio de Tutorías</span>
+            </a>
+            <nav class="pestanas" aria-label="Secciones">
+                <a class="@Act("Home")" asp-controller="Home" asp-action="Index"><svg class="i"><use href="#i-home" /></svg>Inicio</a>
+                <a class="@Act("Periodos")" asp-controller="Periodos" asp-action="Index"><svg class="i"><use href="#i-calendar" /></svg>Periodos</a>
+                <a class="@Act("Categorias")" asp-controller="Categorias" asp-action="Index"><svg class="i"><use href="#i-folders" /></svg>Categorías</a>
+                @if (esAdmin)
+                {
+                    <a class="@Act("Facultades")" asp-controller="Facultades" asp-action="Index"><svg class="i"><use href="#i-building-bank" /></svg>Facultades</a>
+                    <a class="@Act("Carreras")" asp-controller="Carreras" asp-action="Index"><svg class="i"><use href="#i-school" /></svg>Carreras</a>
+                    <a class="@Act("Usuarios")" asp-controller="Usuarios" asp-action="Index"><svg class="i"><use href="#i-users" /></svg>Usuarios</a>
+                }
+                <a class="@Act("Documentos")" asp-controller="Documentos" asp-action="Index"><svg class="i"><use href="#i-file-type-doc" /></svg>Documentos</a>
             </nav>
-            <div class="side-foot">UTEQ • 2026</div>
-        </aside>
-        <main class="main">
-            <header class="hero">
-                <div class="bookicon"></div>
-                <h1>Repositorio de Tutorías</h1>
-                <p>Documentos por periodo, facultad y carrera</p>
-                <div class="user">
-                    <span class="user-avatar" aria-hidden="true">♟</span>
-                    <span class="user-meta"><strong>@nombre</strong><small>Perfil activo <a href="/Cuenta/Salir">Cerrar sesión</a></small></span>
-                </div>
-            </header>
-            <nav class="tabs">
-                <a class="@Act("Home")" asp-controller="Home" asp-action="Index">Inicio</a>
-                <a class="@Act("Periodos")" asp-controller="Periodos" asp-action="Index">Periodos</a>
-                <a class="@Act("Categorias")" asp-controller="Categorias" asp-action="Index">Categorías</a>
-                <a class="@Act("Facultades")" asp-controller="Facultades" asp-action="Index">Facultades</a>
-                <a class="@Act("Carreras")" asp-controller="Carreras" asp-action="Index">Carreras</a>
-                <a class="@Act("Usuarios")" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
-                <a class="@Act("Documentos")" asp-controller="Documentos" asp-action="Index">Documentos</a>
-            </nav>
-            <section class="content contenido">
-                @RenderBody()
-            </section>
-        </main>
-    </div>
+            <div class="cuenta">
+                <span class="chip-rol" title="@rol"><svg class="i"><use href="#i-user" /></svg>@rolCorto</span>
+                <span class="cuenta-nombre">@nombre</span>
+                <button type="button" class="btn-redondo" data-tema aria-label="Cambiar tema claro u oscuro">
+                    <svg class="i solo-claro"><use href="#i-moon" /></svg><svg class="i solo-oscuro"><use href="#i-sun" /></svg>
+                </button>
+                <a class="btn-salir" href="/Cuenta/Salir"><svg class="i"><use href="#i-logout" /></svg>Salir</a>
+            </div>
+        </div>
+    </header>
+    <main class="contenido">
+        @RenderBody()
+    </main>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

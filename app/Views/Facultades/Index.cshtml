@@ -4,7 +4,7 @@
     <div><h2>Facultades</h2><p>Documentos por periodo, facultad y carrera</p></div>
     <div>
         <a class="btn btn-outline-secondary" asp-controller="Carreras" asp-action="Index">Ver carreras</a>
-        <a class="btn btn-add" asp-action="Crear">Nueva facultad</a>
+        <a class="btn btn-add" asp-action="Crear"><svg class="i"><use href="#i-plus" /></svg>Nueva facultad</a>
     </div>
 </div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success">@TempData["Ok"]</div> }

@@ -1,24 +1,35 @@
 @{ Layout = "_LayoutLogin"; ViewData["Title"] = "Nueva contraseña"; var error = ViewBag.Error as string; var token = ViewBag.Token as string; }
 <h1>Nueva contraseña</h1>
-<p class="sub">Repositorio de Tutorías · Documentos por periodo, facultad y carrera.</p>
+<p class="sub">Elige una contraseña de al menos 8 caracteres.</p>
 @if (ViewBag.Hecho == true)
 {
-    <div class="alert alert-success">Contraseña actualizada. Ya puedes iniciar sesión con tu contraseña nueva.</div>
+    <div class="alert alert-success"><svg class="i"><use href="#i-circle-check" /></svg>Contraseña actualizada. Ya puedes iniciar sesión con tu contraseña nueva.</div>
 }
 else if (ViewBag.Invalido == true)
 {
-    <div class="alert alert-danger">Este enlace no es válido o ya venció. Solicita uno nuevo desde "¿Olvidaste tu contraseña?".</div>
+    <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>Este enlace no es válido o ya venció. Solicita uno nuevo desde "¿Olvidaste tu contraseña?".</div>
 }
 else
 {
     <form asp-controller="Cuenta" asp-action="Restablecer" method="post">
         <input type="hidden" name="token" value="@token" />
-        @if (error != null) { <div class="alert alert-danger">@error</div> }
-        <div class="field"><label>Nueva contraseña</label>
-            <input class="form-control @(error != null ? "is-invalid" : "")" type="password" name="nueva" placeholder="Nueva contraseña (mínimo 8 caracteres)" autocomplete="new-password" /></div>
-        <div class="field"><label>Confirmar contraseña</label>
-            <input class="form-control @(error != null ? "is-invalid" : "")" type="password" name="confirmar" placeholder="Confirmar contraseña" autocomplete="new-password" /></div>
-        <button class="btn btn-primary">Continuar</button>
+        @if (error != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>@error</div> }
+        <div class="field">
+            <label for="nueva">Nueva contraseña</label>
+            <div class="campo-icono">
+                <svg class="i"><use href="#i-lock" /></svg>
+                <input id="nueva" class="form-control @(error != null ? "is-invalid" : "")" type="password" name="nueva" placeholder="Mínimo 8 caracteres" autocomplete="new-password" />
+                <button type="button" class="ver-clave" data-ver-clave aria-label="Mostrar u ocultar contraseña"><svg class="i"><use href="#i-eye" /></svg></button>
+            </div>
+        </div>
+        <div class="field">
+            <label for="confirmar">Confirmar contraseña</label>
+            <div class="campo-icono">
+                <svg class="i"><use href="#i-lock" /></svg>
+                <input id="confirmar" class="form-control @(error != null ? "is-invalid" : "")" type="password" name="confirmar" placeholder="Repite la contraseña" autocomplete="new-password" />
+            </div>
+        </div>
+        <button class="btn btn-primary btn-bloque">Guardar contraseña</button>
     </form>
 }
 <p class="enlace"><a asp-controller="Cuenta" asp-action="Login">← Volver a iniciar sesión</a></p>
