@@ -132,6 +132,30 @@ Como funciona:
 - Todas las paginas exigen sesion por defecto. Solo `CuentaController` (login y salir) es publico.
 - Si se abre una pagina sin sesion, la aplicacion redirige al login.
 
+## Aplicacion en linea (Render y Supabase)
+
+La aplicacion esta desplegada y se abre solo con el enlace, sin Docker ni Visual Studio Code.
+
+- Enlace: https://proyecto-de-administracionbd-grupo07.onrender.com/
+- Servidor: Render (Docker, plan gratuito). Base de datos: Supabase (PostgreSQL).
+- El plan gratuito se duerme tras unos 15 minutos sin uso: la primera carga puede tardar cerca de un minuto.
+- Contrasena de todos los usuarios de prueba: `Cambiar123`
+
+| Rol | Correo |
+|---|---|
+| Administrador general | admin@prueba.edu.ec |
+| Coordinador de carrera | coord.software@prueba.edu.ec |
+| Coordinador de area | area1@prueba.edu.ec |
+| Tutor | tutor1@prueba.edu.ec |
+
+Otros usuarios de prueba: coord.industrial, coord.admin y tutor2 a tutor6 (todos con @prueba.edu.ec).
+
+Configuracion en Render: variable `ConnectionStrings__Postgres` con la cadena del Session pooler de Supabase y `ASPNETCORE_ENVIRONMENT=Production`. Ninguna clave se guarda en el repositorio.
+
+Scripts ejecutados en Supabase (sin los datos masivos): `sql/base/00_base.sql`, `rf01.sql`, `rf02.sql`, `rf03.sql`, `sql/elementos/00_auditoria.sql`, `01` a `05`, `sql/base/usuario_contrasena.sql` y `recuperacion_contrasena.sql`. Los 200 000 documentos masivos solo existen en la base local.
+
+Los cambios se despliegan manualmente en Render con Manual Deploy.
+
 ## Modulos
 
 | Requisito | Modulo | Direccion | Responsable |
