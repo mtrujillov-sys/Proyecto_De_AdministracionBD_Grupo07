@@ -70,4 +70,26 @@ public class AlmacenArchivos
         using var respuesta = await _http.CreateClient().SendAsync(peticion);
         return respuesta.IsSuccessStatusCode ? await respuesta.Content.ReadAsByteArrayAsync() : null;
     }
+
+    // Borra el archivo (se usa si despues falla el registro en la base de datos)
+    public async Task EliminarAsync(string ruta)
+    {
+        try
+        {
+            if (ruta.StartsWith("uploads/"))
+            {
+                var local = Path.Combine(_env.WebRootPath, ruta);
+                if (File.Exists(local)) File.Delete(local);
+                return;
+            }
+
+            if (!UsaSupabase) return;
+            using var peticion = Peticion(HttpMethod.Delete, ruta);
+            using var respuesta = await _http.CreateClient().SendAsync(peticion);
+        }
+        catch (Exception)
+        {
+            // Limpieza de mejor esfuerzo: si falla, el archivo huerfano no afecta a la aplicacion
+        }
+    }
 }

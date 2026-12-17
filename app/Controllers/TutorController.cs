@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using NpgsqlTypes;
@@ -15,10 +16,9 @@ public record Tutoria(int? Id, int IdCarrera, int IdPeriodo, string Nombre)
 public record Carpeta(int IdCategoria, string Nombre, int? IdPeriodoCategoria,
                       int? IdDocumento, string? Archivo, DateTime? Fecha);
 
+[Authorize(Roles = "tutor")]
 public class TutorController : Controller
 {
-    private const int TamanoMaximo = 10 * 1024 * 1024; // 10 MB
-
     private readonly Db _db;
     private readonly AlmacenArchivos _almacen;
 
@@ -100,11 +100,10 @@ public class TutorController : Controller
         if (carpeta == null) return NotFound();
 
         var volver = RedirectToAction(nameof(Index), new { tutoria });
-        var ext = Path.GetExtension(archivo?.FileName ?? "").ToLowerInvariant();
-        if (archivo == null || archivo.Length == 0 || archivo.Length > TamanoMaximo
-            || (ext != ".pdf" && ext != ".docx"))
+        var tipo = await ValidadorArchivo.TipoValidoAsync(archivo);
+        if (tipo == null)
         {
-            TempData["Error"] = "Elija un archivo PDF o Word (.docx) de hasta 10 MB";
+            TempData["Error"] = "Elija un archivo PDF o Word (.docx) válido, de hasta 10 MB";
             return volver;
         }
 
@@ -120,7 +119,7 @@ public class TutorController : Controller
         string ruta;
         try
         {
-            ruta = await _almacen.GuardarAsync(archivo);
+            ruta = await _almacen.GuardarAsync(archivo!);
         }
         catch (HttpRequestException)
         {
@@ -137,16 +136,17 @@ public class TutorController : Controller
                       asignacion_id, periodo_categoria_id)
                   VALUES (@titulo, @nombre, @ruta, @ruta, @tipo, @tamano, @u, @p, @cat, @ca, @a, @pc)",
                 new NpgsqlParameter("titulo", titulo.Length > 200 ? titulo[..200] : titulo),
-                new NpgsqlParameter("nombre", Path.GetFileName(archivo.FileName)),
+                new NpgsqlParameter("nombre", Path.GetFileName(archivo!.FileName)),
                 new NpgsqlParameter("ruta", ruta),
-                new NpgsqlParameter("tipo", ext == ".pdf" ? "PDF" : "DOCX"),
-                new NpgsqlParameter("tamano", (int)archivo.Length),
+                new NpgsqlParameter("tipo", tipo),
+                new NpgsqlParameter("tamano", (int)archivo!.Length),
                 Entero("u", IdUsuario), Entero("p", t.IdPeriodo), Entero("cat", categoria),
                 Entero("ca", t.IdCarrera), Entero("a", t.Id), Entero("pc", carpeta.IdPeriodoCategoria));
             TempData["Ok"] = "Documento subido";
         }
         catch (PostgresException ex)
         {
+            await _almacen.EliminarAsync(ruta);
             TempData["Error"] = "No se pudo registrar el documento: " + ex.MessageText;
         }
         return volver;

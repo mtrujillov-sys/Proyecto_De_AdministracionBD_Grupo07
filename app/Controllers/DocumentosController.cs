@@ -1,15 +1,17 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Npgsql;
 using NpgsqlTypes;
 using RepositorioTutorias.Data;
 using RepositorioTutorias.Models;
+using RepositorioTutorias.Services;
 
 namespace RepositorioTutorias.Controllers;
 
 public class DocumentosController : Controller
 {
-    private const int TamanoMaximo = 10 * 1024 * 1024; // 10 MB
     private const int PorPagina = 10;
 
     private readonly Db _db;
@@ -86,6 +88,7 @@ public class DocumentosController : Controller
     }
 
     // ---------- LISTA con filtros y paginacion ----------
+    [Authorize(Roles = "administrador general,coordinador de carrera,coordinador de area")]
     public async Task<IActionResult> Index(int? periodo, int? categoria, int? carrera, int pagina = 1)
     {
         if (pagina < 1) pagina = 1;
@@ -120,6 +123,7 @@ public class DocumentosController : Controller
     }
 
     // ---------- SUBIR ----------
+    [Authorize(Roles = "administrador general,coordinador de carrera,coordinador de area")]
     public async Task<IActionResult> Crear()
     {
         await CargarListas();
@@ -127,6 +131,7 @@ public class DocumentosController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = "administrador general,coordinador de carrera,coordinador de area")]
     public async Task<IActionResult> Crear(Documento d, IFormFile? archivo)
     {
         // Estos campos los llena el controlador, no el formulario
@@ -134,19 +139,9 @@ public class DocumentosController : Controller
         ModelState.Remove(nameof(Documento.RutaArchivo));
         ModelState.Remove(nameof(Documento.TipoArchivo));
 
-        string tipo = "";
-        if (archivo == null || archivo.Length == 0)
-            ModelState.AddModelError("archivo", "Seleccione un archivo");
-        else
-        {
-            var ext = Path.GetExtension(archivo.FileName).ToLowerInvariant();
-            if (ext == ".pdf") tipo = "PDF";
-            else if (ext == ".docx") tipo = "DOCX";
-            else ModelState.AddModelError("archivo", "Solo se permiten archivos PDF y DOCX");
-
-            if (archivo.Length > TamanoMaximo)
-                ModelState.AddModelError("archivo", "El archivo supera el maximo de 10 MB");
-        }
+        var tipo = await ValidadorArchivo.TipoValidoAsync(archivo);
+        if (tipo == null)
+            ModelState.AddModelError("archivo", "Seleccione un archivo PDF o DOCX válido, de hasta 10 MB");
 
         if (ModelState.IsValid) await ValidarPeriodoCategoria(d);
 
@@ -156,22 +151,27 @@ public class DocumentosController : Controller
             return View(d);
         }
 
-        // Guardar el archivo en wwwroot/uploads con nombre unico
-        var carpeta = Path.Combine(_env.WebRootPath, "uploads");
-        Directory.CreateDirectory(carpeta);
-        var nombreGuardado = Guid.NewGuid() + Path.GetExtension(archivo!.FileName).ToLowerInvariant();
-        using (var stream = System.IO.File.Create(Path.Combine(carpeta, nombreGuardado)))
-            await archivo.CopyToAsync(stream);
+        string ruta;
+        try
+        {
+            ruta = await _almacen.GuardarAsync(archivo!);
+        }
+        catch (HttpRequestException)
+        {
+            ModelState.AddModelError("", "No se pudo guardar el archivo. Intente de nuevo");
+            await CargarListas();
+            return View(d);
+        }
 
         try
         {
             await _db.EjecutarAsync(
-                @"INSERT INTO documento (titulo, nombre_archivo, ruta_archivo, tipo_archivo, tamano_bytes,
+                @"INSERT INTO documento (titulo, nombre_archivo, ruta_archivo, ruta_storage, tipo_archivo, tamano_bytes,
                                          id_usuario, id_periodo, id_categoria, id_carrera)
-                  VALUES (@titulo, @nombre, @ruta, @tipo, @tamano, @usuario, @periodo, @categoria, @carrera)",
+                  VALUES (@titulo, @nombre, @ruta, @ruta, @tipo, @tamano, @usuario, @periodo, @categoria, @carrera)",
                 new NpgsqlParameter("titulo", d.Titulo.Trim()),
-                new NpgsqlParameter("nombre", Path.GetFileName(archivo.FileName)),
-                new NpgsqlParameter("ruta", "uploads/" + nombreGuardado),
+                new NpgsqlParameter("nombre", Path.GetFileName(archivo!.FileName)),
+                new NpgsqlParameter("ruta", ruta),
                 new NpgsqlParameter("tipo", tipo),
                 new NpgsqlParameter("tamano", (int)archivo.Length),
                 new NpgsqlParameter("usuario", d.IdUsuario),
@@ -183,7 +183,7 @@ public class DocumentosController : Controller
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
         {
-            System.IO.File.Delete(Path.Combine(carpeta, nombreGuardado));
+            await _almacen.EliminarAsync(ruta);
             ModelState.AddModelError("", "Tutor, periodo, categoria o carrera no valido");
             await CargarListas();
             return View(d);
@@ -191,6 +191,7 @@ public class DocumentosController : Controller
     }
 
     // ---------- EDITAR (no cambia el archivo) ----------
+    [Authorize(Roles = "administrador general,coordinador de carrera,coordinador de area")]
     public async Task<IActionResult> Editar(int id)
     {
         var lista = await _db.ConsultarAsync(
@@ -203,6 +204,7 @@ public class DocumentosController : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = "administrador general,coordinador de carrera,coordinador de area")]
     public async Task<IActionResult> Editar(Documento d)
     {
         ModelState.Remove(nameof(Documento.NombreArchivo));
@@ -241,26 +243,73 @@ public class DocumentosController : Controller
         }
     }
 
-    // ---------- DESCARGAR ----------
-    public async Task<IActionResult> Descargar(int id)
+    // ---------- DESCARGAR Y VER (con control de acceso) ----------
+    private record Acceso(string Ruta, string Nombre, string Tipo, bool Permitido);
+
+    // Quien puede abrir un documento: el administrador general, el tutor que lo subio
+    // y los coordinadores de la carrera a la que pertenece el documento.
+    private async Task<Acceso?> BuscarConAcceso(int id)
     {
         var lista = await _db.ConsultarAsync(
-            "SELECT ruta_archivo, nombre_archivo FROM documento WHERE id_documento = @id AND NOT anulado",
-            r => (Ruta: r.GetString(0), Nombre: r.GetString(1)),
+            @"SELECT ruta_archivo, nombre_archivo, tipo_archivo, id_usuario, id_carrera
+              FROM documento WHERE id_documento = @id AND NOT anulado",
+            r => new { Ruta = r.GetString(0), Nombre = r.GetString(1), Tipo = r.GetString(2),
+                       IdUsuario = r.GetInt32(3), IdCarrera = r.GetInt32(4) },
             new NpgsqlParameter("id", id));
-        if (lista.Count == 0) return NotFound();
+        if (lista.Count == 0) return null;
+        var d = lista[0];
 
-        var contenido = await _almacen.LeerAsync(lista[0].Ruta);
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var yo))
+            return new Acceso(d.Ruta, d.Nombre, d.Tipo, false);
+
+        var permitido = User.IsInRole("administrador general")
+                        || (User.IsInRole("tutor") && d.IdUsuario == yo);
+
+        if (!permitido && (User.IsInRole("coordinador de carrera") || User.IsInRole("coordinador de area")))
+        {
+            var mia = await _db.ConsultarAsync(
+                "SELECT id_carrera FROM usuario WHERE id_usuario = @u AND id_carrera IS NOT NULL",
+                r => r.GetInt32(0),
+                new NpgsqlParameter("u", yo));
+            permitido = mia.Count > 0 && mia[0] == d.IdCarrera;
+        }
+        return new Acceso(d.Ruta, d.Nombre, d.Tipo, permitido);
+    }
+
+    public async Task<IActionResult> Descargar(int id)
+    {
+        var a = await BuscarConAcceso(id);
+        if (a == null) return NotFound();
+        if (!a.Permitido) return Forbid();
+
+        var contenido = await _almacen.LeerAsync(a.Ruta);
         if (contenido == null)
         {
             TempData["Error"] = "El archivo no se encuentra en el servidor";
-            return RedirectToAction(nameof(Index));
+            return User.IsInRole("tutor")
+                ? RedirectToAction("Index", "Tutor")
+                : RedirectToAction(nameof(Index));
         }
-        return File(contenido, "application/octet-stream", lista[0].Nombre);
+        return File(contenido, "application/octet-stream", a.Nombre);
+    }
+
+    // Vista previa dentro de la pagina (solo PDF; un Word no se puede mostrar en el navegador)
+    public async Task<IActionResult> Ver(int id)
+    {
+        var a = await BuscarConAcceso(id);
+        if (a == null) return NotFound();
+        if (!a.Permitido) return Forbid();
+        if (a.Tipo != "PDF") return BadRequest("Solo se puede previsualizar un PDF");
+
+        var contenido = await _almacen.LeerAsync(a.Ruta);
+        if (contenido == null) return NotFound();
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+        return File(contenido, "application/pdf");
     }
 
     // ---------- ANULAR (borrado logico) ----------
-      [HttpPost]
+    [HttpPost]
+    [Authorize(Roles = "administrador general,coordinador de carrera,coordinador de area")]
     public async Task<IActionResult> Eliminar(int id)
     {
         try

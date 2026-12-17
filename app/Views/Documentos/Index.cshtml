@@ -44,7 +44,10 @@
             <td>@d.NombreCarrera</td>
             <td>@d.FechaSubida.ToString("dd/MM/yyyy")</td>
             <td>
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-preview="@Url.Content("~/" + d.RutaArchivo)" data-titulo="@d.Titulo" data-info="@d.NombreCategoria · @d.NombreCarrera">Vista previa</button>
+                @if (d.TipoArchivo == "PDF")
+                {
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-preview="@Url.Action("Ver", new { id = d.IdDocumento })" data-titulo="@d.Titulo" data-info="@d.NombreCategoria · @d.NombreCarrera">Vista previa</button>
+                }
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Descargar" asp-route-id="@d.IdDocumento">@(d.TipoArchivo.ToUpper())</a>
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@d.IdDocumento">✎ Editar</a>
                 <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('¿Anular este documento?');">
