@@ -123,14 +123,15 @@ public class CarrerasController : Controller
     {
         try
         {
-            await _db.EjecutarAsync(
+            var filas = await _db.EjecutarAsync(
                 "DELETE FROM carrera WHERE id_carrera = @id",
                 new NpgsqlParameter("id", id));
-            TempData["Ok"] = "Carrera eliminada";
+            if (filas == 0) TempData["Error"] = "Esa carrera ya no existe";
+            else TempData["Ok"] = "Carrera eliminada";
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
         {
-            TempData["Error"] = "No se puede eliminar: la carrera tiene usuarios asociados";
+            TempData["Error"] = "No se puede eliminar: la carrera tiene usuarios o documentos asociados";
         }
         return RedirectToAction(nameof(Index));
     }
