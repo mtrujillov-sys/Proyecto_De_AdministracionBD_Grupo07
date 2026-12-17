@@ -1,55 +1,100 @@
 @{
-    var c = ViewContext.RouteData.Values["controller"]?.ToString();
-    string Act(params string[] n) => n.Contains(c) ? "activo" : "";
-    string Side(params string[] n) => n.Contains(c) ? "active" : "";
-    var inicio = c == "Home";
-    var nombre = User.Identity?.Name ?? "Usuario";
+    // Kamila reemplaza esto por el rol real de la sesión (claim "rol").
+    var rol = User.FindFirst("rol")?.Value ?? "Administrador";
+    var ctrlActual = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+    var pestanas = new List<(string Texto, string Icono, string Ctrl)>();
+    string iconoRol;
+    if (rol == "Administrador")
+    {
+        iconoRol = "ti-shield-check";
+        pestanas.Add(("Carpetas", "ti-folders", "Carpetas"));
+        pestanas.Add(("Formatos", "ti-file-type-doc", "Formatos"));
+        pestanas.Add(("Asignaciones", "ti-users-group", "Asignaciones"));
+        pestanas.Add(("Seguimiento", "ti-chart-bar", "Seguimiento"));
+    }
+    else if (rol == "Coordinador")
+    {
+        iconoRol = "ti-user-star";
+        pestanas.Add(("Seguimiento", "ti-chart-bar", "Seguimiento"));
+        pestanas.Add(("Carpetas", "ti-folders", "Carpetas"));
+        pestanas.Add(("Formatos", "ti-file-type-doc", "Formatos"));
+    }
+    else
+    {
+        iconoRol = "ti-user-circle";
+        pestanas.Add(("Mis carpetas", "ti-folders", "Carpetas"));
+        pestanas.Add(("Formatos", "ti-file-type-doc", "Formatos"));
+    }
 }
 <!DOCTYPE html>
 <html lang="es">
-<head><partial name="_Head" /></head>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Repositorio de Tutorías</title>
+
+    @* Letra: si cambian de fuente, cambien este link y --font-titulo / --font-texto en site.css *@
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@@3.42.0/dist/tabler-icons.min.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <script>
+        // Aplica el tema guardado antes de pintar, para evitar el parpadeo.
+        (function () {
+            try {
+                var t = localStorage.getItem('tema');
+                if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) { }
+        })();
+    </script>
+</head>
 <body>
-    <div class="app @(inicio ? "home-view" : "section-view")">
-        <aside class="sidebar">
-            <div class="side-sep"></div>
-            <nav class="side-nav">
-                <a class="@Side("Home")" asp-controller="Home" asp-action="Index"><span class="ico">⌂</span>Panel</a>
-                <a class="@Side("Periodos")" asp-controller="Periodos" asp-action="Index"><span class="ico">▦</span>Periodos</a>
-                <a class="@Side("Categorias")" asp-controller="Categorias" asp-action="Index"><span class="ico">◇</span>Categorías</a>
-                <a class="@Side("Facultades")" asp-controller="Facultades" asp-action="Index"><span class="ico">▤</span>Facultades</a>
-                <a class="@Side("Carreras")" asp-controller="Carreras" asp-action="Index"><span class="ico">▣</span>Carreras</a>
-                <a class="@Side("Usuarios")" asp-controller="Usuarios" asp-action="Index"><span class="ico">♟</span>Usuarios</a>
-                <a class="@Side("Documentos")" asp-controller="Documentos" asp-action="Index"><span class="ico">▤</span>Documentos</a>
-            </nav>
-            <div class="side-foot">UTEQ • 2026</div>
-        </aside>
-        <main class="main">
-            <header class="hero">
-                <div class="bookicon"></div>
-                <h1>Repositorio de Tutorías</h1>
-                <p>Documentos por periodo, facultad y carrera</p>
-                <div class="user">
-                    <span class="user-avatar" aria-hidden="true">♟</span>
-                    <span class="user-meta"><strong>@nombre</strong><small>Perfil activo <a href="/Cuenta/Salir">Cerrar sesión</a></small></span>
-                </div>
-            </header>
-            <nav class="tabs">
-                <a class="@Act("Home")" asp-controller="Home" asp-action="Index">Inicio</a>
-                <a class="@Act("Periodos")" asp-controller="Periodos" asp-action="Index">Periodos</a>
-                <a class="@Act("Categorias")" asp-controller="Categorias" asp-action="Index">Categorías</a>
-                <a class="@Act("Facultades")" asp-controller="Facultades" asp-action="Index">Facultades</a>
-                <a class="@Act("Carreras")" asp-controller="Carreras" asp-action="Index">Carreras</a>
-                <a class="@Act("Usuarios")" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
-                <a class="@Act("Documentos")" asp-controller="Documentos" asp-action="Index">Documentos</a>
-            </nav>
-            <section class="content contenido">
-                @RenderBody()
-            </section>
-        </main>
-    </div>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <header class="app-header">
+        <a class="brand" href="/">
+            <i class="ti ti-building-library" aria-hidden="true"></i><span>Repositorio de Tutorías</span>
+        </a>
+
+        <nav class="tabs" aria-label="Menú principal">
+            @foreach (var p in pestanas)
+            {
+                <a class="tab @(ctrlActual == p.Ctrl ? "activa" : "")" asp-controller="@p.Ctrl" asp-action="Index">
+                    <i class="ti @p.Icono" aria-hidden="true"></i>@p.Texto
+                </a>
+            }
+        </nav>
+
+        <div class="header-tools">
+            <span class="chip-rol"><i class="ti @iconoRol" aria-hidden="true"></i>@rol</span>
+            <button type="button" class="btn-tool" id="btnAyuda" aria-label="Ayuda">
+                <i class="ti ti-help-circle" aria-hidden="true"></i><span>Ayuda</span>
+            </button>
+            <button type="button" class="btn-tool" id="btnTema" aria-label="Cambiar modo claro u oscuro">
+                <span class="ico-oscuro" style="display:inline-flex;align-items:center;gap:.45rem"><i class="ti ti-moon" aria-hidden="true"></i><span>Oscuro</span></span>
+                <span class="ico-claro" style="display:none;align-items:center;gap:.45rem"><i class="ti ti-sun" aria-hidden="true"></i><span>Claro</span></span>
+            </button>
+            @* Kamila: apuntar a su acción de cierre de sesión *@
+            <a class="btn-tool" asp-controller="Cuenta" asp-action="Salir" aria-label="Cerrar sesión">
+                <i class="ti ti-logout" aria-hidden="true"></i><span>Salir</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="page">
+        @RenderBody()
+    </main>
+
+    <script>
+        document.getElementById('btnTema').addEventListener('click', function () {
+            var root = document.documentElement;
+            var nuevo = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', nuevo);
+            try { localStorage.setItem('tema', nuevo); } catch (e) { }
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
