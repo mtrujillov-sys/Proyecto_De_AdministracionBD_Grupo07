@@ -1,4 +1,9 @@
 @model RepositorioTutorias.Models.Facultad
 @{ ViewData["Title"] = "Editar facultad"; }
-<h2>Editar facultad</h2>
-<partial name="_Form" model="Model" />
+<div class="page-head">
+    <div><h2>Editar facultad</h2><p>Cambia el nombre o el estado de la facultad.</p></div>
+</div>
+<div class="card">
+    <partial name="_Form" model="Model" />
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

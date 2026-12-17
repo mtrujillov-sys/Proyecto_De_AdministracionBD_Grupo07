@@ -54,12 +54,14 @@ public class CuentaController : Controller
             return View();
         }
 
+      
         var encontrados = await _db.ConsultarAsync(
-            @"SELECT id_usuario, nombres, id_rol
-              FROM usuario
-              WHERE correo = @correo
-                AND contrasena_hash = crypt(@contrasena, contrasena_hash)",
-            r => new { Id = r.GetInt32(0), Nombres = r.GetString(1), IdRol = r.GetInt32(2) },
+            @"SELECT u.id_usuario, u.nombres, u.id_rol, r.nombre
+              FROM usuario u
+              JOIN rol r ON r.id_rol = u.id_rol
+              WHERE u.correo = @correo
+                AND u.contrasena_hash = crypt(@contrasena, u.contrasena_hash)",
+            r => new { Id = r.GetInt32(0), Nombres = r.GetString(1), IdRol = r.GetInt32(2), Rol = r.GetString(3) },
             new NpgsqlParameter("correo", correo),
             new NpgsqlParameter("contrasena", contrasena));
 
@@ -75,7 +77,8 @@ public class CuentaController : Controller
         {
             new(ClaimTypes.NameIdentifier, u.Id.ToString()),
             new(ClaimTypes.Name, u.Nombres),
-            new("id_rol", u.IdRol.ToString())
+            new("id_rol", u.IdRol.ToString()),
+            new(ClaimTypes.Role, u.Rol)
         };
         var identidad = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(
@@ -91,6 +94,9 @@ public class CuentaController : Controller
 
     [HttpGet]
     public IActionResult Recuperar() => View();
+
+    [HttpGet]
+    public IActionResult Denegado() => View();
 
     [HttpPost]
     [ValidateAntiForgeryToken]

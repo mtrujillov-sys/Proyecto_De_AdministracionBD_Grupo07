@@ -8,7 +8,7 @@
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
 <div class="table-wrap">
 <table class="table">
-    <thead><tr><th>Nombre</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Categorias</th><th></th></tr></thead>
+    <thead><tr><th>Periodo</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Categorías</th><th></th></tr></thead>
     <tbody>
     @foreach (var p in Model)
     {
@@ -19,18 +19,24 @@
             <td><span class="estado @(p.Estado == "ACTIVO" ? "activo" : "")">@p.Estado</span></td>
             <td>@p.NumCategorias</td>
             <td>
-                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@p.IdPeriodo">Editar</a>
-                @if (p.Estado == "ACTIVO")
-                {
-                    <form asp-action="Cerrar" method="post" class="d-inline" onsubmit="return confirm('Cerrar este periodo?');">
+                <div class="d-flex justify-content-start align-items-center gap-1">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@p.IdPeriodo">Editar</a>
+                    @if (p.Estado == "ACTIVO")
+                    {
+                        <form asp-action="Cerrar" method="post" class="m-0" onsubmit="return confirm('¿Cerrar este periodo?');">
+                            <input type="hidden" name="id" value="@p.IdPeriodo" />
+                            <button class="btn btn-sm btn-outline-warning">Cerrar</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="btn btn-sm invisible" aria-hidden="true">Cerrar</span>
+                    }
+                    <form asp-action="Eliminar" method="post" class="m-0" onsubmit="return confirm('¿Eliminar este periodo?');">
                         <input type="hidden" name="id" value="@p.IdPeriodo" />
-                        <button class="btn btn-sm btn-outline-warning">Cerrar</button>
+                        <button class="btn btn-sm btn-outline-danger">Eliminar</button>
                     </form>
-                }
-                <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('Eliminar este periodo?');">
-                    <input type="hidden" name="id" value="@p.IdPeriodo" />
-                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
-                </form>
+                </div>
             </td>
         </tr>
     }
