@@ -86,8 +86,8 @@ public class DocumentosController : Controller
     public async Task<IActionResult> Index(int? periodo, int? categoria, int? carrera, int pagina = 1)
     {
         if (pagina < 1) pagina = 1;
-
-        const string where = @" WHERE (@periodo IS NULL OR d.id_periodo = @periodo)
+        const string where = @" WHERE NOT d.anulado
+                                  AND (@periodo IS NULL OR d.id_periodo = @periodo)
                                   AND (@categoria IS NULL OR d.id_categoria = @categoria)
                                   AND (@carrera IS NULL OR d.id_carrera = @carrera)";
 
@@ -239,24 +239,21 @@ public class DocumentosController : Controller
     }
 
     // ---------- ELIMINAR ----------
-    [HttpPost]
+      [HttpPost]
     public async Task<IActionResult> Eliminar(int id)
     {
-        var rutas = await _db.ConsultarAsync(
-            "SELECT ruta_archivo FROM documento WHERE id_documento = @id",
-            r => r.GetString(0),
-            new NpgsqlParameter("id", id));
-
-        await _db.EjecutarAsync(
-            "DELETE FROM documento WHERE id_documento = @id",
-            new NpgsqlParameter("id", id));
-
-        if (rutas.Count > 0)
+        try
         {
-            var archivo = Path.Combine(_env.WebRootPath, rutas[0]);
-            if (System.IO.File.Exists(archivo)) System.IO.File.Delete(archivo);
+            await _db.EjecutarAsync(
+                "CALL sp_anular_documento(@id, @motivo)",
+                new NpgsqlParameter("id", id),
+                new NpgsqlParameter("motivo", "Anulado desde la aplicacion"));
+            TempData["Ok"] = "Documento anulado";
         }
-        TempData["Ok"] = "Documento eliminado";
+        catch (PostgresException ex)
+        {
+            TempData["Error"] = ex.MessageText;
+        }
         return RedirectToAction(nameof(Index));
     }
 }
