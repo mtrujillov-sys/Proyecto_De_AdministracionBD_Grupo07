@@ -1,4 +1,5 @@
 @{
+<<<<<<< HEAD
     // Kamila reemplaza esto por el rol real de la sesión (claim "rol").
     var rol = User.FindFirst("rol")?.Value ?? "Administrador";
     var ctrlActual = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
@@ -26,6 +27,21 @@
         pestanas.Add(("Mis carpetas", "ti-folders", "Carpetas"));
         pestanas.Add(("Formatos", "ti-file-type-doc", "Formatos"));
     }
+=======
+    var c = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Act(string n) => n == c ? "activo" : "";
+    var nombre = User.Identity?.Name ?? "Usuario";
+    var rol = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+    var esAdmin = rol == "administrador general";
+    var rolCorto = rol switch
+    {
+        "administrador general" => "Administrador",
+        "coordinador de carrera" => "Coordinador",
+        "coordinador de area" => "Coordinador de área",
+        "tutor" => "Tutor",
+        _ => rol
+    };
+>>>>>>> origin/main
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -53,6 +69,7 @@
     </script>
 </head>
 <body>
+<<<<<<< HEAD
     <header class="app-header">
         <a class="brand" href="/">
             <i class="ti ti-building-library" aria-hidden="true"></i><span>Repositorio de Tutorías</span>
@@ -95,6 +112,42 @@
             try { localStorage.setItem('tema', nuevo); } catch (e) { }
         });
     </script>
+=======
+    <partial name="_Iconos" />
+    <header class="topbar @(esAdmin ? "admin" : "")">
+        <div class="topbar-in">
+            <a class="marca" asp-controller="Home" asp-action="Index">
+                <svg class="i"><use href="#i-folders" /></svg><span>Repositorio de Tutorías</span>
+            </a>
+            <nav class="pestanas" aria-label="Secciones">
+                <a class="@Act("Home")" asp-controller="Home" asp-action="Index"><svg class="i"><use href="#i-home" /></svg>Inicio</a>
+                <a class="@Act("Periodos")" asp-controller="Periodos" asp-action="Index"><svg class="i"><use href="#i-calendar" /></svg>Periodos</a>
+                <a class="@Act("Categorias")" asp-controller="Categorias" asp-action="Index"><svg class="i"><use href="#i-folders" /></svg>Categorías</a>
+                @if (esAdmin)
+                {
+                    <a class="@Act("Facultades")" asp-controller="Facultades" asp-action="Index"><svg class="i"><use href="#i-building-bank" /></svg>Facultades</a>
+                    <a class="@Act("Carreras")" asp-controller="Carreras" asp-action="Index"><svg class="i"><use href="#i-school" /></svg>Carreras</a>
+                    <a class="@Act("Usuarios")" asp-controller="Usuarios" asp-action="Index"><svg class="i"><use href="#i-users" /></svg>Usuarios</a>
+                }
+                <a class="@Act("Documentos")" asp-controller="Documentos" asp-action="Index"><svg class="i"><use href="#i-file-type-doc" /></svg>Documentos</a>
+            </nav>
+            <div class="cuenta">
+                <span class="chip-rol" title="@rol"><svg class="i"><use href="#i-user" /></svg>@rolCorto</span>
+                <span class="cuenta-nombre">@nombre</span>
+                <button type="button" class="btn-redondo" data-tema aria-label="Cambiar tema claro u oscuro">
+                    <svg class="i solo-claro"><use href="#i-moon" /></svg><svg class="i solo-oscuro"><use href="#i-sun" /></svg>
+                </button>
+                <a class="btn-salir" href="/Cuenta/Salir"><svg class="i"><use href="#i-logout" /></svg>Salir</a>
+            </div>
+        </div>
+    </header>
+    <main class="contenido">
+        @RenderBody()
+    </main>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+>>>>>>> origin/main
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -6,25 +6,28 @@
 </div>
 
 <div class="stats">
-    <div class="stat"><small>DOCUMENTOS</small><strong>@Model.Documentos.ToString("N0")</strong><span>Registros almacenados</span></div>
-    <div class="stat"><small>TUTORES</small><strong>@Model.Usuarios.ToString("N0")</strong><span>Usuarios registrados</span></div>
-    <div class="stat"><small>CARRERAS</small><strong>@Model.Carreras.ToString("N0")</strong><span>En el repositorio</span></div>
-    <div class="stat"><small>PERIODO ACTIVO</small><strong>@(Model.PeriodoActivo ?? "Ninguno")</strong><span>Semestre vigente</span></div>
+    <div class="stat"><small><svg class="i"><use href="#i-file-type-doc" /></svg>Documentos</small><strong>@Model.Documentos.ToString("N0")</strong><span>Registros almacenados</span></div>
+    <div class="stat"><small><svg class="i"><use href="#i-users" /></svg>Tutores</small><strong>@Model.Usuarios.ToString("N0")</strong><span>Usuarios registrados</span></div>
+    <div class="stat"><small><svg class="i"><use href="#i-school" /></svg>Carreras</small><strong>@Model.Carreras.ToString("N0")</strong><span>En el repositorio</span></div>
+    <div class="stat stat-periodo"><small><svg class="i"><use href="#i-calendar" /></svg>Periodo activo</small><strong>@(Model.PeriodoActivo ?? "Ninguno")</strong><span>Semestre vigente</span></div>
 </div>
 
 <div class="dashgrid">
-    <div class="subpanel">
+    <section class="subpanel">
         <h3>Actividad reciente</h3>
         @foreach (var r in Model.Recientes)
         {
-            <div class="recent">@r.Titulo<small>@r.Periodo · @r.Categoria</small></div>
+            <div class="recent"><svg class="i"><use href="#i-file-type-doc" /></svg><div>@r.Titulo<small>@r.Periodo · @r.Categoria</small></div></div>
         }
-        @if (Model.Recientes.Count == 0) { <div class="recent">Todavía no hay documentos.<small>Sube el primero desde Accesos rápidos.</small></div> }
-    </div>
-    <div class="subpanel">
+        @if (Model.Recientes.Count == 0) { <div class="recent vacio"><div>Todavía no hay documentos.<small>Sube el primero desde Accesos rápidos.</small></div></div> }
+    </section>
+    <section class="subpanel">
         <h3>Accesos rápidos</h3>
-        <a class="quick" asp-controller="Documentos" asp-action="Crear">＋ Subir documento</a>
-        <a class="quick" asp-controller="Usuarios" asp-action="Crear">＋ Registrar usuario</a>
-        <a class="quick" asp-controller="Periodos" asp-action="Crear">＋ Crear periodo</a>
-    </div>
+        <a class="quick" asp-controller="Documentos" asp-action="Crear"><span class="quick-ico"><svg class="i"><use href="#i-cloud-upload" /></svg></span>Subir documento<svg class="i flecha"><use href="#i-chevron-right" /></svg></a>
+        @if (User.IsInRole("administrador general"))
+        {
+            <a class="quick" asp-controller="Usuarios" asp-action="Crear"><span class="quick-ico"><svg class="i"><use href="#i-user" /></svg></span>Registrar usuario<svg class="i flecha"><use href="#i-chevron-right" /></svg></a>
+        }
+        <a class="quick" asp-controller="Periodos" asp-action="Crear"><span class="quick-ico"><svg class="i"><use href="#i-calendar" /></svg></span>Crear periodo<svg class="i flecha"><use href="#i-chevron-right" /></svg></a>
+    </section>
 </div>

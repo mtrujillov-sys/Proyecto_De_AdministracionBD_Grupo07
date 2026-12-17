@@ -7,13 +7,13 @@
 }
 <div class="page-head">
     <div><h2>Documentos</h2><p>Documentos por periodo, facultad y carrera</p></div>
-    <a class="btn btn-add" asp-action="Crear">Subir documento</a>
+    <a class="btn btn-add" asp-action="Crear"><svg class="i"><use href="#i-cloud-upload" /></svg>Subir documento</a>
 </div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success">@TempData["Ok"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
 
 <form method="get" class="toolbar filtros">
-    <input class="input search" data-buscar placeholder="⌕　Buscar..." />
+    <label class="buscador"><svg class="i"><use href="#i-search" /></svg><input class="input search" data-buscar placeholder="Buscar..." /></label>
     <div class="filters">
         <select name="periodo" class="form-select" asp-items="@(new SelectList((List<SelectListItem>)ViewBag.Periodos, "Value", "Text", ViewBag.Periodo))">
             <option value="">Periodo: todos</option>
@@ -44,9 +44,9 @@
             <td>@d.NombreCarrera</td>
             <td>@d.FechaSubida.ToString("dd/MM/yyyy")</td>
             <td>
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-preview="@Url.Content("~/" + d.RutaArchivo)" data-titulo="@d.Titulo" data-info="@d.NombreCategoria · @d.NombreCarrera">Vista previa</button>
-                <a class="btn btn-sm btn-outline-secondary" asp-action="Descargar" asp-route-id="@d.IdDocumento">@(d.TipoArchivo.ToUpper())</a>
-                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@d.IdDocumento">✎ Editar</a>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-preview="@Url.Content("~/" + d.RutaArchivo)" data-titulo="@d.Titulo" data-info="@d.NombreCategoria · @d.NombreCarrera"><svg class="i"><use href="#i-eye" /></svg>Vista previa</button>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Descargar" asp-route-id="@d.IdDocumento"><svg class="i"><use href="#i-download" /></svg>@(d.TipoArchivo.ToUpper())</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@d.IdDocumento"><svg class="i"><use href="#i-pencil" /></svg>Editar</a>
                 <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('¿Anular este documento?');">
                     <input type="hidden" name="id" value="@d.IdDocumento" />
                     <button class="btn btn-sm btn-outline-danger">Anular</button>
@@ -73,8 +73,8 @@
 </div>
 
 <div class="modal" id="modal"><div class="modalbox">
-    <h2 id="mtit" style="font:28px Georgia,serif"></h2>
-    <p style="color:#aebdb3">Vista previa del documento PDF</p>
-    <iframe id="mfr" style="width:100%;height:380px;border:0;border-radius:8px;background:#f2f5f1"></iframe>
-    <p style="margin-top:14px"><button type="button" class="btn btn-primary" id="mcerrar">Cerrar vista previa</button></p>
+    <h2 id="mtit"></h2>
+    <p class="text-muted">Vista previa del documento PDF</p>
+    <iframe id="mfr" title="Vista previa"></iframe>
+    <p class="modal-acciones"><button type="button" class="btn btn-primary" id="mcerrar"><svg class="i"><use href="#i-x" /></svg>Cerrar vista previa</button></p>
 </div></div>
