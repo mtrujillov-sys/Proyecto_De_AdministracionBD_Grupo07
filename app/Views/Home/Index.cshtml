@@ -2,25 +2,29 @@
 @{ ViewData["Title"] = "Inicio"; }
 
 <div class="page-head">
-    <h2>Inicio</h2>
+    <div><h2>Panel principal</h2><p>Resumen general del repositorio.</p></div>
 </div>
-<p>Bienvenida, @User.Identity?.Name.</p>
 
 <div class="stats">
-    <div class="stat">
-        <span>Periodo activo</span>
-        <strong>@(Model.PeriodoActivo ?? "Ninguno")</strong>
+    <div class="stat"><small>DOCUMENTOS</small><strong>@Model.Documentos.ToString("N0")</strong><span>Registros almacenados</span></div>
+    <div class="stat"><small>TUTORES</small><strong>@Model.Usuarios.ToString("N0")</strong><span>Usuarios registrados</span></div>
+    <div class="stat"><small>CARRERAS</small><strong>@Model.Carreras.ToString("N0")</strong><span>En el repositorio</span></div>
+    <div class="stat"><small>PERIODO ACTIVO</small><strong>@(Model.PeriodoActivo ?? "Ninguno")</strong><span>Semestre vigente</span></div>
+</div>
+
+<div class="dashgrid">
+    <div class="subpanel">
+        <h3>Actividad reciente</h3>
+        @foreach (var r in Model.Recientes)
+        {
+            <div class="recent">@r.Titulo<small>@r.Periodo · @r.Categoria</small></div>
+        }
+        @if (Model.Recientes.Count == 0) { <div class="recent">Todavía no hay documentos.<small>Sube el primero desde Accesos rápidos.</small></div> }
     </div>
-    <div class="stat">
-        <span>Categorías</span>
-        <strong>@Model.Categorias.ToString("N0")</strong>
-    </div>
-    <div class="stat">
-        <span>Carreras</span>
-        <strong>@Model.Carreras.ToString("N0")</strong>
-    </div>
-    <div class="stat">
-        <span>Documentos</span>
-        <strong>@Model.Documentos.ToString("N0")</strong>
+    <div class="subpanel">
+        <h3>Accesos rápidos</h3>
+        <a class="quick" asp-controller="Documentos" asp-action="Crear">＋ Subir documento</a>
+        <a class="quick" asp-controller="Usuarios" asp-action="Crear">＋ Registrar usuario</a>
+        <a class="quick" asp-controller="Periodos" asp-action="Crear">＋ Crear periodo</a>
     </div>
 </div>

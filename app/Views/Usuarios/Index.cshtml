@@ -1,7 +1,7 @@
 @model List<RepositorioTutorias.Models.Usuario>
 @{ ViewData["Title"] = "Usuarios"; }
 <div class="page-head">
-    <div><h2>Usuarios</h2><p>Personas que usan el repositorio, con su rol y su carrera.</p></div>
+    <div><h2>Usuarios</h2><p>Documentos por periodo, facultad y carrera</p></div>
     <a class="btn btn-add" asp-action="Crear">Nuevo usuario</a>
 </div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success">@TempData["Ok"]</div> }

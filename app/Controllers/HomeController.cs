@@ -18,14 +18,24 @@ public class HomeController : Controller
                 (SELECT nombre FROM periodo WHERE id_periodo = fn_periodo_activo()),
                 (SELECT COUNT(*) FROM categoria_documental),
                 (SELECT COUNT(*) FROM carrera),
-                (SELECT COUNT(*) FROM documento)",
+                (SELECT COUNT(*) FROM documento),
+                (SELECT COUNT(*) FROM usuario)",
             r => new InicioResumen
             {
                 PeriodoActivo = r.IsDBNull(0) ? null : r.GetString(0),
                 Categorias = r.GetInt64(1),
                 Carreras = r.GetInt64(2),
-                Documentos = r.GetInt64(3)
+                Documentos = r.GetInt64(3),
+                Usuarios = r.GetInt64(4)
             });
+
+        filas[0].Recientes = await _db.ConsultarAsync(
+            @"SELECT d.titulo, p.nombre, c.nombre
+              FROM documento d
+              JOIN periodo p ON p.id_periodo = d.id_periodo
+              JOIN categoria_documental c ON c.id_categoria = d.id_categoria
+              ORDER BY d.fecha_subida DESC LIMIT 3",
+            r => new DocumentoReciente { Titulo = r.GetString(0), Periodo = r.GetString(1), Categoria = r.GetString(2) });
 
         return View(filas[0]);
     }
