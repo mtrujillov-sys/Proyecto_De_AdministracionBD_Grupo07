@@ -61,7 +61,6 @@ Orden obligatorio (dependencias entre tablas y modulos):
 
 ```powershell
 # Base y RF (tablas)
-# Base y RF (tablas)
 Get-Content sql\base\00_base.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\base\rf01.sql   -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\base\rf02.sql   -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias

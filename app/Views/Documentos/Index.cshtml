@@ -45,11 +45,11 @@
             <td>@d.FechaSubida.ToString("dd/MM/yyyy")</td>
             <td>
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-preview="@Url.Content("~/" + d.RutaArchivo)" data-titulo="@d.Titulo" data-info="@d.NombreCategoria · @d.NombreCarrera">Vista previa</button>
-                <a class="btn btn-sm btn-outline-secondary" href="~/@d.RutaArchivo" download target="_blank">@(d.TipoArchivo.ToUpper())</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Descargar" asp-route-id="@d.IdDocumento">@(d.TipoArchivo.ToUpper())</a>
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@d.IdDocumento">✎ Editar</a>
-                <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('Eliminar este documento?');">
+                <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('¿Anular este documento?');">
                     <input type="hidden" name="id" value="@d.IdDocumento" />
-                    <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                    <button class="btn btn-sm btn-outline-danger">Anular</button>
                 </form>
             </td>
         </tr>

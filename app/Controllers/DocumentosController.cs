@@ -238,7 +238,25 @@ public class DocumentosController : Controller
         }
     }
 
-    // ---------- ELIMINAR ----------
+    // ---------- DESCARGAR ----------
+    public async Task<IActionResult> Descargar(int id)
+    {
+        var lista = await _db.ConsultarAsync(
+            "SELECT ruta_archivo, nombre_archivo FROM documento WHERE id_documento = @id AND NOT anulado",
+            r => (Ruta: r.GetString(0), Nombre: r.GetString(1)),
+            new NpgsqlParameter("id", id));
+        if (lista.Count == 0) return NotFound();
+
+        var archivo = Path.Combine(_env.WebRootPath, lista[0].Ruta);
+        if (!System.IO.File.Exists(archivo))
+        {
+            TempData["Error"] = "El archivo no se encuentra en el servidor";
+            return RedirectToAction(nameof(Index));
+        }
+        return PhysicalFile(archivo, "application/octet-stream", lista[0].Nombre);
+    }
+
+    // ---------- ANULAR (borrado logico) ----------
       [HttpPost]
     public async Task<IActionResult> Eliminar(int id)
     {
