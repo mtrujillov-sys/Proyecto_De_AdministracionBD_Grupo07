@@ -85,10 +85,16 @@ public class FacultadesController : Controller
     {
         try
         {
-            await _db.EjecutarAsync(
+            var filas = await _db.EjecutarAsync(
                 "DELETE FROM facultad WHERE id_facultad = @id",
                 new NpgsqlParameter("id", id));
-            TempData["Ok"] = "Facultad eliminada";
+            if (filas == 0) TempData["Error"] = "Esa facultad ya no existe";
+            else TempData["Ok"] = "Facultad eliminada";
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.RaiseException)
+        {
+            // Mensaje del disparador que impide borrar una facultad con carreras
+            TempData["Error"] = ex.MessageText;
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
         {

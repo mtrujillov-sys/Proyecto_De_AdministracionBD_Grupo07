@@ -1,4 +1,9 @@
 @model RepositorioTutorias.Models.Usuario
 @{ ViewData["Title"] = "Editar usuario"; }
-<h2>Editar usuario</h2>
-<partial name="_Form" model="Model" />
+<div class="page-head">
+    <div><h2>Editar usuario</h2><p>Cambia los datos, el rol o la carrera. La contraseña solo cambia si escribes una nueva.</p></div>
+</div>
+<div class="card">
+    <partial name="_Form" model="Model" />
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

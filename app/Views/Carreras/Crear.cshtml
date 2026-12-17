@@ -1,4 +1,9 @@
 @model RepositorioTutorias.Models.Carrera
 @{ ViewData["Title"] = "Nueva carrera"; }
-<h2>Nueva carrera</h2>
-<partial name="_Form" model="Model" />
+<div class="page-head">
+    <div><h2>Nueva carrera</h2><p>Elige la facultad a la que pertenece la carrera.</p></div>
+</div>
+<div class="card">
+    <partial name="_Form" model="Model" />
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

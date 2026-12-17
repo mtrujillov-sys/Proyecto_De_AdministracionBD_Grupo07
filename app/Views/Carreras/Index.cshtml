@@ -1,18 +1,24 @@
 @model List<RepositorioTutorias.Models.Carrera>
 @{ ViewData["Title"] = "Carreras"; }
-<h2>Carreras</h2>
+<div class="page-head">
+    <div><h2>Carreras</h2><p>Carreras de cada facultad.</p></div>
+    <div>
+        <a class="btn btn-outline-secondary" asp-controller="Facultades" asp-action="Index">Ver facultades</a>
+        <a class="btn btn-add" asp-action="Crear">Nueva carrera</a>
+    </div>
+</div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success">@TempData["Ok"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
-<a class="btn btn-primary mb-3" asp-action="Crear">Nueva carrera</a>
-<table class="table table-striped">
-    <thead><tr><th>Facultad</th><th>Carrera</th><th>Activa</th><th></th></tr></thead>
+<div class="table-wrap">
+<table class="table">
+    <thead><tr><th>Facultad</th><th>Carrera</th><th>Estado</th><th></th></tr></thead>
     <tbody>
     @foreach (var c in Model)
     {
         <tr>
             <td>@c.FacultadNombre</td>
             <td>@c.Nombre</td>
-            <td>@(c.Activa ? "Si" : "No")</td>
+            <td><span class="estado @(c.Activa ? "activo" : "")">@(c.Activa ? "Activa" : "Inactiva")</span></td>
             <td>
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@c.IdCarrera">Editar</a>
                 <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('Eliminar esta carrera?');">
@@ -22,5 +28,10 @@
             </td>
         </tr>
     }
+    @if (Model.Count == 0)
+    {
+        <tr><td colspan="4" class="text-center">Todavía no hay carreras registradas.</td></tr>
+    }
     </tbody>
 </table>
+</div>
