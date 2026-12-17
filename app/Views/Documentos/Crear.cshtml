@@ -1,19 +1,24 @@
 @model RepositorioTutorias.Models.Documento
 @{ ViewData["Title"] = "Subir documento"; }
 <div class="page-head">
-    <div><h2>Subir documento</h2><p>Completa la información solicitada.</p></div>
+    <div><h2>Subir documento</h2><p>Elige el periodo, la categoría y la carrera, y luego sube tu archivo.</p></div>
 </div>
 <div class="card">
 <form asp-action="Crear" method="post" enctype="multipart/form-data">
     <partial name="_Form" model="Model" />
     <div class="mb-3 full">
-        <label class="form-label">Archivo (PDF o DOCX, máximo 10 MB)</label>
-        <input type="file" name="archivo" class="form-control drop" accept=".pdf,.docx" />
+        <label class="form-label">Archivo</label>
+        <label class="zona-archivo" data-zona-archivo>
+            <input type="file" name="archivo" accept=".pdf,.docx" />
+            <svg class="i"><use href="#i-cloud-upload" /></svg>
+            <strong data-nombre-archivo>Arrastra tu archivo aquí o toca para elegirlo</strong>
+            <small>Word o PDF · máximo 10 MB</small>
+        </label>
         <span class="text-danger" data-valmsg-for="archivo">@Html.ValidationMessage("archivo")</span>
     </div>
     <div class="form-actions">
-        <button class="btn btn-add">Guardar</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        <button class="btn btn-add"><svg class="i"><use href="#i-cloud-upload" /></svg>Subir documento</button>
+        <a class="btn btn-outline-secondary" asp-action="Index"><svg class="i"><use href="#i-x" /></svg>Cancelar</a>
     </div>
 </form>
 </div>

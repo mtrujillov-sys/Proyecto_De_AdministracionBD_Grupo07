@@ -1,17 +1,22 @@
 @{ Layout = "_LayoutLogin"; ViewData["Title"] = "Recuperar contraseña"; var error = ViewBag.Error as string; var enviado = ViewBag.Enviado == true; }
 <h1>Recuperar contraseña</h1>
-<p class="sub">Repositorio de Tutorías · Documentos por periodo, facultad y carrera.</p>
+<p class="sub">Te enviaremos un enlace a tu correo institucional.</p>
 @if (enviado)
 {
-    <div class="alert alert-success">Si el correo está registrado, recibirás las instrucciones en unos minutos.</div>
+    <div class="alert alert-success"><svg class="i"><use href="#i-circle-check" /></svg>Si el correo está registrado, recibirás las instrucciones en unos minutos.</div>
 }
 else
 {
     <form asp-controller="Cuenta" asp-action="Recuperar" method="post">
-        @if (error != null) { <div class="alert alert-danger">@error</div> }
-        <div class="field"><label>Correo institucional</label>
-            <input class="form-control @(error != null ? "is-invalid" : "")" name="correo" type="email" placeholder="Correo institucional" value="@(ViewBag.Correo as string)" autocomplete="username" /></div>
-        <button class="btn btn-primary">Continuar</button>
+        @if (error != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>@error</div> }
+        <div class="field">
+            <label for="correo">Correo institucional</label>
+            <div class="campo-icono">
+                <svg class="i"><use href="#i-user" /></svg>
+                <input id="correo" class="form-control @(error != null ? "is-invalid" : "")" name="correo" type="email" placeholder="correo@@uteq.edu.ec" value="@(ViewBag.Correo as string)" autocomplete="username" />
+            </div>
+        </div>
+        <button class="btn btn-primary btn-bloque">Enviar enlace</button>
     </form>
 }
 <p class="enlace"><a asp-controller="Cuenta" asp-action="Login">← Volver a iniciar sesión</a></p>
