@@ -79,10 +79,12 @@ Get-Content sql\datos\datos_masivos.sql -Raw | docker exec -i postgres_abd psql 
 
 # Contrasenas del inicio de sesion (ejecutar DESPUES de los datos masivos)
 Get-Content sql\base\usuario_contrasena.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
-```
 # Recuperar contrasena por correo
 Get-Content sql\base\recuperacion_contrasena.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 
+# Recuperar contrasena por correo
+Get-Content sql\base\recuperacion_contrasena.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
+```
 Notas:
 - `rf03.sql` depende de tablas creadas en `rf01.sql` y `rf02.sql`.
 - `05_procedimientos.sql` depende de funciones, vistas y tablas de los scripts anteriores.
