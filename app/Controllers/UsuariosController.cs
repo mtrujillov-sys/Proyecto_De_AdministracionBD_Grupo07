@@ -68,6 +68,8 @@ public class UsuariosController : Controller
     [HttpPost]
     public async Task<IActionResult> Crear(Usuario u)
     {
+        if (string.IsNullOrWhiteSpace(u.Contrasena))
+            ModelState.AddModelError("Contrasena", "La contraseña es obligatoria");
         await ValidarCarreraAsync(u);
         if (!ModelState.IsValid)
         {
@@ -77,17 +79,23 @@ public class UsuariosController : Controller
         try
         {
             await _db.EjecutarAsync(
-                "INSERT INTO usuario (nombres, correo, id_rol, id_carrera) VALUES (@nombres, @correo, @idRol, @idCarrera)",
+                "INSERT INTO usuario (nombres, correo, id_rol, id_carrera, contrasena_hash) VALUES (@nombres, @correo, @idRol, @idCarrera, crypt(@clave, gen_salt('bf')))",
                 new NpgsqlParameter("nombres", u.Nombres.Trim()),
                 new NpgsqlParameter("correo", u.Correo.Trim().ToLowerInvariant()),
                 new NpgsqlParameter("idRol", u.IdRol),
-                new NpgsqlParameter("idCarrera", (object?)u.IdCarrera ?? DBNull.Value));
+                new NpgsqlParameter("idCarrera", (object?)u.IdCarrera ?? DBNull.Value),
+                new NpgsqlParameter("clave", u.Contrasena!));
             TempData["Ok"] = "Usuario creado";
             return RedirectToAction(nameof(Index));
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
             ModelState.AddModelError("Correo", "Ya existe un usuario con ese correo");
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.RaiseException)
+        {
+            // Mensajes de los disparadores T04 (correo valido) y T07 (un coordinador por carrera)
+            ModelState.AddModelError(ex.MessageText.Contains("correo", StringComparison.OrdinalIgnoreCase) ? "Correo" : "IdCarrera", ex.MessageText);
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
         {
@@ -120,11 +128,14 @@ public class UsuariosController : Controller
         try
         {
             var filas = await _db.EjecutarAsync(
-                "UPDATE usuario SET nombres = @nombres, correo = @correo, id_rol = @idRol, id_carrera = @idCarrera WHERE id_usuario = @id",
+                @"UPDATE usuario SET nombres = @nombres, correo = @correo, id_rol = @idRol, id_carrera = @idCarrera,
+                         contrasena_hash = CASE WHEN @clave IS NULL THEN contrasena_hash ELSE crypt(@clave, gen_salt('bf')) END
+                  WHERE id_usuario = @id",
                 new NpgsqlParameter("nombres", u.Nombres.Trim()),
                 new NpgsqlParameter("correo", u.Correo.Trim().ToLowerInvariant()),
                 new NpgsqlParameter("idRol", u.IdRol),
                 new NpgsqlParameter("idCarrera", (object?)u.IdCarrera ?? DBNull.Value),
+                new NpgsqlParameter("clave", NpgsqlTypes.NpgsqlDbType.Text) { Value = string.IsNullOrWhiteSpace(u.Contrasena) ? DBNull.Value : u.Contrasena },
                 new NpgsqlParameter("id", u.IdUsuario));
             if (filas == 0) return NotFound();
             TempData["Ok"] = "Usuario actualizado";
@@ -133,6 +144,11 @@ public class UsuariosController : Controller
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
             ModelState.AddModelError("Correo", "Ya existe un usuario con ese correo");
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.RaiseException)
+        {
+            // Mensajes de los disparadores T04 (correo valido) y T07 (un coordinador por carrera)
+            ModelState.AddModelError(ex.MessageText.Contains("correo", StringComparison.OrdinalIgnoreCase) ? "Correo" : "IdCarrera", ex.MessageText);
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
         {
@@ -145,12 +161,18 @@ public class UsuariosController : Controller
     [HttpPost]
     public async Task<IActionResult> Eliminar(int id)
     {
+        if (User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == id.ToString())
+        {
+            TempData["Error"] = "No puedes eliminar tu propio usuario mientras tienes la sesión abierta";
+            return RedirectToAction(nameof(Index));
+        }
         try
         {
-            await _db.EjecutarAsync(
+            var filas = await _db.EjecutarAsync(
                 "DELETE FROM usuario WHERE id_usuario = @id",
                 new NpgsqlParameter("id", id));
-            TempData["Ok"] = "Usuario eliminado";
+            if (filas == 0) TempData["Error"] = "Ese usuario ya no existe";
+            else TempData["Ok"] = "Usuario eliminado";
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
         {

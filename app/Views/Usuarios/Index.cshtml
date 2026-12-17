@@ -1,10 +1,13 @@
 @model List<RepositorioTutorias.Models.Usuario>
 @{ ViewData["Title"] = "Usuarios"; }
-<h2>Usuarios</h2>
+<div class="page-head">
+    <div><h2>Usuarios</h2><p>Personas que usan el repositorio, con su rol y su carrera.</p></div>
+    <a class="btn btn-add" asp-action="Crear">Nuevo usuario</a>
+</div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success">@TempData["Ok"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
-<a class="btn btn-primary mb-3" asp-action="Crear">Nuevo usuario</a>
-<table class="table table-striped">
+<div class="table-wrap">
+<table class="table">
     <thead><tr><th>Nombres</th><th>Correo</th><th>Rol</th><th>Carrera</th><th></th></tr></thead>
     <tbody>
     @foreach (var u in Model)
@@ -12,7 +15,7 @@
         <tr>
             <td>@u.Nombres</td>
             <td>@u.Correo</td>
-            <td>@u.RolNombre</td>
+            <td><span class="estado activo">@u.RolNombre</span></td>
             <td>@(u.CarreraNombre ?? "-")</td>
             <td>
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@u.IdUsuario">Editar</a>
@@ -23,5 +26,10 @@
             </td>
         </tr>
     }
+    @if (Model.Count == 0)
+    {
+        <tr><td colspan="5" class="text-center">Todavía no hay usuarios registrados.</td></tr>
+    }
     </tbody>
 </table>
+</div>

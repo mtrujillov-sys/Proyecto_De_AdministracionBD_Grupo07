@@ -1,4 +1,9 @@
 @model RepositorioTutorias.Models.Usuario
 @{ ViewData["Title"] = "Nuevo usuario"; }
-<h2>Nuevo usuario</h2>
-<partial name="_Form" model="Model" />
+<div class="page-head">
+    <div><h2>Nuevo usuario</h2><p>Registra a la persona, asígnale un rol y una contraseña inicial.</p></div>
+</div>
+<div class="card">
+    <partial name="_Form" model="Model" />
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
