@@ -1,17 +1,23 @@
 @model List<RepositorioTutorias.Models.Facultad>
 @{ ViewData["Title"] = "Facultades"; }
-<h2>Facultades</h2>
+<div class="page-head">
+    <div><h2>Facultades</h2><p>Facultades de la universidad. Cada una agrupa sus carreras.</p></div>
+    <div>
+        <a class="btn btn-outline-secondary" asp-controller="Carreras" asp-action="Index">Ver carreras</a>
+        <a class="btn btn-add" asp-action="Crear">Nueva facultad</a>
+    </div>
+</div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success">@TempData["Ok"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
-<a class="btn btn-primary mb-3" asp-action="Crear">Nueva facultad</a>
-<table class="table table-striped">
-    <thead><tr><th>Nombre</th><th>Activa</th><th></th></tr></thead>
+<div class="table-wrap">
+<table class="table">
+    <thead><tr><th>Nombre</th><th>Estado</th><th></th></tr></thead>
     <tbody>
     @foreach (var f in Model)
     {
         <tr>
             <td>@f.Nombre</td>
-            <td>@(f.Activa ? "Si" : "No")</td>
+            <td><span class="estado @(f.Activa ? "activo" : "")">@(f.Activa ? "Activa" : "Inactiva")</span></td>
             <td>
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@f.IdFacultad">Editar</a>
                 <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('Eliminar esta facultad?');">
@@ -21,5 +27,10 @@
             </td>
         </tr>
     }
+    @if (Model.Count == 0)
+    {
+        <tr><td colspan="3" class="text-center">Todavía no hay facultades registradas.</td></tr>
+    }
     </tbody>
 </table>
+</div>
