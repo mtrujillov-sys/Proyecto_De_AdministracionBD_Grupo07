@@ -6,6 +6,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<RepositorioTutorias.Data.Db>();
 builder.Services.AddSingleton<RepositorioTutorias.Services.EmailService>();
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<RepositorioTutorias.Services.AlmacenArchivos>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
     {

@@ -15,8 +15,11 @@ public class DocumentosController : Controller
     private readonly Db _db;
     private readonly IWebHostEnvironment _env;
 
-    public DocumentosController(Db db, IWebHostEnvironment env)
+    private readonly Services.AlmacenArchivos _almacen;
+
+    public DocumentosController(Db db, IWebHostEnvironment env, Services.AlmacenArchivos almacen)
     {
+        _almacen = almacen;
         _db = db;
         _env = env;
     }
@@ -247,13 +250,13 @@ public class DocumentosController : Controller
             new NpgsqlParameter("id", id));
         if (lista.Count == 0) return NotFound();
 
-        var archivo = Path.Combine(_env.WebRootPath, lista[0].Ruta);
-        if (!System.IO.File.Exists(archivo))
+        var contenido = await _almacen.LeerAsync(lista[0].Ruta);
+        if (contenido == null)
         {
             TempData["Error"] = "El archivo no se encuentra en el servidor";
             return RedirectToAction(nameof(Index));
         }
-        return PhysicalFile(archivo, "application/octet-stream", lista[0].Nombre);
+        return File(contenido, "application/octet-stream", lista[0].Nombre);
     }
 
     // ---------- ANULAR (borrado logico) ----------

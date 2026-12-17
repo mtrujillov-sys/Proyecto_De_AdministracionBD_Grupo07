@@ -1,0 +1,52 @@
+@using RepositorioTutorias.Controllers
+@model List<Carpeta>
+@{
+    ViewData["Title"] = "Mis carpetas";
+    var tutorias = (List<Tutoria>)ViewBag.Tutorias;
+    var actual = (Tutoria?)ViewBag.Actual;
+}
+
+<h2>Mis carpetas</h2>
+
+@if (TempData["Ok"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+
+@if (actual == null)
+{
+    <div class="vacio">Todavía no tiene tutorías asignadas.</div>
+}
+else
+{
+    <form method="get" asp-action="Index" class="mb-3">
+        <label for="tutoria">Tutoría</label>
+        <select id="tutoria" name="tutoria" class="form-select" onchange="this.form.submit()">
+            @foreach (var t in tutorias)
+            {
+                <option value="@t.Clave" selected="@(t.Clave == actual.Clave)">@t.Nombre</option>
+            }
+        </select>
+    </form>
+
+    <div class="grid-carpetas">
+        @foreach (var c in Model)
+        {
+            var subido = c.IdDocumento != null;
+            <div class="tarjeta-carpeta @(subido ? "estado-ok border-success" : "estado-pendiente border-danger") border border-2 rounded p-3">
+                <h3 class="tarjeta-titulo">@c.Nombre</h3>
+                <p class="estado @(subido ? "text-success" : "text-danger")">@(subido ? "✔ Ya subí" : "✖ Pendiente")</p>
+                @if (subido)
+                {
+                    <a class="tarjeta-meta" asp-controller="Documentos" asp-action="Descargar" asp-route-id="@c.IdDocumento">@c.Archivo (@c.Fecha?.ToString("dd/MM/yyyy"))</a>
+                }
+                <form asp-action="Subir" method="post" enctype="multipart/form-data" class="tarjeta-acciones">
+                    <input type="hidden" name="tutoria" value="@actual.Clave" />
+                    <input type="hidden" name="categoria" value="@c.IdCategoria" />
+                    <label class="btn btn-primary btn-subir">
+                        @(subido ? "Subir otro archivo" : "Subir archivo")
+                        <input type="file" name="archivo" accept=".pdf,.docx" hidden onchange="this.form.submit()" />
+                    </label>
+                </form>
+            </div>
+        }
+    </div>
+}
