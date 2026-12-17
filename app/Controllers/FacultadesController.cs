@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using RepositorioTutorias.Data;
@@ -5,6 +6,7 @@ using RepositorioTutorias.Models;
 
 namespace RepositorioTutorias.Controllers;
 
+[Authorize(Roles = "administrador general")]
 public class FacultadesController : Controller
 {
     private readonly Db _db;
