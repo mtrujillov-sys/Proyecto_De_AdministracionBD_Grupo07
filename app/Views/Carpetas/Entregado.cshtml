@@ -1,0 +1,19 @@
+@model RepositorioTutorias.Models.SubirDocumentoVista
+@{ ViewData["Title"] = "Documento entregado"; var c = Model.Carpeta; var a = Model.Asignacion; }
+<div class="exito">
+    <span class="exito-ico"><svg class="i"><use href="#i-circle-check" /></svg></span>
+    <h2>¡Documento entregado!</h2>
+    <p>Tu archivo ya está en la carpeta @c.Nombre.</p>
+    <div class="carpeta-elegida estado-ok">
+        <span class="carpeta-ico"><svg class="i"><use href="#i-folders" /></svg></span>
+        <div>
+            <small>Carpeta</small>
+            <h3>@c.Nombre</h3>
+            <p class="estado"><svg class="i"><use href="#i-circle-check" /></svg>Ya subí</p>
+        </div>
+    </div>
+    <div class="form-actions centrado">
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-periodo="@a.IdPeriodo" asp-route-asignacion="@a.Id"><svg class="i"><use href="#i-arrow-left" /></svg>Volver a mis carpetas</a>
+        <a class="btn btn-ver" asp-action="Ver" asp-route-id="@c.IdDocumento" target="_blank"><svg class="i"><use href="#i-eye" /></svg>Ver documento</a>
+    </div>
+</div>

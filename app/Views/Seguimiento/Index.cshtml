@@ -1,0 +1,88 @@
+@model RepositorioTutorias.Models.SeguimientoVista
+@{
+    ViewData["Title"] = "Seguimiento";
+    var entregadas = Model.Carpetas.Count(c => c.Entregada);
+    var total = Model.Carpetas.Count;
+}
+<div class="page-head">
+    <div><h2>@Model.Titulo</h2><p>@Model.Subtitulo</p></div>
+</div>
+
+<nav class="pasos" aria-label="Pasos">
+    @for (var i = 0; i < Model.Pasos.Count; i++)
+    {
+        var p = Model.Pasos[i];
+        if (i > 0) { <svg class="i separador-paso"><use href="#i-chevron-right" /></svg> }
+        if (p.Url != null && p.Estado == "hecho")
+        {
+            <a class="paso hecho" href="@p.Url">@p.Texto</a>
+        }
+        else
+        {
+            <span class="paso @p.Estado">@if (p.Estado == "fijo") { <svg class="i"><use href="#i-lock" /></svg> }@p.Texto</span>
+        }
+    }
+</nav>
+
+@if (Model.CarreraFija != null && Model.Asignacion == null)
+{
+    <div class="opcion fija">
+        <span class="opcion-ico claro"><svg class="i"><use href="#i-school" /></svg></span>
+        <div><strong>@Model.CarreraFija</strong><small>Carrera fija · no se puede cambiar</small></div>
+        <svg class="i flecha"><use href="#i-lock" /></svg>
+    </div>
+}
+
+@if (Model.Asignacion == null)
+{
+    @if (Model.Opciones.Count == 0)
+    {
+        <div class="vacio"><svg class="i"><use href="#i-users" /></svg>No hay datos para este paso todavía.</div>
+    }
+    <div class="grid-opciones">
+        @foreach (var o in Model.Opciones)
+        {
+            if (o.Url != null)
+            {
+                <a class="opcion" href="@o.Url">
+                    <span class="opcion-ico"><svg class="i"><use href="#i-@o.Icono" /></svg></span>
+                    <div><strong>@o.Titulo</strong><small>@o.Detalle</small></div>
+                    <svg class="i flecha"><use href="#i-chevron-right" /></svg>
+                </a>
+            }
+            else
+            {
+                <div class="opcion deshabilitada" aria-disabled="true">
+                    <span class="opcion-ico"><svg class="i"><use href="#i-@o.Icono" /></svg></span>
+                    <div><strong>@o.Titulo</strong><small>@o.Detalle</small></div>
+                    <svg class="i flecha"><use href="#i-chevron-right" /></svg>
+                </div>
+            }
+        }
+    </div>
+}
+else
+{
+    <p class="avance-texto">@entregadas de @total carpetas entregadas</p>
+    <div class="barra"><span style="width:@(total == 0 ? 0 : entregadas * 100 / total)%"></span></div>
+    <div class="grid-carpetas">
+        @foreach (var c in Model.Carpetas)
+        {
+            <div class="tarjeta-carpeta @(c.Entregada ? "estado-ok" : "estado-pendiente")">
+                <h3 class="tarjeta-titulo">@c.Nombre</h3>
+                @if (c.Entregada)
+                {
+                    <p class="estado"><svg class="i"><use href="#i-circle-check" /></svg>Ya subí</p>
+                    <div class="tarjeta-acciones">
+                        <a class="btn btn-ver" asp-controller="Carpetas" asp-action="Ver" asp-route-id="@c.IdDocumento" target="_blank"><svg class="i"><use href="#i-eye" /></svg>Ver documento</a>
+                    </div>
+                }
+                else
+                {
+                    <p class="estado"><svg class="i"><use href="#i-alert-circle" /></svg>Falta subir</p>
+                }
+            </div>
+        }
+    </div>
+    @if (total == 0) { <p class="text-muted">No hay carpetas activas en este periodo.</p> }
+}

@@ -1,0 +1,72 @@
+@model RepositorioTutorias.Models.MisCarpetasVista
+@{ ViewData["Title"] = "Mis carpetas"; }
+<div class="page-head">
+    <div><h2>Mis carpetas</h2><p>Elige tu tutoría y sube tus documentos.</p></div>
+</div>
+@if (TempData["Ok"] != null) { <div class="alert alert-success"><svg class="i"><use href="#i-circle-check" /></svg>@TempData["Ok"]</div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>@TempData["Error"]</div> }
+
+@if (Model.Periodos.Count == 0)
+{
+    <div class="vacio"><svg class="i"><use href="#i-folders" /></svg>Todavía no tienes tutorías asignadas.<br />Pide al administrador que te asigne un curso.</div>
+}
+else
+{
+    <form method="get" class="selectores">
+        <div class="selector">
+            <svg class="i"><use href="#i-calendar" /></svg>
+            <div><label for="periodo">Periodo</label>
+                <select id="periodo" name="periodo" data-auto-submit>
+                    @foreach (var p in Model.Periodos)
+                    {
+                        <option value="@p.Id" selected="@(p.Id == Model.IdPeriodo)">@p.Nombre</option>
+                    }
+                </select></div>
+        </div>
+        <div class="selector">
+            <svg class="i"><use href="#i-book" /></svg>
+            <div><label for="asignacion">Mi tutoría</label>
+                <select id="asignacion" name="asignacion" data-auto-submit>
+                    @foreach (var a in Model.Asignaciones)
+                    {
+                        <option value="@a.Id" selected="@(a.Id == Model.Asignacion?.Id)">@a.Corto</option>
+                    }
+                </select></div>
+        </div>
+        <noscript><button class="btn">Ver</button></noscript>
+    </form>
+
+    <div class="grid-carpetas">
+        @foreach (var c in Model.Carpetas)
+        {
+            <div class="tarjeta-carpeta @(c.Entregada ? "estado-ok" : "estado-pendiente")">
+                <h3 class="tarjeta-titulo">@c.Nombre</h3>
+                @if (c.Entregada)
+                {
+                    <p class="estado"><svg class="i"><use href="#i-circle-check" /></svg>Ya subí</p>
+                    <div class="tarjeta-acciones">
+                        <a class="btn btn-ver" asp-action="Ver" asp-route-id="@c.IdDocumento" target="_blank"><svg class="i"><use href="#i-eye" /></svg>Ver documento</a>
+                    </div>
+                }
+                else
+                {
+                    <p class="estado"><svg class="i"><use href="#i-alert-circle" /></svg>Falta subir</p>
+                    <div class="tarjeta-acciones">
+                        <a class="btn btn-subir" asp-action="Subir" asp-route-asignacion="@Model.Asignacion!.Id" asp-route-carpeta="@c.Id"><svg class="i"><use href="#i-cloud-upload" /></svg>Subir documento</a>
+                    </div>
+                }
+            </div>
+        }
+        <div class="tarjeta-carpeta estado-formato">
+            <h3 class="tarjeta-titulo">Formatos</h3>
+            <p class="estado"><svg class="i"><use href="#i-file-type-doc" /></svg>Archivos de Word</p>
+            <div class="tarjeta-acciones">
+                <a class="btn btn-descargar" asp-controller="Formatos" asp-action="Index"><svg class="i"><use href="#i-download" /></svg>Descargar</a>
+            </div>
+        </div>
+    </div>
+    @if (Model.Carpetas.Count == 0)
+    {
+        <p class="text-muted mt-3">El administrador todavía no activó carpetas para este periodo.</p>
+    }
+}

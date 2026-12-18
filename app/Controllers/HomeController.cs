@@ -11,7 +11,16 @@ public class HomeController : Controller
 
     public HomeController(Db db) => _db = db;
 
-    public async Task<IActionResult> Index()
+    // Cada rol entra directo a su pantalla del prototipo
+    public IActionResult Index()
+    {
+        if (User.EsCoordinador()) return RedirectToAction("Index", "Seguimiento");
+        return RedirectToAction("Index", "Carpetas");
+    }
+
+    // Panel con el resumen general (menú Administración)
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = Sesion.Admin)]
+    public async Task<IActionResult> Panel()
     {
         var filas = await _db.ConsultarAsync(
             @"SELECT

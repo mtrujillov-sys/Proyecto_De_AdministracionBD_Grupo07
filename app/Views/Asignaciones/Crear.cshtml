@@ -1,0 +1,39 @@
+@model RepositorioTutorias.Models.AsignacionForm
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{ ViewData["Title"] = "Asignar tutor"; }
+<div class="page-head">
+    <div><h2>Asignar tutor</h2><p>Elige el tutor y el curso que tendrá en el periodo.</p></div>
+</div>
+<div class="card">
+    <form method="post" asp-action="Crear">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="mb-3">
+            <label class="form-label" asp-for="IdUsuario">Tutor</label>
+            <select class="form-select" asp-for="IdUsuario" asp-items="@((List<SelectListItem>)ViewBag.Tutores)"><option value="0">-- Elige un tutor --</option></select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" asp-for="IdPeriodo">Periodo</label>
+            <select class="form-select" asp-for="IdPeriodo" asp-items="@((List<SelectListItem>)ViewBag.Periodos)"><option value="0">-- Elige un periodo --</option></select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" asp-for="IdCarrera">Carrera</label>
+            <select class="form-select" asp-for="IdCarrera" asp-items="@((List<SelectListItem>)ViewBag.Carreras)"><option value="0">-- Elige una carrera --</option></select>
+        </div>
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label" asp-for="Semestre">Semestre</label>
+                <select class="form-select" asp-for="Semestre">
+                    @for (var s = 1; s <= 10; s++) { <option value="@s">@(RepositorioTutorias.Models.Textos.Ordinal(s)) semestre</option> }
+                </select>
+            </div>
+            <div class="col">
+                <label class="form-label" asp-for="Paralelo">Paralelo</label>
+                <input class="form-control" asp-for="Paralelo" maxlength="2" placeholder="A" />
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-add"><svg class="i"><use href="#i-user-plus" /></svg>Asignar</button>
+            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-periodo="@Model.IdPeriodo"><svg class="i"><use href="#i-x" /></svg>Cancelar</a>
+        </div>
+    </form>
+</div>

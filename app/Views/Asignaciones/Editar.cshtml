@@ -1,0 +1,26 @@
+@model RepositorioTutorias.Models.TutorAsignaciones
+@{ ViewData["Title"] = "Editar asignaciones"; var periodo = Model.Cursos[0].IdPeriodo; }
+<div class="page-head">
+    <div><h2>@Model.Tutor</h2><p>Cursos del periodo @Model.Cursos[0].Periodo. Quita los que ya no tiene o agrega uno nuevo.</p></div>
+    <a class="btn btn-add" asp-action="Crear" asp-route-tutor="@Model.IdUsuario" asp-route-periodo="@periodo"><svg class="i"><use href="#i-plus" /></svg>Agregar curso</a>
+</div>
+@if (TempData["Ok"] != null) { <div class="alert alert-success"><svg class="i"><use href="#i-circle-check" /></svg>@TempData["Ok"]</div> }
+@if (TempData["Error"] != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>@TempData["Error"]</div> }
+<div class="tarjeta-tutor ancho">
+    @foreach (var c in Model.Cursos)
+    {
+        <div class="curso con-accion">
+            <div>
+                <strong><svg class="i"><use href="#i-school" /></svg>@c.Carrera</strong>
+                <span>@c.Curso</span>
+            </div>
+            <form method="post" asp-action="Quitar" onsubmit="return confirm('¿Quitar este curso al tutor?');">
+                <input type="hidden" name="id" value="@c.Id" />
+                <input type="hidden" name="tutor" value="@Model.IdUsuario" />
+                <input type="hidden" name="periodo" value="@periodo" />
+                <button class="btn btn-sm btn-outline-danger"><svg class="i"><use href="#i-trash" /></svg>Quitar</button>
+            </form>
+        </div>
+    }
+</div>
+<p class="mt-3"><a class="btn btn-outline-secondary" asp-action="Index" asp-route-periodo="@periodo"><svg class="i"><use href="#i-arrow-left" /></svg>Volver a asignaciones</a></p>
