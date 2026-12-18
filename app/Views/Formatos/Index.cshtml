@@ -3,7 +3,7 @@
 @{ ViewData["Title"] = "Formatos"; var admin = User.EsAdmin(); }
 <div class="page-head">
     <div><h2>Formatos</h2>
-        <p>@(admin ? "Sube, reemplaza o quita los formatos que descargan los tutores." : "Descarga los formatos en Word, llénalos y súbelos en tus carpetas.")</p></div>
+        <p>@(admin ? "Sube, reemplaza o quita los formatos que descargan los tutores." : "Descarga los formatos, llénalos y súbelos en tus carpetas. Los enlaces se abren en una pestaña nueva.")</p></div>
     @if (admin)
     {
         <a class="btn btn-add" asp-action="Crear"><svg class="i"><use href="#i-cloud-upload" /></svg>Subir formato nuevo</a>
@@ -21,16 +21,22 @@
     {
         <div class="tarjeta-carpeta estado-formato">
             <h3 class="tarjeta-titulo">@f.Nombre</h3>
-            <p class="estado" title="@f.NombreArchivo"><svg class="i"><use href="#i-file-type-doc" /></svg>@(f.TipoArchivo is "DOCX" or "DOC" ? "Archivos de Word" : "Archivo " + f.TipoArchivo)</p>
+            @{
+                var (icono, texto) = f.TipoArchivo switch
+                {
+                    "DOCX" or "DOC" => ("i-file-type-doc", "Archivo de Word"),
+                    "PDF" => ("i-file-type-pdf", "Archivo PDF"),
+                    "PPTX" or "PPT" => ("i-presentation", "Presentación de PowerPoint"),
+                    "XLSX" => ("i-table", "Archivo de Excel"),
+                    "ENLACE" => ("i-link", "Enlace · " + f.NombreArchivo.Replace("Enlace · ", "")),
+                    _ => ("i-file-type-doc", "Archivo " + f.TipoArchivo)
+                };
+            }
+            <p class="estado" title="@(f.Url ?? f.NombreArchivo)"><svg class="i"><use href="#@icono" /></svg>@texto</p>
             @if (admin)
             {
                 <div class="tarjeta-acciones fila">
-                    <form method="post" enctype="multipart/form-data" asp-action="Reemplazar" asp-route-id="@f.Id">
-                        <label class="btn btn-outline-secondary">
-                            <input type="file" name="archivo" accept=".docx,.doc,.pdf,.xlsx" data-auto-submit hidden />
-                            <svg class="i"><use href="#i-refresh" /></svg>Reemplazar
-                        </label>
-                    </form>
+                    <a class="btn btn-outline-secondary" asp-action="Reemplazar" asp-route-id="@f.Id"><svg class="i"><use href="#i-refresh" /></svg>Reemplazar</a>
                     <form method="post" asp-action="Quitar" asp-route-id="@f.Id" onsubmit="return confirm('¿Quitar este formato? Los tutores ya no podrán descargarlo.');">
                         <button class="btn btn-outline-danger"><svg class="i"><use href="#i-trash" /></svg>Quitar</button>
                     </form>
@@ -39,7 +45,14 @@
             else
             {
                 <div class="tarjeta-acciones">
-                    <a class="btn btn-descargar" asp-action="Descargar" asp-route-id="@f.Id"><svg class="i"><use href="#i-download" /></svg>Descargar</a>
+                    @if (f.EsEnlace)
+                    {
+                        <a class="btn btn-descargar" asp-action="Descargar" asp-route-id="@f.Id" target="_blank" rel="noopener"><svg class="i"><use href="#i-link" /></svg>Abrir enlace</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-descargar" asp-action="Descargar" asp-route-id="@f.Id"><svg class="i"><use href="#i-download" /></svg>Descargar</a>
+                    }
                 </div>
             }
         </div>

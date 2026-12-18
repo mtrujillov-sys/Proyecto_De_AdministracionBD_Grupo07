@@ -1,0 +1,37 @@
+@model RepositorioTutorias.Models.TipoSubidaVista
+@using RepositorioTutorias.Services
+@{
+    string Icono(string g) => g switch { "PDF" => "i-file-type-pdf", "POWERPOINT" => "i-presentation", "EXCEL" => "i-table", "ENLACE" => "i-link", _ => "i-file-type-doc" };
+    string Accept(string g) => string.Join(",", Archivos.Grupos[g].Select(e => "." + e.ToLowerInvariant()));
+    string Ayuda(string g) => g == "ENLACE" ? "" : "Solo " + string.Join(" o ", Archivos.Grupos[g]) + " · máximo 10 MB";
+    var elegido = Model.Grupos.Contains(Model.Elegido) ? Model.Elegido : Model.Grupos[0];
+    var esEnlace = elegido == Archivos.Enlace;
+}
+<div class="subida" data-tipo-subida>
+    <fieldset class="tipos-subida">
+        <legend>¿Qué vas a subir?</legend>
+        <div class="tipos">
+            @foreach (var g in Model.Grupos)
+            {
+                <label class="tipo-chip">
+                    <input type="radio" name="tipo" value="@g" checked="@(g == elegido)" data-accept="@(g == "ENLACE" ? "" : Accept(g))" data-ayuda="@Ayuda(g)" />
+                    <svg class="i"><use href="#@Icono(g)" /></svg>@Archivos.NombreGrupo[g]
+                </label>
+            }
+        </div>
+    </fieldset>
+    <label class="zona-archivo @(Model.Grande ? "zona-grande" : "")" data-zona-archivo data-solo-archivo hidden="@esEnlace">
+        <input type="file" name="archivo" accept="@(esEnlace ? "" : Accept(elegido))" required="@(Model.Requerido && !esEnlace)" />
+        <svg class="i"><use href="#i-cloud-upload" /></svg>
+        <strong data-nombre-archivo>Arrastra tu archivo aquí o toca para elegirlo</strong>
+        <small data-ayuda-archivo>@Ayuda(elegido)</small>
+    </label>
+    <div class="campo-enlace" data-solo-enlace hidden="@(!esEnlace)">
+        <label class="form-label" for="enlace">Enlace</label>
+        <div class="campo-icono">
+            <svg class="i"><use href="#i-link" /></svg>
+            <input id="enlace" class="form-control" type="url" name="enlace" value="@Model.Enlace" maxlength="500" placeholder="https://view.genial.ly/..." required="@(Model.Requerido && esEnlace)" />
+        </div>
+        <small class="text-muted">Pega el enlace de tu presentación (Genially, Canva, Google Slides…). Se abrirá en una pestaña nueva.</small>
+    </div>
+</div>

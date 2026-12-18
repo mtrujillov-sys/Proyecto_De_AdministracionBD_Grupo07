@@ -178,8 +178,13 @@ BEGIN
     RAISE EXCEPTION 'El documento necesita nombre de archivo y categoría';
   END IF;
 
-  -- La extensión debe ser permitida
-  IF NOT fn_validar_extension(NEW.nombre_archivo) THEN
+  IF NEW.tipo_archivo = 'ENLACE' THEN
+    -- Un enlace (por ejemplo Genially) debe empezar con http:// o https://
+    IF NEW.url_enlace IS NULL OR NEW.url_enlace !~* '^https?://[^\s]+$' THEN
+      RAISE EXCEPTION 'El enlace no es válido: debe empezar con http:// o https://';
+    END IF;
+  -- Si es archivo, la extensión debe ser permitida
+  ELSIF NOT fn_validar_extension(NEW.nombre_archivo) THEN
     RAISE EXCEPTION 'Extensión no permitida: %', NEW.nombre_archivo;
   END IF;
 

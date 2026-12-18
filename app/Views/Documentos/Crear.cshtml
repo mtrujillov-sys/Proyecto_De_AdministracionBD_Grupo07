@@ -9,10 +9,10 @@
     <div class="mb-3 full">
         <label class="form-label">Archivo</label>
         <label class="zona-archivo" data-zona-archivo>
-            <input type="file" name="archivo" accept=".pdf,.docx" />
+            <input type="file" name="archivo" accept=".pdf,.docx,.doc,.pptx,.ppt" />
             <svg class="i"><use href="#i-cloud-upload" /></svg>
             <strong data-nombre-archivo>Arrastra tu archivo aquí o toca para elegirlo</strong>
-            <small>Word o PDF · máximo 10 MB</small>
+            <small>Word, PDF o PowerPoint · máximo 10 MB</small>
         </label>
         <span class="text-danger" data-valmsg-for="archivo">@Html.ValidationMessage("archivo")</span>
     </div>

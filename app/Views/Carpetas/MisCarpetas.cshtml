@@ -45,21 +45,32 @@ else
                 {
                     <p class="estado"><svg class="i"><use href="#i-circle-check" /></svg>Ya subí</p>
                     <div class="tarjeta-acciones">
-                        <a class="btn btn-ver" asp-action="Ver" asp-route-id="@c.IdDocumento" target="_blank"><svg class="i"><use href="#i-eye" /></svg>Ver documento</a>
+                        <a class="btn btn-ver" asp-action="Ver" asp-route-id="@c.IdDocumento" target="_blank" rel="noopener"><svg class="i"><use href="#@(c.EsEnlace ? "i-link" : "i-eye")" /></svg>@(c.EsEnlace ? "Abrir enlace" : "Ver documento")</a>
+                        @if (Model.PeriodoActivo)
+                        {
+                            <div class="acciones-doc">
+                                <a class="btn btn-outline-secondary" asp-action="Subir" asp-route-asignacion="@Model.Asignacion!.Id" asp-route-carpeta="@c.Id" title="Subir otro archivo o enlace en su lugar"><svg class="i"><use href="#i-pencil" /></svg>Cambiar</a>
+                                <form method="post" asp-action="Borrar" asp-route-id="@c.IdDocumento" onsubmit="return confirm('¿Borrar lo que subiste en esta carpeta? La carpeta volverá a quedar pendiente.');">
+                                    <button class="btn btn-outline-danger"><svg class="i"><use href="#i-trash" /></svg>Borrar</button>
+                                </form>
+                            </div>
+                        }
                     </div>
                 }
                 else
                 {
                     <p class="estado"><svg class="i"><use href="#i-alert-circle" /></svg>Falta subir</p>
                     <div class="tarjeta-acciones">
+                        @if (!Model.PeriodoActivo) { <p class="text-muted small mb-0">Periodo cerrado</p> } else {
                         <a class="btn btn-subir" asp-action="Subir" asp-route-asignacion="@Model.Asignacion!.Id" asp-route-carpeta="@c.Id"><svg class="i"><use href="#i-cloud-upload" /></svg>Subir documento</a>
+                        }
                     </div>
                 }
             </div>
         }
         <div class="tarjeta-carpeta estado-formato">
             <h3 class="tarjeta-titulo">Formatos</h3>
-            <p class="estado"><svg class="i"><use href="#i-file-type-doc" /></svg>Archivos de Word</p>
+            <p class="estado"><svg class="i"><use href="#i-file-type-doc" /></svg>Formatos y presentaciones</p>
             <div class="tarjeta-acciones">
                 <a class="btn btn-descargar" asp-controller="Formatos" asp-action="Index"><svg class="i"><use href="#i-download" /></svg>Descargar</a>
             </div>

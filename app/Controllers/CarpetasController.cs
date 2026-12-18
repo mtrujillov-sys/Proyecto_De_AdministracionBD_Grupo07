@@ -157,65 +157,92 @@ public class CarpetasController : Controller
     }
 
     // ---------- TUTOR: Subir documento ----------
+    private static readonly string[] GruposDocumento = { "WORD", "PDF", "POWERPOINT", Archivos.Enlace };
+
     private async Task<SubirDocumentoVista?> CargarSubida(int asignacion, int carpeta)
     {
         var a = await ConsultasTutorias.Asignacion(_db, asignacion);
         if (a == null || a.IdUsuario != User.Id()) return null;
         var c = (await ConsultasTutorias.CarpetasDe(_db, a)).FirstOrDefault(x => x.Id == carpeta);
-        return c == null ? null : new SubirDocumentoVista { Asignacion = a, Carpeta = c };
+        if (c == null) return null;
+        var estado = await _db.ConsultarAsync("SELECT estado FROM periodo WHERE id_periodo = @p",
+            r => r.GetString(0), new NpgsqlParameter("p", a.IdPeriodo));
+        return new SubirDocumentoVista
+        {
+            Asignacion = a, Carpeta = c, PeriodoActivo = estado.FirstOrDefault() == "ACTIVO",
+            Tipo = new TipoSubidaVista { Grupos = GruposDocumento, Grande = true }
+        };
     }
+
+    private IActionResult VolverACarpetas(AsignacionTutoria a) =>
+        RedirectToAction(nameof(Index), new { periodo = a.IdPeriodo, asignacion = a.Id });
 
     [Authorize(Roles = Sesion.Tutor)]
     public async Task<IActionResult> Subir(int asignacion, int carpeta)
     {
         var v = await CargarSubida(asignacion, carpeta);
-        return v == null ? NotFound() : View(v);
+        if (v == null) return NotFound();
+        if (!v.PeriodoActivo)
+        {
+            TempData["Error"] = "El periodo está cerrado: ya no se pueden subir ni cambiar documentos.";
+            return VolverACarpetas(v.Asignacion);
+        }
+        return View(v);
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Sesion.Tutor)]
     [RequestSizeLimit(Archivos.TamanoMaximo + 1024 * 1024)]
-    public async Task<IActionResult> Subir(int asignacion, int carpeta, IFormFile? archivo)
+    public async Task<IActionResult> Subir(int asignacion, int carpeta, string? tipo, IFormFile? archivo, string? enlace)
     {
         var v = await CargarSubida(asignacion, carpeta);
         if (v == null) return NotFound();
+        v.Tipo.Elegido = (tipo ?? "").ToUpperInvariant();
+        v.Tipo.Enlace = enlace;
+        if (!v.PeriodoActivo)
+        {
+            TempData["Error"] = "El periodo está cerrado: ya no se pueden subir ni cambiar documentos.";
+            return VolverACarpetas(v.Asignacion);
+        }
 
-        var (tipo, error) = Archivos.Validar(archivo, "PDF", "DOCX");
+        var (subida, error) = Archivos.ValidarSubida(tipo, archivo, enlace, GruposDocumento);
         if (error != null) { v.Error = error; return View(v); }
 
-        var bytes = await Archivos.Leer(archivo!);
+        var bytes = subida!.Archivo == null ? null : await Archivos.Leer(subida.Archivo);
         try
         {
-            // Si ya había un documento en la carpeta, el nuevo lo reemplaza
-            if (v.Carpeta.IdDocumento != null)
-                await _db.EjecutarAsync("CALL sp_anular_documento(@id, @motivo)",
-                    new NpgsqlParameter("id", v.Carpeta.IdDocumento.Value),
-                    new NpgsqlParameter("motivo", "Reemplazado por el tutor"));
-
-            // El documento y su contenido se guardan juntos en una sola sentencia
+            // El documento y su contenido (si es archivo) se guardan juntos en una sola sentencia
             var a = v.Asignacion;
             var id = (await _db.ConsultarAsync(@"
                 WITH nuevo AS (
                     INSERT INTO documento (titulo, nombre_archivo, ruta_archivo, tipo_archivo, tamano_bytes,
                                            id_usuario, id_periodo, id_categoria, id_carrera,
-                                           asignacion_id, periodo_categoria_id)
-                    VALUES (@titulo, @nombre, @ruta, @tipo, @tamano, @u, @p, @cat, @car, @a, @pc)
-                    RETURNING id_documento)
-                INSERT INTO documento_contenido (id_documento, contenido)
-                SELECT id_documento, @contenido FROM nuevo
-                RETURNING id_documento",
+                                           asignacion_id, periodo_categoria_id, url_enlace)
+                    VALUES (@titulo, @nombre, @ruta, @tipo, @tamano, @u, @p, @cat, @car, @a, @pc, @url)
+                    RETURNING id_documento),
+                contenido AS (
+                    INSERT INTO documento_contenido (id_documento, contenido)
+                    SELECT id_documento, @contenido FROM nuevo WHERE @contenido IS NOT NULL)
+                SELECT id_documento FROM nuevo",
                 r => r.GetInt32(0),
                 new NpgsqlParameter("titulo", $"{v.Carpeta.Nombre} · {a.Corto}"),
-                new NpgsqlParameter("nombre", Path.GetFileName(archivo!.FileName)),
-                new NpgsqlParameter("ruta", Archivos.EnLaBase),
-                new NpgsqlParameter("tipo", tipo),
-                new NpgsqlParameter("tamano", bytes.Length),
+                new NpgsqlParameter("nombre", subida.NombreArchivo),
+                new NpgsqlParameter("ruta", subida.Url != null ? Archivos.EsEnlace : Archivos.EnLaBase),
+                new NpgsqlParameter("tipo", subida.Tipo),
+                new NpgsqlParameter("tamano", bytes?.Length ?? 0),
                 new NpgsqlParameter("u", a.IdUsuario),
                 new NpgsqlParameter("p", a.IdPeriodo),
                 new NpgsqlParameter("cat", v.Carpeta.IdCategoria),
                 new NpgsqlParameter("car", a.IdCarrera),
                 new NpgsqlParameter("a", a.Id),
                 new NpgsqlParameter("pc", v.Carpeta.Id),
-                new NpgsqlParameter("contenido", NpgsqlTypes.NpgsqlDbType.Bytea) { Value = bytes }))[0];
+                new NpgsqlParameter("url", NpgsqlTypes.NpgsqlDbType.Varchar) { Value = (object?)subida.Url ?? DBNull.Value },
+                new NpgsqlParameter("contenido", NpgsqlTypes.NpgsqlDbType.Bytea) { Value = (object?)bytes ?? DBNull.Value }))[0];
+
+            // Si ya había un documento en la carpeta, el nuevo lo reemplaza (el anterior queda anulado)
+            if (v.Carpeta.IdDocumento != null)
+                await _db.EjecutarAsync("CALL sp_anular_documento(@id, @motivo)",
+                    new NpgsqlParameter("id", v.Carpeta.IdDocumento.Value),
+                    new NpgsqlParameter("motivo", "Reemplazado por el tutor"));
             return RedirectToAction(nameof(Entregado), new { id });
         }
         catch (PostgresException ex)
@@ -223,6 +250,31 @@ public class CarpetasController : Controller
             v.Error = ex.MessageText;   // p. ej. "No se pueden subir documentos a un periodo cerrado"
             return View(v);
         }
+    }
+
+    // ---------- TUTOR: borrar lo que subió (solo con el periodo activo) ----------
+    [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Sesion.Tutor)]
+    public async Task<IActionResult> Borrar(int id)
+    {
+        var docs = await _db.ConsultarAsync(@"
+            SELECT d.asignacion_id, p.estado
+            FROM documento d JOIN periodo p ON p.id_periodo = d.id_periodo
+            WHERE d.id_documento = @id AND d.id_usuario = @u AND NOT d.anulado AND d.asignacion_id IS NOT NULL",
+            r => (Asignacion: r.GetInt32(0), Estado: r.GetString(1)),
+            new NpgsqlParameter("id", id), new NpgsqlParameter("u", User.Id()));
+        if (docs.Count == 0) return NotFound();
+        var a = await ConsultasTutorias.Asignacion(_db, docs[0].Asignacion);
+        if (a == null) return NotFound();
+
+        if (docs[0].Estado != "ACTIVO")
+            TempData["Error"] = "El periodo está cerrado: ya no se puede borrar el documento.";
+        else
+        {
+            await _db.EjecutarAsync("CALL sp_anular_documento(@id, @motivo)",
+                new NpgsqlParameter("id", id), new NpgsqlParameter("motivo", "Borrado por el tutor"));
+            TempData["Ok"] = "Documento borrado. La carpeta quedó pendiente para que subas el correcto.";
+        }
+        return VolverACarpetas(a);
     }
 
     // ---------- TUTOR: Documento entregado ----------
@@ -242,13 +294,15 @@ public class CarpetasController : Controller
     public async Task<IActionResult> Ver(int id)
     {
         var docs = await _db.ConsultarAsync(
-            @"SELECT d.nombre_archivo, d.tipo_archivo, d.id_usuario, d.ruta_archivo
+            @"SELECT d.nombre_archivo, d.tipo_archivo, d.id_usuario, d.ruta_archivo, d.url_enlace
               FROM documento d WHERE d.id_documento = @id AND NOT d.anulado",
-            r => (Nombre: r.GetString(0), Tipo: r.GetString(1), Usuario: r.GetInt32(2), Ruta: r.GetString(3)),
+            r => (Nombre: r.GetString(0), Tipo: r.GetString(1), Usuario: r.GetInt32(2), Ruta: r.GetString(3),
+                  Url: r.IsDBNull(4) ? null : r.GetString(4)),
             new NpgsqlParameter("id", id));
         if (docs.Count == 0) return NotFound();
         var d = docs[0];
         if (User.EsTutor() && d.Usuario != User.Id()) return Forbid();
+        if (d.Tipo == Archivos.Enlace && d.Url != null) return Redirect(d.Url);
 
         var bytes = await ArchivosBd.Documento(_db, _env, id, d.Ruta);
         if (bytes == null)

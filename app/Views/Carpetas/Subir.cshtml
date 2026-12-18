@@ -1,7 +1,7 @@
 @model RepositorioTutorias.Models.SubirDocumentoVista
 @{ ViewData["Title"] = "Subir documento"; var c = Model.Carpeta; var a = Model.Asignacion; }
 <div class="page-head">
-    <div><h2>Subir documento</h2><p>Elige el periodo y la tutoría, y luego sube tu archivo.</p></div>
+    <div><h2>Subir documento</h2><p>Elige qué vas a subir: un archivo de Word, PDF o PowerPoint, o un enlace.</p></div>
 </div>
 @if (Model.Error != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>@Model.Error</div> }
 
@@ -17,7 +17,7 @@
         <h3>@c.Nombre</h3>
         @if (c.Entregada)
         {
-            <p class="estado"><svg class="i"><use href="#i-circle-check" /></svg>Ya subí · si subes otro archivo, reemplaza al anterior</p>
+            <p class="estado"><svg class="i"><use href="#i-circle-check" /></svg>Ya subí · lo que subas ahora reemplaza al anterior</p>
         }
         else
         {
@@ -27,14 +27,9 @@
 </div>
 
 <form method="post" enctype="multipart/form-data" asp-action="Subir" asp-route-asignacion="@a.Id" asp-route-carpeta="@c.Id">
-    <label class="zona-archivo zona-grande" data-zona-archivo>
-        <input type="file" name="archivo" accept=".pdf,.docx" required />
-        <svg class="i"><use href="#i-cloud-upload" /></svg>
-        <strong data-nombre-archivo>Arrastra tu archivo aquí o toca para elegirlo</strong>
-        <small>Word o PDF</small>
-    </label>
+    <partial name="_TipoSubida" model="Model.Tipo" />
     <div class="form-actions acciones-subir">
-        <button class="btn btn-add"><svg class="i"><use href="#i-cloud-upload" /></svg>Subir documento</button>
+        <button class="btn btn-add"><svg class="i"><use href="#i-cloud-upload" /></svg>@(c.Entregada ? "Reemplazar documento" : "Subir documento")</button>
         <a class="btn btn-outline-secondary" asp-action="Index" asp-route-periodo="@a.IdPeriodo" asp-route-asignacion="@a.Id"><svg class="i"><use href="#i-x" /></svg>Cancelar</a>
     </div>
 </form>
