@@ -14,13 +14,17 @@ namespace RepositorioTutorias.Controllers;
 [AllowAnonymous]
 public class CuentaController : Controller
 {
+    public const string EsquemaExterno = "GoogleExterno";
+
     private readonly Db _db;
     private readonly EmailService _email;
     private readonly IWebHostEnvironment _env;
     private readonly ILogger<CuentaController> _log;
+    private readonly IConfiguration _config;
 
-    public CuentaController(Db db, EmailService email, IWebHostEnvironment env, ILogger<CuentaController> log)
+    public CuentaController(Db db, EmailService email, IWebHostEnvironment env, ILogger<CuentaController> log, IConfiguration config)
     {
+        _config = config;
         _db = db;
         _email = email;
         _env = env;
@@ -30,14 +34,99 @@ public class CuentaController : Controller
     private static string Hash(string token) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
+    private bool GoogleActivo =>
+        !string.IsNullOrWhiteSpace(_config["Google:ClientId"]) && !string.IsNullOrWhiteSpace(_config["Google:ClientSecret"]);
+
+    private string Dominio => _config["Google:Dominio"] ?? "uteq.edu.ec";
+
+    public override void OnActionExecuted(Microsoft.AspNetCore.Mvc.Filters.ActionExecutedContext context)
+    {
+        ViewBag.GoogleActivo = GoogleActivo;
+        ViewBag.Dominio = Dominio;
+        base.OnActionExecuted(context);
+    }
+
     [HttpGet]
-    public async Task<IActionResult> Login(string? returnUrl = null)
+    public async Task<IActionResult> Login(string? returnUrl = null, string? google = null)
     {
         if (User.Identity?.IsAuthenticated == true)
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 
+        if (google == "cancelado")
+            ViewBag.ErrorGoogle = "No se completó el inicio de sesión con Google. Inténtalo de nuevo.";
+
         ViewBag.ReturnUrl = returnUrl;
         return View();
+    }
+
+    // Envía al usuario a la pantalla de Google.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Google(string? returnUrl = null)
+    {
+        if (!GoogleActivo) return RedirectToAction("Login");
+        var props = new AuthenticationProperties
+        {
+            RedirectUri = Url.Action("GoogleRespuesta", new { returnUrl })
+        };
+        return Challenge(props, "Google");
+    }
+
+    // Google vuelve aquí: se valida el dominio y que el correo exista en la tabla usuario.
+    [HttpGet]
+    public async Task<IActionResult> GoogleRespuesta(string? returnUrl = null)
+    {
+        if (!GoogleActivo) return RedirectToAction("Login");
+
+        var resultado = await HttpContext.AuthenticateAsync(EsquemaExterno);
+        await HttpContext.SignOutAsync(EsquemaExterno);
+        if (!resultado.Succeeded || resultado.Principal == null)
+            return RedirectToAction("Login", new { google = "cancelado" });
+
+        var correo = (resultado.Principal.FindFirstValue(ClaimTypes.Email) ?? "").Trim().ToLowerInvariant();
+        if (!correo.EndsWith("@" + Dominio.ToLowerInvariant()))
+        {
+            ViewBag.ErrorGoogle = $"Solo se puede ingresar con un correo @{Dominio}.";
+            return View("Login");
+        }
+
+        var encontrados = await _db.ConsultarAsync(
+            @"SELECT u.id_usuario, u.nombres, u.id_rol, r.nombre, u.correo
+              FROM usuario u
+              JOIN rol r ON r.id_rol = u.id_rol
+              WHERE lower(u.correo) = @correo",
+            r => new { Id = r.GetInt32(0), Nombres = r.GetString(1), IdRol = r.GetInt32(2), Rol = r.GetString(3), Correo = r.GetString(4) },
+            new NpgsqlParameter("correo", correo));
+
+        if (encontrados.Count == 0)
+        {
+            ViewBag.ErrorGoogle = $"El correo {correo} no está registrado en el repositorio. Pide al administrador que cree tu usuario.";
+            return View("Login");
+        }
+
+        var u = encontrados[0];
+        await IniciarSesionAsync(u.Id, u.Nombres, u.Correo, u.IdRol, u.Rol, recordar: false);
+
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return Redirect(returnUrl);
+        return RedirectToAction("Index", "Home");
+    }
+
+    private Task IniciarSesionAsync(int id, string nombres, string correo, int idRol, string rol, bool recordar)
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, id.ToString()),
+            new(ClaimTypes.Name, nombres),
+            new(ClaimTypes.Email, correo),
+            new("id_rol", idRol.ToString()),
+            new(ClaimTypes.Role, rol)
+        };
+        var identidad = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        return HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identidad),
+            new AuthenticationProperties { IsPersistent = recordar });
     }
 
     [HttpPost]
@@ -73,19 +162,7 @@ public class CuentaController : Controller
         }
 
         var u = encontrados[0];
-        var claims = new List<Claim>
-        {
-            new(ClaimTypes.NameIdentifier, u.Id.ToString()),
-            new(ClaimTypes.Name, u.Nombres),
-            new(ClaimTypes.Email, correo),
-            new("id_rol", u.IdRol.ToString()),
-            new(ClaimTypes.Role, u.Rol)
-        };
-        var identidad = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(identidad),
-            new AuthenticationProperties { IsPersistent = recordar });
+        await IniciarSesionAsync(u.Id, u.Nombres, correo, u.IdRol, u.Rol, recordar);
 
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             return Redirect(returnUrl);

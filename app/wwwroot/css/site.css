@@ -239,6 +239,9 @@ body.login{display:grid;place-items:center;padding:40px 16px;overflow-x:hidden;p
 .separador{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--texto-suave);font-size:14px}
 .separador::before,.separador::after{content:"";flex:1;height:1px;background:var(--borde)}
 .proximamente{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:8px 16px;border:1.5px dashed var(--borde);border-radius:var(--radio-sm);color:var(--texto-suave);font-size:14px;text-align:center}
+.btn-google{min-height:52px;background:var(--tarjeta);border:1.5px solid var(--borde);color:var(--texto);font-weight:600}
+.btn-google:hover{border-color:var(--verde);background:var(--verde-suave);color:var(--verde-texto)}
+.login-tarjeta .alert+form{margin-top:0}
 .login-pie{text-align:center;color:var(--texto-suave);font-size:13px;margin:22px 0 0}
 .login-tarjeta .enlace{text-align:center;margin:18px 0 0;font-size:14px}
 .login-tarjeta .alert{margin:0 0 18px}
