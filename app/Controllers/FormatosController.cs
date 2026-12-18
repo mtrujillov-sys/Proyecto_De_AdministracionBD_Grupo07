@@ -35,13 +35,13 @@ public class FormatosController : Controller
             r => (Ruta: r.GetString(0), Nombre: r.GetString(1), Tipo: r.GetString(2)),
             new NpgsqlParameter("id", id));
         if (f.Count == 0) return NotFound();
-        var archivo = Path.Combine(_env.WebRootPath, f[0].Ruta);
-        if (!System.IO.File.Exists(archivo))
+        var bytes = await ArchivosBd.Formato(_db, _env, id, f[0].Ruta);
+        if (bytes == null)
         {
-            TempData["Error"] = "El archivo del formato ya no está en el servidor. Pide al administrador que lo vuelva a subir.";
+            TempData["Error"] = "El archivo del formato ya no está. Pide al administrador que lo reemplace.";
             return RedirectToAction(nameof(Index));
         }
-        return PhysicalFile(archivo, Archivos.TipoContenido(f[0].Tipo), f[0].Nombre);
+        return File(bytes, Archivos.TipoContenido(f[0].Tipo), f[0].Nombre);
     }
 
     [Authorize(Roles = Sesion.Admin)]
@@ -60,15 +60,16 @@ public class FormatosController : Controller
             ViewBag.Nombre = nombre;
             return View();
         }
-        var ruta = await Archivos.Guardar(_env, archivo!, "formatos");
+        var bytes = await Archivos.Leer(archivo!);
         await _db.EjecutarAsync(@"
-            INSERT INTO formato (nombre, nombre_archivo, ruta_archivo, tipo_archivo, tamano_bytes)
-            VALUES (@n, @a, @r, @t, @s)",
+            INSERT INTO formato (nombre, nombre_archivo, ruta_archivo, tipo_archivo, tamano_bytes, contenido)
+            VALUES (@n, @a, @r, @t, @s, @c)",
             new NpgsqlParameter("n", nombre.Length > 150 ? nombre[..150] : nombre),
             new NpgsqlParameter("a", Path.GetFileName(archivo!.FileName)),
-            new NpgsqlParameter("r", ruta),
+            new NpgsqlParameter("r", Archivos.EnLaBase),
             new NpgsqlParameter("t", tipo),
-            new NpgsqlParameter("s", (int)archivo.Length));
+            new NpgsqlParameter("s", bytes.Length),
+            new NpgsqlParameter("c", NpgsqlTypes.NpgsqlDbType.Bytea) { Value = bytes });
         TempData["Ok"] = $"Formato \"{nombre}\" subido.";
         return RedirectToAction(nameof(Index));
     }
@@ -83,21 +84,18 @@ public class FormatosController : Controller
             TempData["Error"] = error;
             return RedirectToAction(nameof(Index));
         }
-        var anterior = await _db.ConsultarAsync("SELECT ruta_archivo FROM formato WHERE id = @id",
-            r => r.GetString(0), new NpgsqlParameter("id", id));
-        if (anterior.Count == 0) return NotFound();
-
-        var ruta = await Archivos.Guardar(_env, archivo!, "formatos");
-        await _db.EjecutarAsync(@"
+        var bytes = await Archivos.Leer(archivo!);
+        var filas = await _db.EjecutarAsync(@"
             UPDATE formato SET nombre_archivo = @a, ruta_archivo = @r, tipo_archivo = @t,
-                               tamano_bytes = @s, fecha_subida = now()
+                               tamano_bytes = @s, contenido = @c, fecha_subida = now()
             WHERE id = @id",
             new NpgsqlParameter("a", Path.GetFileName(archivo!.FileName)),
-            new NpgsqlParameter("r", ruta),
+            new NpgsqlParameter("r", Archivos.EnLaBase),
             new NpgsqlParameter("t", tipo),
-            new NpgsqlParameter("s", (int)archivo.Length),
+            new NpgsqlParameter("s", bytes.Length),
+            new NpgsqlParameter("c", NpgsqlTypes.NpgsqlDbType.Bytea) { Value = bytes },
             new NpgsqlParameter("id", id));
-        Archivos.Borrar(_env, anterior[0]);
+        if (filas == 0) return NotFound();
         TempData["Ok"] = "Formato reemplazado.";
         return RedirectToAction(nameof(Index));
     }
