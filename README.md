@@ -137,6 +137,13 @@ Como funciona:
 - Todas las paginas exigen sesion por defecto. Solo `CuentaController` (login y salir) es publico.
 - Si se abre una pagina sin sesion, la aplicacion redirige al login.
 
+### Ingresar con Google (@uteq.edu.ec)
+
+- El boton "Ingresar con correo @uteq.edu.ec" aparece solo si existen las variables `Google__ClientId` y `Google__ClientSecret`. Sin ellas se muestra "Proximamente" y el login con contrasena sigue igual.
+- Solo se aceptan correos del dominio `uteq.edu.ec` (se puede cambiar con `Google__Dominio`).
+- El correo debe existir en la tabla `usuario`: el rol y la carrera salen de la base, no de Google. Si no existe, el login muestra que pida al administrador crear su usuario.
+- En Google Cloud la URI de redireccion autorizada es `https://proyecto-de-administracionbd-grupo07.onrender.com/signin-google`. Es gratis: solo usa los permisos basicos (correo y nombre).
+
 ## Aplicacion en linea (Render y Supabase)
 
 La aplicacion esta desplegada y se abre solo con el enlace, sin Docker ni Visual Studio Code.
@@ -155,7 +162,7 @@ La aplicacion esta desplegada y se abre solo con el enlace, sin Docker ni Visual
 
 Otros usuarios de prueba: coord.industrial, coord.admin y tutor2 a tutor6 (todos con @prueba.edu.ec).
 
-Configuracion en Render: variable `ConnectionStrings__Postgres` con la cadena del Session pooler de Supabase y `ASPNETCORE_ENVIRONMENT=Production`. Ninguna clave se guarda en el repositorio.
+Configuracion en Render: variable `ConnectionStrings__Postgres` con la cadena del Session pooler de Supabase, `ASPNETCORE_ENVIRONMENT=Production` y, para el login con Google, `Google__ClientId` y `Google__ClientSecret`. Ninguna clave se guarda en el repositorio.
 
 Scripts ejecutados en Supabase (sin los datos masivos): `sql/base/00_base.sql`, `rf01.sql`, `rf02.sql`, `rf03.sql`, `sql/elementos/00_auditoria.sql`, `01` a `05`, `sql/base/usuario_contrasena.sql` y `recuperacion_contrasena.sql`. Los 200 000 documentos masivos solo existen en la base local.
 

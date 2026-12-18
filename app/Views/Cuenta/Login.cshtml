@@ -1,6 +1,7 @@
-@{ Layout = "_LayoutLogin"; ViewData["Title"] = "Iniciar sesión"; var error = ViewBag.Error as string; }
+@{ Layout = "_LayoutLogin"; ViewData["Title"] = "Iniciar sesión"; var error = ViewBag.Error as string; var errorGoogle = ViewBag.ErrorGoogle as string; }
 <h1>Repositorio de Tutorías</h1>
 <p class="sub">Ingresa con tu usuario y contraseña</p>
+@if (errorGoogle != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>@errorGoogle</div> }
 <form asp-controller="Cuenta" asp-action="Login" method="post">
     @if (error != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>Usuario o contraseña incorrectos. Inténtalo nuevamente.</div> }
     <div class="field">
@@ -25,4 +26,14 @@
     <button class="btn btn-primary btn-bloque"><svg class="i"><use href="#i-login" /></svg>Ingresar</button>
 </form>
 <div class="separador"><span>o</span></div>
-<div class="proximamente"><svg class="i"><use href="#i-school" /></svg>Ingresar con correo @@uteq.edu.ec · Próximamente</div>
+@if (ViewBag.GoogleActivo == true)
+{
+    <form asp-controller="Cuenta" asp-action="Google" method="post">
+        <input type="hidden" name="returnUrl" value="@(ViewBag.ReturnUrl as string)" />
+        <button class="btn btn-google btn-bloque"><svg class="i"><use href="#i-brand-google" /></svg>Ingresar con correo @@@ViewBag.Dominio</button>
+    </form>
+}
+else
+{
+    <div class="proximamente"><svg class="i"><use href="#i-school" /></svg>Ingresar con correo @@uteq.edu.ec · Próximamente</div>
+}
