@@ -6,11 +6,20 @@ Proyecto de la materia Administracion de Bases de Datos (UTEQ, 5to nivel, Ingeni
 
 ## Integrantes
 
-- Roselyn Sanchez (RF-01: periodos y categorias; inicio de sesion y diseno base)
-- Kamila Calle (RF-02: facultades, carreras y usuarios)
-- Mayummy Trujillo (RF-03: documentos)
+- Roselyn Sanchez: diseno base (tema claro y oscuro, tipografia, pestanas por rol), carpetas por periodo, activar o desactivar carpetas y carpeta Formatos. Antes: RF-01 periodos y categorias.
+- Kamila Calle: login con Google (@uteq.edu.ec), sesion con rol, asignacion de tutores a carrera, semestre y paralelo, y vista de seguimiento. Antes: RF-02 facultades, carreras y usuarios.
+- Mayummy Trujillo: pantalla del tutor (selector de tutoria, subida de Word, PDF, PowerPoint y enlaces, carpetas en verde o rojo), seguridad de documentos y README. Antes: RF-03 documentos.
 
 ## Tecnologias
+
+- C# con ASP.NET Core MVC (.NET 11)
+- Inicio de sesion con Google, solo para correos @uteq.edu.ec (validado en el servidor), y con correo y contrasena como respaldo
+- Autenticacion por cookies y permisos por rol (administrador, coordinador y tutor)
+- Npgsql (conector de PostgreSQL) con consultas parametrizadas
+- PostgreSQL con la extension pgcrypto (local con Docker, en linea con Supabase)
+- Archivos guardados dentro de la base de datos (tabla `documento_contenido`), no en OneDrive ni Google Drive
+- Despliegue en Render con Docker
+- Git y GitHub
 
 - C# con ASP.NET Core MVC (.NET 11)
 - Autenticacion por cookies (inicio de sesion con correo y contrasena)
@@ -166,7 +175,9 @@ Otros usuarios de prueba: coord.industrial, coord.admin y tutor2 a tutor6 (todos
 
 Configuracion en Render: variable `ConnectionStrings__Postgres` con la cadena del Session pooler de Supabase, `ASPNETCORE_ENVIRONMENT=Production` y, para el login con Google, `Google__ClientId` y `Google__ClientSecret`. Ninguna clave se guarda en el repositorio.
 
-Scripts ejecutados en Supabase (sin los datos masivos): `sql/base/00_base.sql`, `rf01.sql`, `rf02.sql`, `rf03.sql`, `sql/elementos/00_auditoria.sql`, `01` a `05`, `sql/base/usuario_contrasena.sql` y `recuperacion_contrasena.sql`. Los 200 000 documentos masivos solo existen en la base local.
+Scripts ejecutados en Supabase, en este orden (sin los datos masivos): `sql/base/00_base.sql`, `rf01.sql`, `rf02.sql`, `rf03.sql`, `rf04_tutorias.sql`, `rf05_archivos_en_bd.sql`, `rf06_presentaciones_enlaces.sql`; luego `sql/elementos/00_auditoria.sql` y `01` a `05`; al final `sql/base/usuario_contrasena.sql` y `recuperacion_contrasena.sql`. Los 200 000 documentos masivos solo existen en la base local.
+
+Seguridad: la seccion Documentos es solo del administrador; el tutor solo ve y cambia lo que el mismo subio; el coordinador solo ve los documentos de su carrera. Al subir se revisa que el contenido del archivo corresponda a su extension (un .txt renombrado a .pdf se rechaza).
 
 Los cambios se despliegan manualmente en Render con Manual Deploy.
 
