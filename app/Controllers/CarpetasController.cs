@@ -208,6 +208,11 @@ public class CarpetasController : Controller
         if (error != null) { v.Error = error; return View(v); }
 
         var bytes = subida!.Archivo == null ? null : await Archivos.Leer(subida.Archivo);
+        if (bytes != null && !Archivos.ContenidoValido(subida.Tipo, bytes))
+        {
+            v.Error = $"El archivo no es un {subida.Tipo} válido. Revisa que no sea otro tipo de archivo con la extensión cambiada.";
+            return View(v);
+        }
         try
         {
             // El documento y su contenido (si es archivo) se guardan juntos en una sola sentencia
@@ -294,15 +299,23 @@ public class CarpetasController : Controller
     public async Task<IActionResult> Ver(int id)
     {
         var docs = await _db.ConsultarAsync(
-            @"SELECT d.nombre_archivo, d.tipo_archivo, d.id_usuario, d.ruta_archivo, d.url_enlace
+            @"SELECT d.nombre_archivo, d.tipo_archivo, d.id_usuario, d.ruta_archivo, d.url_enlace, d.id_carrera
               FROM documento d WHERE d.id_documento = @id AND NOT d.anulado",
             r => (Nombre: r.GetString(0), Tipo: r.GetString(1), Usuario: r.GetInt32(2), Ruta: r.GetString(3),
-                  Url: r.IsDBNull(4) ? null : r.GetString(4)),
+                  Url: r.IsDBNull(4) ? null : r.GetString(4), Carrera: r.GetInt32(5)),
             new NpgsqlParameter("id", id));
         if (docs.Count == 0) return NotFound();
         var d = docs[0];
         if (User.EsTutor() && d.Usuario != User.Id()) return Forbid();
-        if (d.Tipo == Archivos.Enlace && d.Url != null) return Redirect(d.Url);
+
+        // El coordinador solo ve los documentos de su carrera (si tiene una registrada)
+        if (User.EsCoordinador())
+        {
+            var suya = await _db.ConsultarAsync(
+                "SELECT id_carrera FROM usuario WHERE id_usuario = @u AND id_carrera IS NOT NULL",
+                r => r.GetInt32(0), new NpgsqlParameter("u", User.Id()));
+            if (suya.Count > 0 && suya[0] != d.Carrera) return Forbid();
+        }
 
         var bytes = await ArchivosBd.Documento(_db, _env, id, d.Ruta);
         if (bytes == null)

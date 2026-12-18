@@ -16,6 +16,20 @@ public static class Archivos
         return (tipo, null);
     }
 
+    // Comprueba que el contenido corresponda al tipo (no basta con la extensión:
+    // un .txt renombrado a .pdf se rechaza porque no empieza con la firma de un PDF).
+    public static bool ContenidoValido(string tipo, byte[] b)
+    {
+        static bool Empieza(byte[] x, params byte[] firma) => x.Take(firma.Length).SequenceEqual(firma);
+        return tipo switch
+        {
+            "PDF" => Empieza(b, 0x25, 0x50, 0x44, 0x46),           // %PDF
+            "DOCX" or "PPTX" or "XLSX" => Empieza(b, 0x50, 0x4B, 0x03, 0x04),
+            "DOC" or "PPT" or "XLS" => Empieza(b, 0xD0, 0xCF, 0x11, 0xE0),           // Word antiguo
+            _ => false
+        };
+    }
+
     // Guarda el archivo con un nombre único y devuelve la ruta relativa a wwwroot.
     public static async Task<string> Guardar(IWebHostEnvironment env, IFormFile archivo, string subcarpeta)
     {

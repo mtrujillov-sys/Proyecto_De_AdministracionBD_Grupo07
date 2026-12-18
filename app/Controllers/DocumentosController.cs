@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Npgsql;
 using NpgsqlTypes;
@@ -8,6 +9,8 @@ using RepositorioTutorias.Services;
 
 namespace RepositorioTutorias.Controllers;
 
+// Pantalla de administración de documentos. El tutor sube desde "Mis carpetas" (CarpetasController).
+[Authorize(Roles = Sesion.Admin)]
 public class DocumentosController : Controller
 {
     private const int TamanoMaximo = 10 * 1024 * 1024; // 10 MB
@@ -156,6 +159,12 @@ public class DocumentosController : Controller
 
         // El contenido del archivo se guarda en la base (tabla documento_contenido)
         var bytes = await Archivos.Leer(archivo!);
+        if (!Archivos.ContenidoValido(tipo, bytes))
+        {
+            ModelState.AddModelError("archivo", "El archivo no es un " + tipo + " válido");
+            await CargarListas();
+            return View(d);
+        }
         try
         {
             await _db.EjecutarAsync(
