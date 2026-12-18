@@ -20,13 +20,6 @@ Proyecto de la materia Administracion de Bases de Datos (UTEQ, 5to nivel, Ingeni
 - Archivos guardados dentro de la base de datos (tabla `documento_contenido`), no en OneDrive ni Google Drive
 - Despliegue en Render con Docker
 - Git y GitHub
-
-- C# con ASP.NET Core MVC (.NET 11)
-- Autenticacion por cookies (inicio de sesion con correo y contrasena)
-- Npgsql (conector de PostgreSQL) con consultas parametrizadas
-- PostgreSQL con la extension pgcrypto (se puede ejecutar con Docker)
-- Git y GitHub
-
 ## Requisitos previos
 
 - .NET SDK 11
