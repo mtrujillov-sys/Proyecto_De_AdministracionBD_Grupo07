@@ -77,6 +77,7 @@ public class CuentaController : Controller
         {
             new(ClaimTypes.NameIdentifier, u.Id.ToString()),
             new(ClaimTypes.Name, u.Nombres),
+            new(ClaimTypes.Email, correo),
             new("id_rol", u.IdRol.ToString()),
             new(ClaimTypes.Role, u.Rol)
         };

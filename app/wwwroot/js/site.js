@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Tema claro / oscuro (se guarda en el navegador)
-  document.querySelectorAll('[data-tema]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-cambiar-tema]').forEach(b => b.addEventListener('click', () => {
     const raiz = document.documentElement, oscuro = raiz.dataset.tema !== 'oscuro';
     if (oscuro) raiz.dataset.tema = 'oscuro'; else delete raiz.dataset.tema;
     try { localStorage.setItem('tema', oscuro ? 'oscuro' : 'claro'); } catch (e) { }
@@ -51,5 +51,17 @@ document.addEventListener('DOMContentLoaded', () => {
     ['dragenter', 'dragover'].forEach(e => z.addEventListener(e, ev => { ev.preventDefault(); z.classList.add('encima'); }));
     ['dragleave', 'drop'].forEach(e => z.addEventListener(e, () => z.classList.remove('encima')));
     z.addEventListener('drop', ev => { ev.preventDefault(); if (ev.dataTransfer.files.length) { i.files = ev.dataTransfer.files; pinta(); } });
+  });
+
+  // Selectores y archivos que envían el formulario al cambiar (periodo, tutoría, reemplazar formato)
+  document.querySelectorAll('[data-auto-submit]').forEach(el => el.addEventListener('change', () => {
+    if (el.type === 'file' && !el.files.length) return;
+    if (el.name === 'periodo') { const a = el.form.querySelector('[name=asignacion]'); if (a) a.disabled = true; }
+    el.form.submit();
+  }));
+
+  // Cierra el menú Administración al tocar fuera
+  document.addEventListener('click', e => {
+    document.querySelectorAll('details.menu-admin[open]').forEach(d => { if (!d.contains(e.target)) d.removeAttribute('open'); });
   });
 });

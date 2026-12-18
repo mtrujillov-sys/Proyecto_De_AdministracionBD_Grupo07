@@ -1,9 +1,11 @@
+@using RepositorioTutorias.Models
 @{
     var c = ViewContext.RouteData.Values["controller"]?.ToString();
-    string Act(string n) => n == c ? "activo" : "";
-    var nombre = User.Identity?.Name ?? "Usuario";
-    var rol = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
-    var esAdmin = rol == "administrador general";
+    string Act(params string[] n) => n.Contains(c) ? "activo" : "";
+    var rol = User.Rol();
+    var esAdmin = User.EsAdmin();
+    var esCoordinador = User.EsCoordinador();
+    var correo = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? User.Identity?.Name ?? "";
     var rolCorto = rol switch
     {
         "administrador general" => "Administrador",
@@ -12,6 +14,7 @@
         "tutor" => "Tutor",
         _ => rol
     };
+    var modulosAdmin = new[] { "Home", "Periodos", "Categorias", "Facultades", "Carreras", "Usuarios", "Documentos" };
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -24,28 +27,46 @@
                 <svg class="i"><use href="#i-folders" /></svg><span>Repositorio de Tutorías</span>
             </a>
             <nav class="pestanas" aria-label="Secciones">
-                <a class="@Act("Home")" asp-controller="Home" asp-action="Index"><svg class="i"><use href="#i-home" /></svg>Inicio</a>
-                <a class="@Act("Periodos")" asp-controller="Periodos" asp-action="Index"><svg class="i"><use href="#i-calendar" /></svg>Periodos</a>
-                <a class="@Act("Categorias")" asp-controller="Categorias" asp-action="Index"><svg class="i"><use href="#i-folders" /></svg>Categorías</a>
                 @if (esAdmin)
                 {
-                    <a class="@Act("Facultades")" asp-controller="Facultades" asp-action="Index"><svg class="i"><use href="#i-building-bank" /></svg>Facultades</a>
-                    <a class="@Act("Carreras")" asp-controller="Carreras" asp-action="Index"><svg class="i"><use href="#i-school" /></svg>Carreras</a>
-                    <a class="@Act("Usuarios")" asp-controller="Usuarios" asp-action="Index"><svg class="i"><use href="#i-users" /></svg>Usuarios</a>
+                    <a class="@Act("Carpetas")" asp-controller="Carpetas" asp-action="Index"><svg class="i"><use href="#i-folders" /></svg>Carpetas</a>
+                    <a class="@Act("Formatos")" asp-controller="Formatos" asp-action="Index"><svg class="i"><use href="#i-file-type-doc" /></svg>Formatos</a>
+                    <a class="@Act("Asignaciones")" asp-controller="Asignaciones" asp-action="Index"><svg class="i"><use href="#i-users" /></svg>Asignaciones</a>
+                    <a class="@Act("Seguimiento")" asp-controller="Seguimiento" asp-action="Index"><svg class="i"><use href="#i-chart-bar" /></svg>Seguimiento</a>
+                    <details class="menu-admin @Act(modulosAdmin)">
+                        <summary><svg class="i"><use href="#i-settings" /></svg>Administración<svg class="i flechita"><use href="#i-chevron-down" /></svg></summary>
+                        <div class="menu-lista">
+                            <a class="@Act("Home")" asp-controller="Home" asp-action="Panel"><svg class="i"><use href="#i-home" /></svg>Panel</a>
+                            <a class="@Act("Periodos")" asp-controller="Periodos" asp-action="Index"><svg class="i"><use href="#i-calendar" /></svg>Periodos</a>
+                            <a class="@Act("Categorias")" asp-controller="Categorias" asp-action="Index"><svg class="i"><use href="#i-category" /></svg>Categorías</a>
+                            <a class="@Act("Facultades")" asp-controller="Facultades" asp-action="Index"><svg class="i"><use href="#i-building-bank" /></svg>Facultades</a>
+                            <a class="@Act("Carreras")" asp-controller="Carreras" asp-action="Index"><svg class="i"><use href="#i-school" /></svg>Carreras</a>
+                            <a class="@Act("Usuarios")" asp-controller="Usuarios" asp-action="Index"><svg class="i"><use href="#i-user" /></svg>Usuarios</a>
+                            <a class="@Act("Documentos")" asp-controller="Documentos" asp-action="Index"><svg class="i"><use href="#i-files" /></svg>Documentos</a>
+                        </div>
+                    </details>
                 }
-                <a class="@Act("Documentos")" asp-controller="Documentos" asp-action="Index"><svg class="i"><use href="#i-file-type-doc" /></svg>Documentos</a>
+                else if (esCoordinador)
+                {
+                    <a class="@Act("Seguimiento")" asp-controller="Seguimiento" asp-action="Index"><svg class="i"><use href="#i-chart-bar" /></svg>Seguimiento</a>
+                }
+                else
+                {
+                    <a class="@Act("Carpetas")" asp-controller="Carpetas" asp-action="Index"><svg class="i"><use href="#i-folders" /></svg>Mis carpetas</a>
+                    <a class="@Act("Formatos")" asp-controller="Formatos" asp-action="Index"><svg class="i"><use href="#i-file-type-doc" /></svg>Formatos</a>
+                }
             </nav>
             <div class="cuenta">
-                <span class="chip-rol" title="@rol"><svg class="i"><use href="#i-user" /></svg>@rolCorto</span>
-                <span class="cuenta-nombre">@nombre</span>
-                <button type="button" class="btn-redondo" data-tema aria-label="Cambiar tema claro u oscuro">
+                <span class="chip-rol" title="@User.Identity?.Name"><svg class="i"><use href="#i-user" /></svg>@rolCorto</span>
+                <span class="cuenta-nombre">@correo</span>
+                <button type="button" class="btn-redondo" data-cambiar-tema aria-label="Cambiar a modo claro u oscuro">
                     <svg class="i solo-claro"><use href="#i-moon" /></svg><svg class="i solo-oscuro"><use href="#i-sun" /></svg>
                 </button>
-                <a class="btn-salir" href="/Cuenta/Salir"><svg class="i"><use href="#i-logout" /></svg>Salir</a>
+                <a class="btn-salir" asp-controller="Cuenta" asp-action="Salir"><svg class="i"><use href="#i-logout" /></svg>Salir</a>
             </div>
         </div>
     </header>
-    <main class="contenido">
+    <main class="contenido @(modulosAdmin.Contains(c) ? "ancho" : "")">
         @RenderBody()
     </main>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

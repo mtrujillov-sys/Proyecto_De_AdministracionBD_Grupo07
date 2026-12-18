@@ -1,0 +1,49 @@
+@model RepositorioTutorias.Models.AsignacionesVista
+@{ ViewData["Title"] = "Asignaciones"; }
+<div class="page-head">
+    <div><h2>Asignaciones</h2><p>Cada tutor puede tener varios cursos. Agrega o edita sus asignaciones.</p></div>
+    <a class="btn btn-add" asp-action="Crear" asp-route-periodo="@Model.IdPeriodo"><svg class="i"><use href="#i-user-plus" /></svg>Asignar tutor</a>
+</div>
+@if (TempData["Ok"] != null) { <div class="alert alert-success"><svg class="i"><use href="#i-circle-check" /></svg>@TempData["Ok"]</div> }
+
+@if (Model.Periodos.Count > 1)
+{
+    <form method="get" class="selectores">
+        <div class="selector">
+            <svg class="i"><use href="#i-calendar" /></svg>
+            <div><label for="periodo">Periodo</label>
+                <select id="periodo" name="periodo" data-auto-submit>
+                    @foreach (var p in Model.Periodos)
+                    {
+                        <option value="@p.Id" selected="@(p.Id == Model.IdPeriodo)">@p.Nombre</option>
+                    }
+                </select></div>
+        </div>
+        <noscript><button class="btn">Ver</button></noscript>
+    </form>
+}
+
+@if (Model.Tutores.Count == 0)
+{
+    <div class="vacio"><svg class="i"><use href="#i-users" /></svg>No hay tutores asignados en este periodo.<br />Usa “Asignar tutor” para agregar el primero.</div>
+}
+<div class="grid-tutores">
+    @foreach (var t in Model.Tutores)
+    {
+        <div class="tarjeta-tutor">
+            <div class="tutor-cabecera"><span class="avatar"><svg class="i"><use href="#i-user" /></svg></span><h3>@t.Tutor</h3></div>
+            @foreach (var c in t.Cursos)
+            {
+                <div class="curso">
+                    <strong><svg class="i"><use href="#i-school" /></svg>@c.Carrera</strong>
+                    <span>@(RepositorioTutorias.Models.Textos.Ordinal(c.Semestre)) semestre · Paralelo @c.Paralelo</span>
+                    <small><svg class="i"><use href="#i-calendar" /></svg>Periodo @c.Periodo</small>
+                </div>
+            }
+            <div class="tarjeta-acciones fila">
+                <a class="btn btn-outline-secondary" asp-action="Editar" asp-route-tutor="@t.IdUsuario" asp-route-periodo="@Model.IdPeriodo"><svg class="i"><use href="#i-pencil" /></svg>Editar</a>
+                <a class="btn btn-outline-secondary" asp-action="Crear" asp-route-tutor="@t.IdUsuario" asp-route-periodo="@Model.IdPeriodo"><svg class="i"><use href="#i-plus" /></svg>Agregar curso</a>
+            </div>
+        </div>
+    }
+</div>
