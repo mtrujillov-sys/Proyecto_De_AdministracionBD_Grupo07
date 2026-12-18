@@ -316,7 +316,7 @@ public class CarpetasController : Controller
                 r => r.GetInt32(0), new NpgsqlParameter("u", User.Id()));
             if (suya.Count > 0 && suya[0] != d.Carrera) return Forbid();
         }
-
+        if (d.Tipo == Archivos.Enlace && d.Url != null) return Redirect(d.Url);
         var bytes = await ArchivosBd.Documento(_db, _env, id, d.Ruta);
         if (bytes == null)
         {
