@@ -282,7 +282,7 @@ public class DocumentosController : Controller
     }
 
     // ---------- ANULAR (borrado logico) ----------
-      [HttpPost]
+          [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id)
     {
         try
