@@ -44,13 +44,41 @@ document.addEventListener('DOMContentLoaded', () => {
   }));
 
   // Zona para soltar el archivo: muestra el nombre del archivo elegido
+  // y rechaza los archivos que no son del tipo elegido (atributo accept)
   document.querySelectorAll('[data-zona-archivo]').forEach(z => {
     const i = z.querySelector('input[type=file]'), t = z.querySelector('[data-nombre-archivo]'), ini = t.textContent;
-    const pinta = () => { const f = i.files[0]; t.textContent = f ? f.name : ini; z.classList.toggle('elegido', !!f); };
+    const valido = f => { const acc = (i.accept || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+      return !acc.length || acc.some(x => f.name.toLowerCase().endsWith(x)); };
+    const pinta = () => {
+      const f = i.files[0];
+      if (f && !valido(f)) { i.value = ''; t.textContent = 'Ese archivo no es del tipo elegido (' + i.accept.replaceAll(',', ', ') + ')'; z.classList.add('rechazado'); z.classList.remove('elegido'); return; }
+      t.textContent = f ? f.name : ini; z.classList.remove('rechazado'); z.classList.toggle('elegido', !!f);
+    };
+    z.reiniciar = () => { i.value = ''; t.textContent = ini; z.classList.remove('elegido', 'rechazado'); };
     i.addEventListener('change', pinta);
     ['dragenter', 'dragover'].forEach(e => z.addEventListener(e, ev => { ev.preventDefault(); z.classList.add('encima'); }));
     ['dragleave', 'drop'].forEach(e => z.addEventListener(e, () => z.classList.remove('encima')));
     z.addEventListener('drop', ev => { ev.preventDefault(); if (ev.dataTransfer.files.length) { i.files = ev.dataTransfer.files; pinta(); } });
+  });
+
+  // "¿Qué vas a subir?": la opción elegida se pinta de azul y el selector de archivos
+  // solo muestra ese tipo (Word, PDF, PowerPoint). "Enlace" cambia el archivo por un campo de enlace.
+  document.querySelectorAll('[data-tipo-subida]').forEach(c => {
+    const zona = c.querySelector('[data-solo-archivo]'), enlace = c.querySelector('[data-solo-enlace]');
+    const archivo = zona.querySelector('input[type=file]'), url = enlace.querySelector('input'), ayuda = zona.querySelector('[data-ayuda-archivo]');
+    const obligatorio = archivo.required || url.required;
+    const aplica = (cambio) => {
+      const r = c.querySelector('input[name=tipo]:checked'); if (!r) return;
+      c.querySelectorAll('.tipo-chip').forEach(l => l.classList.toggle('elegido', l.contains(r)));
+      const esEnlace = r.value === 'ENLACE';
+      zona.hidden = esEnlace; enlace.hidden = !esEnlace;
+      archivo.required = obligatorio && !esEnlace; url.required = obligatorio && esEnlace;
+      if (!esEnlace) { archivo.accept = r.dataset.accept; ayuda.textContent = r.dataset.ayuda; }
+      if (cambio && zona.reiniciar) zona.reiniciar();
+      if (cambio && esEnlace) url.focus();
+    };
+    c.querySelectorAll('input[name=tipo]').forEach(r => r.addEventListener('change', () => aplica(true)));
+    aplica(false);
   });
 
   // Selectores y archivos que envían el formulario al cambiar (periodo, tutoría, reemplazar formato)

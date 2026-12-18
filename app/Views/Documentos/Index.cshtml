@@ -44,8 +44,15 @@
             <td>@d.NombreCarrera</td>
             <td>@d.FechaSubida.ToString("dd/MM/yyyy")</td>
             <td>
+                @if (d.TipoArchivo == "ENLACE")
+                {
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Descargar" asp-route-id="@d.IdDocumento" target="_blank" rel="noopener"><svg class="i"><use href="#i-link" /></svg>Abrir enlace</a>
+                }
+                else
+                {
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-preview="@Url.Action("Ver", new { id = d.IdDocumento })" data-titulo="@d.Titulo" data-info="@d.NombreCategoria · @d.NombreCarrera"><svg class="i"><use href="#i-eye" /></svg>Vista previa</button>
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Descargar" asp-route-id="@d.IdDocumento"><svg class="i"><use href="#i-download" /></svg>@(d.TipoArchivo.ToUpper())</a>
+                }
                 <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@d.IdDocumento"><svg class="i"><use href="#i-pencil" /></svg>Editar</a>
                 <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('¿Anular este documento?');">
                     <input type="hidden" name="id" value="@d.IdDocumento" />

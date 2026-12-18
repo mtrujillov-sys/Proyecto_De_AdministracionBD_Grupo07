@@ -1,6 +1,6 @@
 namespace RepositorioTutorias.Services;
 
-// Guarda los archivos subidos en wwwroot/uploads (igual que DocumentosController).
+// Validación de archivos y enlaces subidos (documentos y formatos).
 public static class Archivos
 {
     public const int TamanoMaximo = 10 * 1024 * 1024; // 10 MB
@@ -38,6 +38,64 @@ public static class Archivos
     // Marca que se pone en ruta_archivo cuando el contenido está en la base
     public const string EnLaBase = "bd";
 
+    // Marca que se pone en ruta_archivo cuando es un enlace (la dirección va en url_enlace)
+    public const string EsEnlace = "enlace";
+    public const string Enlace = "ENLACE";
+
+    // Lo que el usuario elige en "¿Qué vas a subir?" y las extensiones de cada opción
+    public static readonly Dictionary<string, string[]> Grupos = new()
+    {
+        ["WORD"] = new[] { "DOCX", "DOC" },
+        ["PDF"] = new[] { "PDF" },
+        ["POWERPOINT"] = new[] { "PPTX", "PPT" },
+        ["EXCEL"] = new[] { "XLSX" },
+        [Enlace] = Array.Empty<string>()
+    };
+
+    public static readonly Dictionary<string, string> NombreGrupo = new()
+    {
+        ["WORD"] = "Word", ["PDF"] = "PDF", ["POWERPOINT"] = "PowerPoint", ["EXCEL"] = "Excel", [Enlace] = "Enlace"
+    };
+
+    // Resultado de validar una subida: archivo (tipo + bytes) o enlace (url)
+    public record Subida(string Tipo, IFormFile? Archivo, string? Url, string NombreArchivo);
+
+    // Valida lo que se sube según la opción elegida. Devuelve la subida o un mensaje de error.
+    public static (Subida? Subida, string? Error) ValidarSubida(string? grupo, IFormFile? archivo, string? enlace, params string[] gruposPermitidos)
+    {
+        grupo = (grupo ?? "").Trim().ToUpperInvariant();
+        if (!gruposPermitidos.Contains(grupo) || !Grupos.ContainsKey(grupo))
+            return (null, "Elige qué vas a subir");
+
+        if (grupo == Enlace)
+        {
+            var (url, errorUrl) = ValidarEnlace(enlace);
+            if (errorUrl != null) return (null, errorUrl);
+            var host = new Uri(url!).Host;
+            return (new Subida(Enlace, null, url, "Enlace · " + host), null);
+        }
+
+        var extensiones = Grupos[grupo];
+        var (tipo, error) = Validar(archivo, extensiones);
+        if (error != null)
+            return (null, archivo == null || archivo.Length == 0
+                ? error
+                : error.StartsWith("Solo") ? $"Elegiste {NombreGrupo[grupo]}: el archivo debe ser {string.Join(" o ", extensiones)}" : error);
+        return (new Subida(tipo!, archivo, null, Path.GetFileName(archivo!.FileName)), null);
+    }
+
+    // Solo direcciones http(s) completas, de hasta 500 caracteres
+    public static (string? Url, string? Error) ValidarEnlace(string? enlace)
+    {
+        enlace = (enlace ?? "").Trim();
+        if (enlace.Length == 0) return (null, "Pega el enlace");
+        if (enlace.Length > 500) return (null, "El enlace es demasiado largo (máximo 500 caracteres)");
+        if (!Uri.TryCreate(enlace, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)
+            || enlace.Any(char.IsWhiteSpace))
+            return (null, "El enlace debe empezar con https:// (por ejemplo https://view.genial.ly/...)");
+        return (uri.AbsoluteUri, null);
+    }
+
     public static void Borrar(IWebHostEnvironment env, string ruta)
     {
         try { File.Delete(Path.Combine(env.WebRootPath, ruta)); } catch { }
@@ -49,6 +107,8 @@ public static class Archivos
         "DOCX" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "DOC" => "application/msword",
         "XLSX" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "PPTX" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "PPT" => "application/vnd.ms-powerpoint",
         _ => "application/octet-stream"
     };
 }

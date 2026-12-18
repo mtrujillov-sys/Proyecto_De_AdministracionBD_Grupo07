@@ -138,9 +138,9 @@ public class DocumentosController : Controller
         else
         {
             var ext = Path.GetExtension(archivo.FileName).ToLowerInvariant();
-            if (ext == ".pdf") tipo = "PDF";
-            else if (ext == ".docx") tipo = "DOCX";
-            else ModelState.AddModelError("archivo", "Solo se permiten archivos PDF y DOCX");
+            tipo = ext.TrimStart('.').ToUpperInvariant();
+            if (tipo is not ("PDF" or "DOCX" or "DOC" or "PPTX" or "PPT"))
+                ModelState.AddModelError("archivo", "Solo se permiten archivos de Word, PDF o PowerPoint");
 
             if (archivo.Length > TamanoMaximo)
                 ModelState.AddModelError("archivo", "El archivo supera el maximo de 10 MB");
@@ -239,20 +239,23 @@ public class DocumentosController : Controller
     }
 
     // ---------- DESCARGAR y VER (vista previa) ----------
-    private async Task<(byte[]? Bytes, string Nombre, string Tipo)?> LeerArchivo(int id)
+    private async Task<(byte[]? Bytes, string Nombre, string Tipo, string? Url)?> LeerArchivo(int id)
     {
         var lista = await _db.ConsultarAsync(
-            "SELECT ruta_archivo, nombre_archivo, tipo_archivo FROM documento WHERE id_documento = @id AND NOT anulado",
-            r => (Ruta: r.GetString(0), Nombre: r.GetString(1), Tipo: r.GetString(2)),
+            "SELECT ruta_archivo, nombre_archivo, tipo_archivo, url_enlace FROM documento WHERE id_documento = @id AND NOT anulado",
+            r => (Ruta: r.GetString(0), Nombre: r.GetString(1), Tipo: r.GetString(2), Url: r.IsDBNull(3) ? null : r.GetString(3)),
             new NpgsqlParameter("id", id));
         if (lista.Count == 0) return null;
-        return (await ArchivosBd.Documento(_db, _env, id, lista[0].Ruta), lista[0].Nombre, lista[0].Tipo);
+        var d = lista[0];
+        if (d.Tipo == Archivos.Enlace) return (null, d.Nombre, d.Tipo, d.Url);
+        return (await ArchivosBd.Documento(_db, _env, id, d.Ruta), d.Nombre, d.Tipo, null);
     }
 
     public async Task<IActionResult> Descargar(int id)
     {
         var a = await LeerArchivo(id);
         if (a == null) return NotFound();
+        if (a.Value.Url != null) return Redirect(a.Value.Url);
         if (a.Value.Bytes == null)
         {
             TempData["Error"] = "El archivo no se encuentra en el servidor";
@@ -264,6 +267,7 @@ public class DocumentosController : Controller
     public async Task<IActionResult> Ver(int id)
     {
         var a = await LeerArchivo(id);
+        if (a?.Url != null) return Redirect(a.Value.Url);
         if (a?.Bytes == null) return NotFound();
         return File(a.Value.Bytes, Archivos.TipoContenido(a.Value.Tipo));
     }

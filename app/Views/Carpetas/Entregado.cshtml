@@ -3,7 +3,7 @@
 <div class="exito">
     <span class="exito-ico"><svg class="i"><use href="#i-circle-check" /></svg></span>
     <h2>¡Documento entregado!</h2>
-    <p>Tu archivo ya está en la carpeta @c.Nombre.</p>
+    <p>@(c.EsEnlace ? "Tu enlace" : "Tu archivo") ya está en la carpeta @c.Nombre.</p>
     <div class="carpeta-elegida estado-ok">
         <span class="carpeta-ico"><svg class="i"><use href="#i-folders" /></svg></span>
         <div>
@@ -14,6 +14,6 @@
     </div>
     <div class="form-actions centrado">
         <a class="btn btn-outline-secondary" asp-action="Index" asp-route-periodo="@a.IdPeriodo" asp-route-asignacion="@a.Id"><svg class="i"><use href="#i-arrow-left" /></svg>Volver a mis carpetas</a>
-        <a class="btn btn-ver" asp-action="Ver" asp-route-id="@c.IdDocumento" target="_blank"><svg class="i"><use href="#i-eye" /></svg>Ver documento</a>
+        <a class="btn btn-ver" asp-action="Ver" asp-route-id="@c.IdDocumento" target="_blank"><svg class="i"><use href="#@(c.EsEnlace ? "i-link" : "i-eye")" /></svg>@(c.EsEnlace ? "Abrir enlace" : "Ver documento")</a>
     </div>
 </div>

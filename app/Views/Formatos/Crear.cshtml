@@ -1,25 +1,24 @@
-@{ ViewData["Title"] = "Subir formato nuevo"; }
+@{
+    int? id = ViewBag.Id as int?;
+    var editar = id != null;
+    ViewData["Title"] = editar ? "Reemplazar formato" : "Subir formato nuevo";
+    var tipo = ViewBag.Tipo as RepositorioTutorias.Models.TipoSubidaVista ?? new();
+}
 <div class="page-head">
-    <div><h2>Subir formato nuevo</h2><p>Los tutores lo verán en Formatos y podrán descargarlo.</p></div>
+    <div><h2>@ViewData["Title"]</h2><p>Puede ser un archivo de Word, PDF, PowerPoint o Excel, o un enlace (por ejemplo una presentación de Genially). Los tutores lo verán en Formatos.</p></div>
 </div>
 @if (ViewBag.Error != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>@ViewBag.Error</div> }
 <div class="card">
-    <form method="post" enctype="multipart/form-data" asp-action="Crear">
+    <form method="post" enctype="multipart/form-data" asp-action="@(editar ? "Reemplazar" : "Crear")" asp-route-id="@id">
         <div class="mb-3 full">
             <label class="form-label" for="nombre">Nombre del formato</label>
             <input id="nombre" name="nombre" class="form-control" maxlength="150" value="@ViewBag.Nombre" placeholder="Ej. Informe de corte 1" required />
         </div>
         <div class="mb-3 full">
-            <label class="form-label">Archivo</label>
-            <label class="zona-archivo" data-zona-archivo>
-                <input type="file" name="archivo" accept=".docx,.doc,.pdf,.xlsx" required />
-                <svg class="i"><use href="#i-cloud-upload" /></svg>
-                <strong data-nombre-archivo>Arrastra tu archivo aquí o toca para elegirlo</strong>
-                <small>Word, PDF o Excel · máximo 10 MB</small>
-            </label>
+            <partial name="_TipoSubida" model="tipo" />
         </div>
         <div class="form-actions">
-            <button class="btn btn-add"><svg class="i"><use href="#i-cloud-upload" /></svg>Subir formato</button>
+            <button class="btn btn-add"><svg class="i"><use href="#i-cloud-upload" /></svg>@(editar ? "Guardar cambios" : "Subir formato")</button>
             <a class="btn btn-outline-secondary" asp-action="Index"><svg class="i"><use href="#i-x" /></svg>Cancelar</a>
         </div>
     </form>

@@ -116,7 +116,7 @@ BEGIN
 END;
 $function$;
 
--- F09: valida que el archivo sea PDF o DOCX
+-- F09: valida que el archivo sea Word, PDF o PowerPoint
 CREATE OR REPLACE FUNCTION public.fn_validar_extension(p_archivo text)
 RETURNS boolean
 LANGUAGE plpgsql
@@ -128,12 +128,8 @@ BEGIN
     RETURN false;
   END IF;
 
-  -- Solo se permiten archivos PDF y DOCX
-  IF LOWER(p_archivo) LIKE '%.pdf' OR LOWER(p_archivo) LIKE '%.docx' THEN
-    RETURN true;
-  END IF;
-
-  RETURN false;
+  -- Se permiten PDF, Word (DOCX, DOC) y PowerPoint (PPTX, PPT)
+  RETURN LOWER(p_archivo) ~ '\.(pdf|docx|doc|pptx|ppt)$';
 END;
 $function$;
 

@@ -14,6 +14,8 @@
   --verde:#4f8062;
   --verde-texto:#2f5d46;
   --verde-suave:#e3ecdc;
+  --azul:#2f6fb0;
+  --azul-suave:#e2edf9;
   --sobre-color:#fffdf7;
   --pendiente:#c4604f;
   --pendiente-suave:#f7e3dc;
@@ -39,6 +41,8 @@
   --verde:#7fb894;
   --verde-texto:#a7d3b5;
   --verde-suave:#25402f;
+  --azul:#8bbcf0;
+  --azul-suave:#1d3552;
   --sobre-color:#14231b;
   --pendiente:#e08a78;
   --pendiente-suave:#3b2621;
@@ -470,3 +474,25 @@ a.opcion:hover{border-color:var(--verde);color:var(--texto);background:var(--fon
   .entrega .btn{width:100%}
   .entrega .btn.invisible{display:none}
 }
+
+/* ---------- ¿Qué vas a subir? (Word, PDF, PowerPoint, Enlace) ---------- */
+[data-tipo-subida] [hidden]{display:none!important}
+.subida{display:flex;flex-direction:column;gap:16px}
+.tipos-subida{border:0;margin:0;padding:0;min-width:0}
+.tipos-subida legend{float:none;width:auto;margin:0 0 10px;font-size:15px;font-weight:600;color:var(--texto)}
+.tipos{display:flex;flex-wrap:wrap;gap:10px}
+.tipo-chip{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border:1.5px solid var(--borde);border-radius:999px;background:var(--tarjeta);color:var(--texto);font-weight:600;font-size:15px;cursor:pointer;user-select:none}
+.tipo-chip input{position:absolute;opacity:0;pointer-events:none}
+.tipo-chip .i{width:20px;height:20px}
+.tipo-chip:hover{border-color:var(--azul)}
+.tipo-chip:has(input:checked),.tipo-chip.elegido{background:var(--azul);border-color:var(--azul);color:#fff}
+:root[data-tema="oscuro"] .tipo-chip:has(input:checked),:root[data-tema="oscuro"] .tipo-chip.elegido{color:#0f1f2e}
+.tipo-chip:has(input:focus-visible){outline:3px solid var(--azul-suave);outline-offset:2px}
+.campo-enlace{display:flex;flex-direction:column;gap:6px;padding:20px;border:2px dashed var(--azul);border-radius:var(--radio);background:var(--azul-suave)}
+.campo-enlace .form-label{margin:0;font-weight:600}
+.campo-enlace small{font-size:13px}
+.zona-archivo.rechazado{border-color:var(--pendiente)}
+.acciones-doc{display:flex;gap:8px}
+.acciones-doc>*{flex:1;min-width:0}
+.acciones-doc form,.acciones-doc .btn{width:100%}
+.acciones-doc .btn{padding:0 10px}

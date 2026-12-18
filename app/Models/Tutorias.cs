@@ -36,6 +36,8 @@ public class Carpeta
     public bool Activa { get; set; }
     public int? IdDocumento { get; set; }  // documento entregado (si hay)
     public bool Entregada => IdDocumento != null;
+    public string? TipoDocumento { get; set; } // PDF, DOCX, PPTX, ENLACE...
+    public bool EsEnlace => TipoDocumento == "ENLACE";
     public int Asignados { get; set; }     // solo en la vista del administrador
     public int Entregados { get; set; }
 }
@@ -62,6 +64,8 @@ public class Formato
     public string Nombre { get; set; } = "";
     public string NombreArchivo { get; set; } = "";
     public string TipoArchivo { get; set; } = "";
+    public string? Url { get; set; }
+    public bool EsEnlace => TipoArchivo == "ENLACE";
 }
 
 // Mis carpetas (tutor)
@@ -73,6 +77,7 @@ public class MisCarpetasVista
     public AsignacionTutoria? Asignacion { get; set; }
     public List<Carpeta> Carpetas { get; set; } = new();
     public int Formatos { get; set; }
+    public bool PeriodoActivo => Periodos.FirstOrDefault(p => p.Id == IdPeriodo)?.Activo == true;
 }
 
 // Carpetas por periodo (administrador)
@@ -89,6 +94,8 @@ public class SubirDocumentoVista
     public AsignacionTutoria Asignacion { get; set; } = new();
     public Carpeta Carpeta { get; set; } = new();
     public string? Error { get; set; }
+    public TipoSubidaVista Tipo { get; set; } = new() { Grande = true };
+    public bool PeriodoActivo { get; set; } = true;
 }
 
 // Asignaciones (administrador)
@@ -165,4 +172,14 @@ public static class Sesion
     public static bool EsAdmin(this ClaimsPrincipal u) => u.Rol() == Admin;
     public static bool EsTutor(this ClaimsPrincipal u) => u.Rol() == Tutor;
     public static bool EsCoordinador(this ClaimsPrincipal u) => u.Rol().StartsWith("coordinador");
+}
+
+// Selector "¿Qué vas a subir?" (Word, PDF, PowerPoint, Enlace...) con su zona de archivo o campo de enlace
+public class TipoSubidaVista
+{
+    public string[] Grupos { get; set; } = { "WORD", "PDF", "POWERPOINT", "ENLACE" };
+    public string Elegido { get; set; } = "WORD";
+    public string? Enlace { get; set; }
+    public bool Grande { get; set; }
+    public bool Requerido { get; set; } = true;
 }

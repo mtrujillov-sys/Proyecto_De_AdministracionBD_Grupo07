@@ -41,16 +41,21 @@ public static class ConsultasTutorias
     // Carpetas activas del periodo de la asignación, con el documento entregado (si hay)
     public static Task<List<Carpeta>> CarpetasDe(Db db, AsignacionTutoria a) =>
         db.ConsultarAsync(@"
-            SELECT pc.id, pc.id_categoria, c.nombre, pc.activa, d.id_documento
+            SELECT pc.id, pc.id_categoria, c.nombre, pc.activa, d.id_documento, d.tipo_archivo
             FROM periodo_categoria pc
             JOIN categoria_documental c ON c.id_categoria = pc.id_categoria
             LEFT JOIN LATERAL (
-                SELECT id_documento FROM documento
+                SELECT id_documento, tipo_archivo FROM documento
                 WHERE asignacion_id = @a AND periodo_categoria_id = pc.id AND NOT anulado
                 ORDER BY fecha_subida DESC LIMIT 1) d ON true
             WHERE pc.id_periodo = @p AND pc.activa
             ORDER BY pc.id",
-            MapearCarpeta,
+            r =>
+            {
+                var c = MapearCarpeta(r);
+                c.TipoDocumento = r.IsDBNull(5) ? null : r.GetString(5);
+                return c;
+            },
             new NpgsqlParameter("a", a.Id), new NpgsqlParameter("p", a.IdPeriodo));
 
     public static Carpeta MapearCarpeta(NpgsqlDataReader r) => new()
