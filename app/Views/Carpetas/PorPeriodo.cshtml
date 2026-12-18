@@ -44,6 +44,9 @@ else
                 {
                     <p class="estado"><svg class="i"><use href="#i-lock" /></svg>Desactivada por el admin</p>
                 }
+                <a class="entregas-enlace" asp-action="Entregas" asp-route-id="@c.Id" title="Ver quién subió">
+                    <svg class="i"><use href="#i-users" /></svg>@c.Entregados de @c.Asignados cursos entregaron<svg class="i"><use href="#i-chevron-right" /></svg>
+                </a>
                 <form class="tarjeta-acciones" method="post" asp-action="Alternar">
                     <input type="hidden" name="id" value="@c.Id" />
                     <input type="hidden" name="periodo" value="@Model.IdPeriodo" />

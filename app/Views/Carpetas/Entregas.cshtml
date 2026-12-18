@@ -1,0 +1,47 @@
+@model RepositorioTutorias.Models.EntregasCarpetaVista
+@{
+    ViewData["Title"] = "Entregas · " + Model.Carpeta.Nombre;
+    var total = Model.Cursos.Count;
+    var entregados = Model.Cursos.Count(x => x.IdDocumento != null);
+}
+<div class="page-head">
+    <div><h2>@Model.Carpeta.Nombre</h2><p>Periodo @Model.Periodo · Quién subió en esta carpeta.</p></div>
+    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-periodo="@Model.IdPeriodo"><svg class="i"><use href="#i-arrow-left" /></svg>Volver a carpetas</a>
+</div>
+@if (!Model.Carpeta.Activa)
+{
+    <div class="alert alert-danger"><svg class="i"><use href="#i-lock" /></svg>Esta carpeta está desactivada: los tutores no la ven.</div>
+}
+
+@if (total == 0)
+{
+    <div class="vacio"><svg class="i"><use href="#i-users" /></svg>No hay tutores asignados en este periodo.<br />Asígnalos en Asignaciones.</div>
+}
+else
+{
+    <p class="avance-texto">@entregados de @total cursos entregaron</p>
+    <div class="barra"><span style="width:@(entregados * 100 / total)%"></span></div>
+    <div class="lista-entregas">
+        @foreach (var e in Model.Cursos)
+        {
+            var a = e.Asignacion;
+            <div class="entrega @(e.IdDocumento != null ? "estado-ok" : "estado-pendiente")">
+                <span class="avatar"><svg class="i"><use href="#i-user" /></svg></span>
+                <div class="entrega-datos">
+                    <strong>@a.Tutor</strong>
+                    <small>@a.Carrera · @a.Curso</small>
+                </div>
+                @if (e.IdDocumento != null)
+                {
+                    <span class="estado"><svg class="i"><use href="#i-circle-check" /></svg>Ya subió · @e.Fecha!.Value.ToString("dd/MM/yyyy")</span>
+                    <a class="btn btn-sm btn-ver" asp-action="Ver" asp-route-id="@e.IdDocumento" target="_blank"><svg class="i"><use href="#i-eye" /></svg>Ver documento</a>
+                }
+                else
+                {
+                    <span class="estado"><svg class="i"><use href="#i-alert-circle" /></svg>Falta subir</span>
+                    <span class="btn btn-sm invisible" aria-hidden="true">Ver documento</span>
+                }
+            </div>
+        }
+    </div>
+}

@@ -36,6 +36,24 @@ public class Carpeta
     public bool Activa { get; set; }
     public int? IdDocumento { get; set; }  // documento entregado (si hay)
     public bool Entregada => IdDocumento != null;
+    public int Asignados { get; set; }     // solo en la vista del administrador
+    public int Entregados { get; set; }
+}
+
+// Quién subió en una carpeta (administrador)
+public class EntregaCurso
+{
+    public AsignacionTutoria Asignacion { get; set; } = new();
+    public int? IdDocumento { get; set; }
+    public DateTime? Fecha { get; set; }
+}
+
+public class EntregasCarpetaVista
+{
+    public Carpeta Carpeta { get; set; } = new();
+    public int IdPeriodo { get; set; }
+    public string Periodo { get; set; } = "";
+    public List<EntregaCurso> Cursos { get; set; } = new();
 }
 
 public class Formato

@@ -4,6 +4,7 @@ using Npgsql;
 using NpgsqlTypes;
 using RepositorioTutorias.Data;
 using RepositorioTutorias.Models;
+using RepositorioTutorias.Services;
 
 namespace RepositorioTutorias.Controllers;
 
@@ -153,34 +154,33 @@ public class DocumentosController : Controller
             return View(d);
         }
 
-        // Guardar el archivo en wwwroot/uploads con nombre unico
-        var carpeta = Path.Combine(_env.WebRootPath, "uploads");
-        Directory.CreateDirectory(carpeta);
-        var nombreGuardado = Guid.NewGuid() + Path.GetExtension(archivo!.FileName).ToLowerInvariant();
-        using (var stream = System.IO.File.Create(Path.Combine(carpeta, nombreGuardado)))
-            await archivo.CopyToAsync(stream);
-
+        // El contenido del archivo se guarda en la base (tabla documento_contenido)
+        var bytes = await Archivos.Leer(archivo!);
         try
         {
             await _db.EjecutarAsync(
-                @"INSERT INTO documento (titulo, nombre_archivo, ruta_archivo, tipo_archivo, tamano_bytes,
-                                         id_usuario, id_periodo, id_categoria, id_carrera)
-                  VALUES (@titulo, @nombre, @ruta, @tipo, @tamano, @usuario, @periodo, @categoria, @carrera)",
+                @"WITH nuevo AS (
+                    INSERT INTO documento (titulo, nombre_archivo, ruta_archivo, tipo_archivo, tamano_bytes,
+                                           id_usuario, id_periodo, id_categoria, id_carrera)
+                    VALUES (@titulo, @nombre, @ruta, @tipo, @tamano, @usuario, @periodo, @categoria, @carrera)
+                    RETURNING id_documento)
+                  INSERT INTO documento_contenido (id_documento, contenido)
+                  SELECT id_documento, @contenido FROM nuevo",
                 new NpgsqlParameter("titulo", d.Titulo.Trim()),
-                new NpgsqlParameter("nombre", Path.GetFileName(archivo.FileName)),
-                new NpgsqlParameter("ruta", "uploads/" + nombreGuardado),
+                new NpgsqlParameter("nombre", Path.GetFileName(archivo!.FileName)),
+                new NpgsqlParameter("ruta", Archivos.EnLaBase),
                 new NpgsqlParameter("tipo", tipo),
-                new NpgsqlParameter("tamano", (int)archivo.Length),
+                new NpgsqlParameter("tamano", bytes.Length),
                 new NpgsqlParameter("usuario", d.IdUsuario),
                 new NpgsqlParameter("periodo", d.IdPeriodo),
                 new NpgsqlParameter("categoria", d.IdCategoria),
-                new NpgsqlParameter("carrera", d.IdCarrera));
+                new NpgsqlParameter("carrera", d.IdCarrera),
+                new NpgsqlParameter("contenido", NpgsqlDbType.Bytea) { Value = bytes });
             TempData["Ok"] = "Documento subido";
             return RedirectToAction(nameof(Index));
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
         {
-            System.IO.File.Delete(Path.Combine(carpeta, nombreGuardado));
             ModelState.AddModelError("", "Tutor, periodo, categoria o carrera no valido");
             await CargarListas();
             return View(d);
@@ -238,22 +238,34 @@ public class DocumentosController : Controller
         }
     }
 
-    // ---------- DESCARGAR ----------
-    public async Task<IActionResult> Descargar(int id)
+    // ---------- DESCARGAR y VER (vista previa) ----------
+    private async Task<(byte[]? Bytes, string Nombre, string Tipo)?> LeerArchivo(int id)
     {
         var lista = await _db.ConsultarAsync(
-            "SELECT ruta_archivo, nombre_archivo FROM documento WHERE id_documento = @id AND NOT anulado",
-            r => (Ruta: r.GetString(0), Nombre: r.GetString(1)),
+            "SELECT ruta_archivo, nombre_archivo, tipo_archivo FROM documento WHERE id_documento = @id AND NOT anulado",
+            r => (Ruta: r.GetString(0), Nombre: r.GetString(1), Tipo: r.GetString(2)),
             new NpgsqlParameter("id", id));
-        if (lista.Count == 0) return NotFound();
+        if (lista.Count == 0) return null;
+        return (await ArchivosBd.Documento(_db, _env, id, lista[0].Ruta), lista[0].Nombre, lista[0].Tipo);
+    }
 
-        var archivo = Path.Combine(_env.WebRootPath, lista[0].Ruta);
-        if (!System.IO.File.Exists(archivo))
+    public async Task<IActionResult> Descargar(int id)
+    {
+        var a = await LeerArchivo(id);
+        if (a == null) return NotFound();
+        if (a.Value.Bytes == null)
         {
             TempData["Error"] = "El archivo no se encuentra en el servidor";
             return RedirectToAction(nameof(Index));
         }
-        return PhysicalFile(archivo, "application/octet-stream", lista[0].Nombre);
+        return File(a.Value.Bytes, Archivos.TipoContenido(a.Value.Tipo), a.Value.Nombre);
+    }
+
+    public async Task<IActionResult> Ver(int id)
+    {
+        var a = await LeerArchivo(id);
+        if (a?.Bytes == null) return NotFound();
+        return File(a.Value.Bytes, Archivos.TipoContenido(a.Value.Tipo));
     }
 
     // ---------- ANULAR (borrado logico) ----------

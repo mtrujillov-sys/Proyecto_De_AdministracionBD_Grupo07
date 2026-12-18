@@ -27,6 +27,17 @@ public static class Archivos
         return $"uploads/{subcarpeta}/{nombre}";
     }
 
+    // Lee el archivo subido en memoria (máximo 10 MB) para guardarlo en la base
+    public static async Task<byte[]> Leer(IFormFile archivo)
+    {
+        using var ms = new MemoryStream();
+        await archivo.CopyToAsync(ms);
+        return ms.ToArray();
+    }
+
+    // Marca que se pone en ruta_archivo cuando el contenido está en la base
+    public const string EnLaBase = "bd";
+
     public static void Borrar(IWebHostEnvironment env, string ruta)
     {
         try { File.Delete(Path.Combine(env.WebRootPath, ruta)); } catch { }

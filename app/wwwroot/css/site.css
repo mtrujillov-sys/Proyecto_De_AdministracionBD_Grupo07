@@ -445,3 +445,25 @@ a.opcion:hover{border-color:var(--verde);color:var(--texto);background:var(--fon
   .exito h2{font-size:26px;line-height:34px}
   .menu-lista{position:fixed;top:auto;left:16px;right:16px}
 }
+
+/* Quién subió en una carpeta (administrador) */
+.entregas-enlace{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--texto-suave);text-decoration:none;margin-top:-2px}
+.entregas-enlace .i{width:16px;height:16px}
+.entregas-enlace .i:last-child{margin-left:auto}
+.entregas-enlace:hover{color:var(--verde-texto)}
+.lista-entregas{display:grid;gap:12px}
+.entrega{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:16px 20px 16px 26px;background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra)}
+.entrega::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--borde)}
+.entrega-datos{flex:1;min-width:0}
+.entrega-datos strong{display:block;font-size:16px}
+.entrega-datos small{display:block;color:var(--texto-suave);font-size:14px}
+.entrega .estado{display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;font-weight:700;font-size:14px;white-space:nowrap}
+.entrega .estado::before{content:none}
+.entrega .estado .i{width:18px;height:18px}
+.entrega.estado-ok .estado{color:var(--verde-texto)}
+.entrega.estado-pendiente .estado{color:var(--pendiente)}
+@media(max-width:760px){
+  .entrega{flex-wrap:wrap}
+  .entrega .btn{width:100%}
+  .entrega .btn.invisible{display:none}
+}
