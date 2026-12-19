@@ -1,0 +1,172 @@
+// Repositorio de Tutorias - 16 tablas (11 principales + 5 de apoyo)
+// Pegar en https://dbdiagram.io/d para exportar la imagen.
+// Basado en los scripts sql/base y sql/elementos de main (17-dic-2026).
+
+Table rol {
+  id_rol integer [pk, increment]
+  nombre varchar(50) [not null, unique]
+}
+
+Table facultad {
+  id_facultad integer [pk, increment]
+  nombre varchar(150) [not null, unique]
+  activa boolean [not null, default: true]
+}
+
+Table carrera {
+  id_carrera integer [pk, increment]
+  id_facultad integer [not null]
+  nombre varchar(150) [not null]
+  activa boolean [not null, default: true]
+  indexes { (id_facultad, nombre) [unique] }
+}
+
+Table usuario {
+  id_usuario integer [pk, increment]
+  nombres varchar(150) [not null]
+  correo varchar(150) [not null, unique]
+  id_rol integer [not null]
+  id_carrera integer
+  contrasena_hash text
+}
+
+Table recuperacion_contrasena {
+  id_recuperacion integer [pk, increment]
+  id_usuario integer [not null]
+  token_hash text [not null]
+  expira timestamp [not null]
+  usado boolean [not null, default: false]
+  creado timestamp [not null, default: `now()`]
+}
+
+Table periodo {
+  id_periodo integer [pk, increment]
+  nombre varchar(50) [not null, unique]
+  fecha_inicio date [not null]
+  fecha_fin date [not null]
+  estado varchar(10) [not null, default: 'ACTIVO']
+}
+
+Table categoria_documental {
+  id_categoria integer [pk, increment]
+  nombre varchar(100) [not null, unique]
+  descripcion text
+  activa boolean [not null, default: true]
+}
+
+Table periodo_categoria {
+  id_periodo integer [not null]
+  id_categoria integer [not null]
+  id integer [not null, unique, note: 'identificador de la carpeta']
+  activa boolean [not null, default: true]
+  indexes { (id_periodo, id_categoria) [pk] }
+}
+
+Table asignacion_tutoria {
+  id integer [pk, increment]
+  id_usuario integer [not null]
+  id_periodo integer [not null]
+  id_carrera integer [not null]
+  semestre smallint [not null, note: '1 a 10']
+  paralelo varchar(2) [not null, note: 'A a Z']
+  indexes { (id_usuario, id_periodo, id_carrera, semestre, paralelo) [unique] }
+}
+
+Table documento {
+  id_documento integer [pk, increment]
+  titulo varchar(200) [not null]
+  nombre_archivo varchar(255) [not null]
+  ruta_archivo varchar(500) [not null]
+  tipo_archivo varchar(10) [not null]
+  tamano_bytes integer [not null]
+  fecha_subida timestamp [not null, default: `now()`]
+  id_usuario integer [not null]
+  id_periodo integer [not null]
+  id_categoria integer [not null]
+  id_carrera integer [not null]
+  anulado boolean [not null, default: false]
+  motivo_anulacion text
+  fecha_anulacion timestamp
+  asignacion_id integer
+  periodo_categoria_id integer
+  ruta_storage varchar(500)
+  url_enlace varchar(500)
+}
+
+Table documento_contenido {
+  id_documento integer [pk]
+  contenido bytea [not null]
+}
+
+Table formato {
+  id integer [pk, increment]
+  nombre varchar(150) [not null]
+  nombre_archivo varchar(255) [not null]
+  ruta_archivo varchar(500) [not null]
+  tipo_archivo varchar(10) [not null]
+  tamano_bytes integer [not null]
+  fecha_subida timestamp [not null, default: `now()`]
+  activo boolean [not null, default: true]
+  contenido bytea
+  url_enlace varchar(500)
+}
+
+Table auditoria_usuario {
+  id_auditoria integer [pk, increment]
+  accion text [not null]
+  id_usuario integer
+  nombres_anterior text
+  nombres_nuevo text
+  correo_anterior text
+  correo_nuevo text
+  rol_anterior integer
+  rol_nuevo integer
+  fecha timestamp [not null, default: `now()`]
+}
+
+Table auditoria_periodo {
+  id_auditoria integer [pk, increment]
+  id_periodo integer [not null]
+  nombre varchar
+  fecha_inicio date
+  fecha_fin date
+  estado varchar
+  operacion varchar(10) [not null]
+  fecha_operacion timestamptz [not null, default: `now()`]
+  usuario_bd text [not null, default: `current_user`]
+}
+
+Table auditoria_documento {
+  id_auditoria integer [pk, increment]
+  id_documento integer
+  operacion text
+  datos_anteriores jsonb
+  usuario_bd text
+  fecha timestamp
+}
+
+Table resumen_periodo {
+  id_periodo integer
+  carrera text
+  categoria text
+  total_documentos bigint
+  cumplimiento numeric
+  generado timestamp
+}
+
+Ref: carrera.id_facultad > facultad.id_facultad
+Ref: usuario.id_rol > rol.id_rol
+Ref: usuario.id_carrera > carrera.id_carrera
+Ref: recuperacion_contrasena.id_usuario > usuario.id_usuario
+Ref: periodo_categoria.id_periodo > periodo.id_periodo
+Ref: periodo_categoria.id_categoria > categoria_documental.id_categoria
+Ref: asignacion_tutoria.id_usuario > usuario.id_usuario
+Ref: asignacion_tutoria.id_periodo > periodo.id_periodo
+Ref: asignacion_tutoria.id_carrera > carrera.id_carrera
+Ref: documento.id_usuario > usuario.id_usuario
+Ref: documento.id_periodo > periodo.id_periodo
+Ref: documento.id_categoria > categoria_documental.id_categoria
+Ref: documento.id_carrera > carrera.id_carrera
+Ref: documento.asignacion_id > asignacion_tutoria.id
+Ref: documento.periodo_categoria_id > periodo_categoria.id
+Ref: documento_contenido.id_documento - documento.id_documento
