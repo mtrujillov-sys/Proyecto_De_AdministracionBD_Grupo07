@@ -33,4 +33,5 @@ public class Documento
     public string? NombrePeriodo { get; set; }
     public string? NombreCategoria { get; set; }
     public string? NombreCarrera { get; set; }
+    public string? NombreTutor { get; set; }
 }

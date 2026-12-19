@@ -111,6 +111,28 @@ public class AsignacionesVista
     public List<PeriodoOpcion> Periodos { get; set; } = new();
     public int? IdPeriodo { get; set; }
     public List<TutorAsignaciones> Tutores { get; set; } = new();
+
+    // Búsqueda y filtro por carrera (pensado para miles de tutores)
+    public string? Buscar { get; set; }
+    public int? Carrera { get; set; }
+    public List<CarreraOpcion> Carreras { get; set; } = new();
+    public int TotalTutores { get; set; }
+    public const int Maximo = 60;
+}
+
+public class CarreraOpcion
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; } = "";
+}
+
+// Resultado del buscador de tutores (pantalla "Asignar tutor")
+public class TutorEncontrado
+{
+    public int Id { get; set; }
+    public string Nombre { get; set; } = "";
+    public string Correo { get; set; } = "";
+    public string Carrera { get; set; } = "";
 }
 
 public class AsignacionForm
@@ -182,4 +204,11 @@ public class TipoSubidaVista
     public string? Enlace { get; set; }
     public bool Grande { get; set; }
     public bool Requerido { get; set; } = true;
+}
+
+// Selector de periodo (con el indicador del periodo activo)
+public class SelectorPeriodoVista
+{
+    public List<PeriodoOpcion> Periodos { get; set; } = new();
+    public int? IdPeriodo { get; set; }
 }

@@ -13,7 +13,7 @@
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
 
 <form method="get" class="toolbar filtros">
-    <label class="buscador"><svg class="i"><use href="#i-search" /></svg><input class="input search" data-buscar placeholder="Buscar..." /></label>
+    <label class="buscador"><svg class="i"><use href="#i-search" /></svg><input class="input search" name="buscar" value="@ViewBag.Buscar" placeholder="Buscar por título, archivo o tutor" /></label>
     <div class="filters">
         <select name="periodo" class="form-select" asp-items="@(new SelectList((List<SelectListItem>)ViewBag.Periodos, "Value", "Text", ViewBag.Periodo))">
             <option value="">Periodo: todos</option>
@@ -29,52 +29,63 @@
     </div>
 </form>
 
-<div class="table-wrap" data-nofooter>
-<table class="table">
-    <thead>
-        <tr><th>Documento</th><th>Periodo</th><th>Categoría</th><th>Carrera</th><th>Fecha</th><th></th></tr>
-    </thead>
-    <tbody>
+@* Documentos en cuadrícula, con la miniatura de la primera página (corrección del ingeniero) *@
+@if (Model.Count == 0)
+{
+    <div class="vacio"><svg class="i"><use href="#i-files" /></svg>@(ViewBag.Buscar != null || ViewBag.Periodo != null || ViewBag.Categoria != null || ViewBag.Carrera != null ? "Ningún documento coincide con el filtro." : "Todavía no hay documentos registrados.")</div>
+}
+<div class="grid-documentos">
     @foreach (var d in Model)
     {
-        <tr>
-            <td>@d.Titulo</td>
-            <td>@d.NombrePeriodo</td>
-            <td>@d.NombreCategoria</td>
-            <td>@d.NombreCarrera</td>
-            <td>@d.FechaSubida.ToString("dd/MM/yyyy")</td>
-            <td>
-                @if (d.TipoArchivo == "ENLACE")
+        var tipo = d.TipoArchivo.ToUpperInvariant();
+        var clase = tipo switch { "PDF" => "pdf", "DOC" or "DOCX" => "word", "PPT" or "PPTX" => "ppt", "ENLACE" => "enlace", _ => "otro" };
+        var icono = tipo switch { "PDF" => "i-file-type-pdf", "DOC" or "DOCX" => "i-file-type-doc", "PPT" or "PPTX" => "i-presentation", "ENLACE" => "i-link", _ => "i-files" };
+        var etiqueta = tipo switch { "DOC" or "DOCX" => "Word", "PPT" or "PPTX" => "PowerPoint", "ENLACE" => "Enlace", _ => tipo };
+        <article class="tarjeta-doc tipo-@clase">
+            <div class="doc-miniatura" data-miniatura-pdf="@(tipo == "PDF" ? Url.Action("Ver", new { id = d.IdDocumento }) : null)">
+                <div class="doc-icono"><svg class="i"><use href="#@icono" /></svg><span>@etiqueta</span></div>
+                @if (tipo is "DOCX" or "PPTX")
                 {
-                    <a class="btn btn-sm btn-outline-secondary" asp-action="Descargar" asp-route-id="@d.IdDocumento" target="_blank" rel="noopener"><svg class="i"><use href="#i-link" /></svg>Abrir enlace</a>
+                    <img alt="" loading="lazy" data-miniatura-office="@Url.Action("Miniatura", new { id = d.IdDocumento })" />
+                }
+                <span class="doc-tipo">@etiqueta</span>
+            </div>
+            <div class="doc-cuerpo">
+                <h3 title="@d.Titulo">@d.Titulo</h3>
+                <p class="doc-tutor"><svg class="i"><use href="#i-user" /></svg>@d.NombreTutor</p>
+                <p class="doc-meta">@d.NombreCategoria · @d.NombreCarrera</p>
+                <p class="doc-meta">@d.NombrePeriodo · @d.FechaSubida.ToString("dd/MM/yyyy")</p>
+            </div>
+            <div class="doc-acciones">
+                @if (tipo == "ENLACE")
+                {
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Descargar" asp-route-id="@d.IdDocumento" target="_blank" rel="noopener"><svg class="i"><use href="#i-link" /></svg>Abrir</a>
+                }
+                else if (tipo == "PDF")
+                {
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-preview="@Url.Action("Ver", new { id = d.IdDocumento })" data-titulo="@d.Titulo" data-info="@d.NombreCategoria · @d.NombreCarrera"><svg class="i"><use href="#i-eye" /></svg>Ver</button>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Descargar" asp-route-id="@d.IdDocumento" title="Descargar"><svg class="i"><use href="#i-download" /></svg></a>
                 }
                 else
                 {
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-preview="@Url.Action("Ver", new { id = d.IdDocumento })" data-titulo="@d.Titulo" data-info="@d.NombreCategoria · @d.NombreCarrera"><svg class="i"><use href="#i-eye" /></svg>Vista previa</button>
-                <a class="btn btn-sm btn-outline-secondary" asp-action="Descargar" asp-route-id="@d.IdDocumento"><svg class="i"><use href="#i-download" /></svg>@(d.TipoArchivo.ToUpper())</a>
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Descargar" asp-route-id="@d.IdDocumento"><svg class="i"><use href="#i-download" /></svg>Descargar</a>
                 }
-                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@d.IdDocumento"><svg class="i"><use href="#i-pencil" /></svg>Editar</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@d.IdDocumento" title="Editar"><svg class="i"><use href="#i-pencil" /></svg></a>
                 <form asp-action="Eliminar" method="post" class="d-inline" onsubmit="return confirm('¿Anular este documento?');">
                     <input type="hidden" name="id" value="@d.IdDocumento" />
-                    <button class="btn btn-sm btn-outline-danger">Anular</button>
+                    <button class="btn btn-sm btn-outline-danger" title="Anular"><svg class="i"><use href="#i-trash" /></svg></button>
                 </form>
-            </td>
-        </tr>
+            </div>
+        </article>
     }
-    @if (Model.Count == 0)
-    {
-        <tr><td colspan="6" class="text-center">Todavía no hay documentos registrados.</td></tr>
-    }
-    </tbody>
-</table>
 </div>
 
 <div class="pagination">
     <span>@ViewBag.Total registro(s)</span>
     <span>
-        <a class="pg @(pag <= 1 ? "off" : "")" asp-action="Index" asp-route-pagina="@(pag - 1)" asp-route-periodo="@ViewBag.Periodo" asp-route-categoria="@ViewBag.Categoria" asp-route-carrera="@ViewBag.Carrera">‹</a>
+        <a class="pg @(pag <= 1 ? "off" : "")" asp-action="Index" asp-route-pagina="@(pag - 1)" asp-route-periodo="@ViewBag.Periodo" asp-route-categoria="@ViewBag.Categoria" asp-route-carrera="@ViewBag.Carrera" asp-route-buscar="@ViewBag.Buscar">‹</a>
         <button type="button" class="page">@pag</button>
-        <a class="pg @(pag >= tot ? "off" : "")" asp-action="Index" asp-route-pagina="@(pag + 1)" asp-route-periodo="@ViewBag.Periodo" asp-route-categoria="@ViewBag.Categoria" asp-route-carrera="@ViewBag.Carrera">›</a>
+        <a class="pg @(pag >= tot ? "off" : "")" asp-action="Index" asp-route-pagina="@(pag + 1)" asp-route-periodo="@ViewBag.Periodo" asp-route-categoria="@ViewBag.Categoria" asp-route-carrera="@ViewBag.Carrera" asp-route-buscar="@ViewBag.Buscar">›</a>
         &nbsp; de @tot
     </span>
 </div>

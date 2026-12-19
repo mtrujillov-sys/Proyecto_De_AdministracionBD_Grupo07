@@ -496,3 +496,66 @@ a.opcion:hover{border-color:var(--verde);color:var(--texto);background:var(--fon
 .acciones-doc>*{flex:1;min-width:0}
 .acciones-doc form,.acciones-doc .btn{width:100%}
 .acciones-doc .btn{padding:0 10px}
+
+/* ---------- Correcciones del ingeniero (18-dic) ---------- */
+
+/* Interruptor de carpeta arriba de la tarjeta (activar/desactivar más rápido) */
+.tarjeta-cabecera{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.interruptor{flex:none;position:relative;width:52px;height:30px;margin-top:-2px;border-radius:999px;border:1px solid var(--borde);background:var(--borde);cursor:pointer;padding:0;transition:background .15s}
+.interruptor .perilla{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--tarjeta);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.interruptor.encendido{background:var(--verde);border-color:var(--verde)}
+.interruptor.encendido .perilla{left:25px}
+.interruptor:focus-visible{outline:none;box-shadow:0 0 0 3px var(--verde-suave)}
+
+/* Indicador del periodo activo */
+.insignia-activo,.insignia-cerrado{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:1px 9px;border-radius:999px;font-size:11px;line-height:18px;font-weight:700;vertical-align:middle}
+.insignia-activo{background:var(--verde-suave);color:var(--verde-texto)}
+.insignia-activo::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--verde)}
+.insignia-cerrado{background:var(--fondo);border:1px solid var(--borde);color:var(--texto-suave)}
+.selector-periodo.es-activo{border-color:var(--verde)}
+.aviso-activo{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:12px 16px;border-radius:var(--radio-sm);background:var(--verde-suave);color:var(--verde-texto)}
+.aviso-activo .i{width:20px;height:20px;flex:none}
+tr.fila-activa td{background:var(--verde-suave)}
+
+/* Asignaciones: búsqueda y filtro por carrera */
+.filtros-asignaciones{display:grid;grid-template-columns:minmax(280px,1.4fr) minmax(200px,1.3fr) minmax(160px,1fr) auto auto;gap:12px;align-items:center;margin:0 0 12px}
+.filtros-asignaciones .buscador,.fila-busqueda .buscador{margin:0;width:100%}
+.fila-busqueda{display:grid;grid-template-columns:1fr minmax(160px,220px);gap:10px;margin-bottom:10px}
+.resultados-tutor{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto;padding:2px}
+.opcion-tutor,.tutor-elegido{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--borde);border-radius:var(--radio-sm);background:var(--tarjeta);color:var(--texto)}
+.opcion-tutor{cursor:pointer}
+.opcion-tutor:hover,.opcion-tutor:focus-visible{border-color:var(--verde);background:var(--verde-suave);outline:none}
+.opcion-tutor div,.tutor-elegido div{flex:1;min-width:0}
+.opcion-tutor strong,.tutor-elegido strong{display:block}
+.opcion-tutor small,.tutor-elegido small{display:block;color:var(--texto-suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tutor-elegido{border-color:var(--verde)}
+
+/* Documentos en cuadrícula con miniatura */
+.grid-documentos{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-bottom:20px}
+.tarjeta-doc{display:flex;flex-direction:column;background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra);overflow:hidden}
+.doc-miniatura{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--fondo);border-bottom:1px solid var(--borde);display:flex;align-items:center;justify-content:center}
+.doc-miniatura canvas,.doc-miniatura img{position:absolute;inset:0;width:100%;height:auto;min-height:100%;object-fit:cover;object-position:top;background:#fff}
+.doc-miniatura img{height:100%}
+.doc-miniatura.lista .doc-icono{visibility:hidden}
+.doc-icono{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--texto-suave);font-weight:700;font-size:13px}
+.doc-icono .i{width:44px;height:44px}
+.doc-tipo{position:absolute;top:10px;left:10px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;line-height:18px;color:#fff;background:var(--texto-suave)}
+.tipo-pdf .doc-tipo{background:#c4473a}.tipo-pdf .doc-icono{color:#c4473a}
+.tipo-word .doc-tipo{background:#2f6fb0}.tipo-word .doc-icono{color:#2f6fb0}
+.tipo-ppt .doc-tipo{background:#c96a2b}.tipo-ppt .doc-icono{color:#c96a2b}
+.tipo-enlace .doc-tipo{background:var(--verde)}.tipo-enlace .doc-icono{color:var(--verde-texto)}
+.doc-cuerpo{padding:14px 16px 6px;flex:1;min-width:0}
+.doc-cuerpo h3{margin:0 0 6px;font:700 15px/21px var(--fuente);color:var(--texto);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.doc-tutor{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:13px;font-weight:500;color:var(--verde-texto)}
+.doc-tutor .i{width:15px;height:15px}
+.doc-meta{margin:0;font-size:12px;line-height:18px;color:var(--texto-suave)}
+.doc-acciones{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 14px}
+.doc-acciones form{margin:0}
+
+@media (max-width:900px){
+  .filtros-asignaciones{grid-template-columns:1fr 1fr}
+  .filtros-asignaciones .selector-periodo{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .filtros-asignaciones,.fila-busqueda{grid-template-columns:1fr}
+}

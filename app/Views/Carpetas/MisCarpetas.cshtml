@@ -13,16 +13,7 @@
 else
 {
     <form method="get" class="selectores">
-        <div class="selector">
-            <svg class="i"><use href="#i-calendar" /></svg>
-            <div><label for="periodo">Periodo</label>
-                <select id="periodo" name="periodo" data-auto-submit>
-                    @foreach (var p in Model.Periodos)
-                    {
-                        <option value="@p.Id" selected="@(p.Id == Model.IdPeriodo)">@p.Nombre</option>
-                    }
-                </select></div>
-        </div>
+        <partial name="_SelectorPeriodo" model="@(new RepositorioTutorias.Models.SelectorPeriodoVista { Periodos = Model.Periodos, IdPeriodo = Model.IdPeriodo })" />
         <div class="selector">
             <svg class="i"><use href="#i-book" /></svg>
             <div><label for="asignacion">Mi tutoría</label>

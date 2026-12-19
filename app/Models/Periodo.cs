@@ -39,6 +39,9 @@ public class PeriodoForm : IValidatableObject
     public string? NuevasCategorias { get; set; }
     public List<CategoriaUso> CategoriasDisponibles { get; set; } = new();
 
+    // Nombre del otro periodo que está activo (para avisar que se cerrará)
+    public string? ActivoActual { get; set; }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (FechaInicio.HasValue && FechaFin.HasValue && FechaFin <= FechaInicio)

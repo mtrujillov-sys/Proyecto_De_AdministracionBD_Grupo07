@@ -14,7 +14,7 @@ namespace RepositorioTutorias.Controllers;
 public class DocumentosController : Controller
 {
     private const int TamanoMaximo = 10 * 1024 * 1024; // 10 MB
-    private const int PorPagina = 10;
+    private const int PorPagina = 12; // 4 filas de 3 tarjetas
 
     private readonly Db _db;
     private readonly IWebHostEnvironment _env;
@@ -28,8 +28,9 @@ public class DocumentosController : Controller
     private const string SelectDocumento = @"
         SELECT d.id_documento, d.titulo, d.nombre_archivo, d.ruta_archivo, d.tipo_archivo,
                d.tamano_bytes, d.fecha_subida, d.id_usuario, d.id_periodo, d.id_categoria,
-               d.id_carrera, p.nombre, c.nombre, ca.nombre
+               d.id_carrera, p.nombre, c.nombre, ca.nombre, u.nombres
         FROM documento d
+        JOIN usuario u ON u.id_usuario = d.id_usuario
         JOIN periodo p ON p.id_periodo = d.id_periodo
         JOIN categoria_documental c ON c.id_categoria = d.id_categoria
         JOIN carrera ca ON ca.id_carrera = d.id_carrera";
@@ -49,7 +50,8 @@ public class DocumentosController : Controller
         IdCarrera = r.GetInt32(10),
         NombrePeriodo = r.GetString(11),
         NombreCategoria = r.GetString(12),
-        NombreCarrera = r.GetString(13)
+        NombreCarrera = r.GetString(13),
+        NombreTutor = r.GetString(14)
     };
 
     private static NpgsqlParameter ParamInt(string nombre, int? valor) =>
@@ -87,10 +89,14 @@ public class DocumentosController : Controller
     }
 
     // ---------- LISTA con filtros y paginacion ----------
-    public async Task<IActionResult> Index(int? periodo, int? categoria, int? carrera, int pagina = 1)
+    public async Task<IActionResult> Index(int? periodo, int? categoria, int? carrera, string? buscar, int pagina = 1)
     {
         if (pagina < 1) pagina = 1;
+        buscar = string.IsNullOrWhiteSpace(buscar) ? null : buscar.Trim();
+        var q = new NpgsqlParameter("q", NpgsqlDbType.Text) { Value = (object?)buscar ?? DBNull.Value };
         const string where = @" WHERE NOT d.anulado
+                                  AND (@q::text IS NULL OR d.titulo ILIKE '%' || @q || '%' OR d.nombre_archivo ILIKE '%' || @q || '%'
+                                       OR EXISTS (SELECT 1 FROM usuario t WHERE t.id_usuario = d.id_usuario AND t.nombres ILIKE '%' || @q || '%'))
                                   AND (@periodo IS NULL OR d.id_periodo = @periodo)
                                   AND (@categoria IS NULL OR d.id_categoria = @categoria)
                                   AND (@carrera IS NULL OR d.id_carrera = @carrera)";
@@ -98,7 +104,7 @@ public class DocumentosController : Controller
         var total = (await _db.ConsultarAsync(
             "SELECT COUNT(*) FROM documento d" + where,
             r => r.GetInt64(0),
-            ParamInt("periodo", periodo), ParamInt("categoria", categoria), ParamInt("carrera", carrera)))[0];
+            ParamInt("periodo", periodo), ParamInt("categoria", categoria), ParamInt("carrera", carrera), q))[0];
 
         var totalPaginas = Math.Max(1, (int)Math.Ceiling(total / (double)PorPagina));
         if (pagina > totalPaginas) pagina = totalPaginas;
@@ -107,6 +113,7 @@ public class DocumentosController : Controller
             SelectDocumento + where + " ORDER BY d.fecha_subida DESC LIMIT @limite OFFSET @desde",
             Mapear,
             ParamInt("periodo", periodo), ParamInt("categoria", categoria), ParamInt("carrera", carrera),
+            q.Clone(),
             new NpgsqlParameter("limite", PorPagina),
             new NpgsqlParameter("desde", (pagina - 1) * PorPagina));
 
@@ -114,6 +121,7 @@ public class DocumentosController : Controller
         ViewBag.Periodo = periodo;
         ViewBag.Categoria = categoria;
         ViewBag.Carrera = carrera;
+        ViewBag.Buscar = buscar;
         ViewBag.Pagina = pagina;
         ViewBag.TotalPaginas = totalPaginas;
         ViewBag.Total = total;
@@ -279,6 +287,33 @@ public class DocumentosController : Controller
         if (a?.Url != null) return Redirect(a.Value.Url);
         if (a?.Bytes == null) return NotFound();
         return File(a.Value.Bytes, Archivos.TipoContenido(a.Value.Tipo));
+    }
+
+    // ---------- MINIATURA de Word / PowerPoint ----------
+    // Los .docx y .pptx son archivos ZIP; PowerPoint (y Word, si se marca "guardar miniatura")
+    // guardan una imagen de la primera página en docProps/thumbnail.jpeg. Si no la traen,
+    // la tarjeta muestra el ícono del tipo de archivo. Los PDF se dibujan en el navegador (PDF.js).
+    [ResponseCache(Duration = 3600, Location = ResponseCacheLocation.Client)]
+    public async Task<IActionResult> Miniatura(int id)
+    {
+        var a = await LeerArchivo(id);
+        if (a?.Bytes == null || a.Value.Tipo is not ("DOCX" or "PPTX")) return NotFound();
+        try
+        {
+            using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(a.Value.Bytes));
+            var entrada = zip.Entries.FirstOrDefault(e =>
+                e.FullName.Equals("docProps/thumbnail.jpeg", StringComparison.OrdinalIgnoreCase) ||
+                e.FullName.Equals("docProps/thumbnail.jpg", StringComparison.OrdinalIgnoreCase) ||
+                e.FullName.Equals("docProps/thumbnail.png", StringComparison.OrdinalIgnoreCase));
+            if (entrada == null || entrada.Length > 2 * 1024 * 1024) return NotFound();
+            using var ms = new MemoryStream();
+            await using (var st = entrada.Open()) await st.CopyToAsync(ms);
+            return File(ms.ToArray(), entrada.FullName.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png" : "image/jpeg");
+        }
+        catch (InvalidDataException)
+        {
+            return NotFound();
+        }
     }
 
     // ---------- ANULAR (borrado logico) ----------

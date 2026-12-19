@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using RepositorioTutorias.Data;
@@ -5,6 +6,7 @@ using RepositorioTutorias.Models;
 
 namespace RepositorioTutorias.Controllers;
 
+[Authorize(Roles = Sesion.Admin)]
 public class CategoriasController : Controller
 {
     private readonly Db _db;

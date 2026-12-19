@@ -5,7 +5,7 @@
     var inactivas = Model.Carpetas.Count - activas;
 }
 <div class="page-head">
-    <div><h2>Carpetas por periodo</h2><p>Activa o desactiva las carpetas. Si la desactivas, el tutor no la verá.</p></div>
+    <div><h2>Carpetas por periodo</h2><p>Activa o desactiva las carpetas con el interruptor de arriba. Si la desactivas, el tutor no la verá.</p></div>
 </div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success"><svg class="i"><use href="#i-circle-check" /></svg>@TempData["Ok"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>@TempData["Error"]</div> }
@@ -17,16 +17,7 @@
 else
 {
     <form method="get" class="selectores con-resumen">
-        <div class="selector">
-            <svg class="i"><use href="#i-calendar" /></svg>
-            <div><label for="periodo">Periodo</label>
-                <select id="periodo" name="periodo" data-auto-submit>
-                    @foreach (var p in Model.Periodos)
-                    {
-                        <option value="@p.Id" selected="@(p.Id == Model.IdPeriodo)">@p.Nombre</option>
-                    }
-                </select></div>
-        </div>
+        <partial name="_SelectorPeriodo" model="@(new RepositorioTutorias.Models.SelectorPeriodoVista { Periodos = Model.Periodos, IdPeriodo = Model.IdPeriodo })" />
         <p class="contador">@activas carpeta@(activas == 1 ? "" : "s") activa@(activas == 1 ? "" : "s") · @inactivas desactivada@(inactivas == 1 ? "" : "s")</p>
         <noscript><button class="btn">Ver</button></noscript>
     </form>
@@ -35,7 +26,18 @@ else
         @foreach (var c in Model.Carpetas)
         {
             <div class="tarjeta-carpeta @(c.Activa ? "estado-ok" : "estado-apagada")">
-                <h3 class="tarjeta-titulo">@c.Nombre</h3>
+                @* El interruptor va arriba, junto al nombre, para activar o desactivar más rápido *@
+                <div class="tarjeta-cabecera">
+                    <h3 class="tarjeta-titulo">@c.Nombre</h3>
+                    <form method="post" asp-action="Alternar" class="m-0">
+                        <input type="hidden" name="id" value="@c.Id" />
+                        <input type="hidden" name="periodo" value="@Model.IdPeriodo" />
+                        <button class="interruptor @(c.Activa ? "encendido" : "")" role="switch" aria-checked="@(c.Activa ? "true" : "false")"
+                                title="@(c.Activa ? "Desactivar carpeta" : "Activar carpeta")" aria-label="@(c.Activa ? "Desactivar" : "Activar") @c.Nombre">
+                            <span class="perilla"></span>
+                        </button>
+                    </form>
+                </div>
                 @if (c.Activa)
                 {
                     <p class="estado"><svg class="i"><use href="#i-circle-check" /></svg>Activa para tutores</p>
@@ -47,18 +49,6 @@ else
                 <a class="entregas-enlace" asp-action="Entregas" asp-route-id="@c.Id" title="Ver quién subió">
                     <svg class="i"><use href="#i-users" /></svg>@c.Entregados de @c.Asignados cursos entregaron<svg class="i"><use href="#i-chevron-right" /></svg>
                 </a>
-                <form class="tarjeta-acciones" method="post" asp-action="Alternar">
-                    <input type="hidden" name="id" value="@c.Id" />
-                    <input type="hidden" name="periodo" value="@Model.IdPeriodo" />
-                    @if (c.Activa)
-                    {
-                        <button class="btn btn-ver"><svg class="i"><use href="#i-eye" /></svg>Desactivar</button>
-                    }
-                    else
-                    {
-                        <button class="btn btn-apagada"><svg class="i"><use href="#i-lock" /></svg>Activar carpeta</button>
-                    }
-                </form>
             </div>
         }
         <details class="tarjeta-nueva">
