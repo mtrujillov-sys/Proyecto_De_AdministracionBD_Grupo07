@@ -96,6 +96,10 @@ public class CarpetasController : Controller
             return RedirectToAction(nameof(Index), new { periodo });
         }
 
+        var existe = await _db.ConsultarAsync("SELECT 1 FROM periodo WHERE id_periodo = @p",
+            r => r.GetInt32(0), new NpgsqlParameter("p", periodo));
+        if (existe.Count == 0) return NotFound();
+
         // Reutiliza la categoría si ya existe con ese nombre
         var ids = await _db.ConsultarAsync(
             "SELECT id_categoria FROM categoria_documental WHERE lower(nombre) = lower(@n)",
@@ -191,7 +195,7 @@ public class CarpetasController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Sesion.Tutor)]
-    [RequestSizeLimit(Archivos.TamanoMaximo + 1024 * 1024)]
+    [RequestSizeLimit(Archivos.LimiteSolicitud)]
     public async Task<IActionResult> Subir(int asignacion, int carpeta, string? tipo, IFormFile? archivo, string? enlace)
     {
         var v = await CargarSubida(asignacion, carpeta);

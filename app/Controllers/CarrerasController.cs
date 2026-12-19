@@ -47,7 +47,7 @@ public class CarrerasController : Controller
         return View(new Carrera());
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Crear(Carrera c)
     {
         if (!ModelState.IsValid)
@@ -88,7 +88,7 @@ public class CarrerasController : Controller
         return View(lista[0]);
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Editar(Carrera c)
     {
         if (!ModelState.IsValid)
@@ -120,7 +120,7 @@ public class CarrerasController : Controller
         return View(c);
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id)
     {
         try

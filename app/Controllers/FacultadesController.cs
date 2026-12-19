@@ -30,7 +30,7 @@ public class FacultadesController : Controller
 
     public IActionResult Crear() => View(new Facultad());
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Crear(Facultad f)
     {
         if (!ModelState.IsValid) return View(f);
@@ -60,7 +60,7 @@ public class FacultadesController : Controller
         return View(lista[0]);
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Editar(Facultad f)
     {
         if (!ModelState.IsValid) return View(f);
@@ -82,7 +82,7 @@ public class FacultadesController : Controller
         }
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id)
     {
         try

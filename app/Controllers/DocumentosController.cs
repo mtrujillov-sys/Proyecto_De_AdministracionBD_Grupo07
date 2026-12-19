@@ -135,7 +135,8 @@ public class DocumentosController : Controller
         return View(new Documento());
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
+    [RequestSizeLimit(Archivos.LimiteSolicitud)]
     public async Task<IActionResult> Crear(Documento d, IFormFile? archivo)
     {
         // Estos campos los llena el controlador, no el formulario
@@ -216,7 +217,7 @@ public class DocumentosController : Controller
         return View(lista[0]);
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Editar(Documento d)
     {
         ModelState.Remove(nameof(Documento.NombreArchivo));

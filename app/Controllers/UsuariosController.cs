@@ -67,7 +67,7 @@ public class UsuariosController : Controller
         return View(new Usuario());
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Crear(Usuario u)
     {
         if (string.IsNullOrWhiteSpace(u.Contrasena))
@@ -118,7 +118,7 @@ public class UsuariosController : Controller
         return View(lista[0]);
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Editar(Usuario u)
     {
         await ValidarCarreraAsync(u);
@@ -160,7 +160,7 @@ public class UsuariosController : Controller
         return View(u);
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id)
     {
         if (User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == id.ToString())

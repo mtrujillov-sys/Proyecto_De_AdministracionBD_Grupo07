@@ -4,6 +4,9 @@ namespace RepositorioTutorias.Services;
 public static class Archivos
 {
     public const int TamanoMaximo = 10 * 1024 * 1024; // 10 MB
+    // Tamaño máximo que acepta el servidor en una subida. Es mayor que el permitido (10 MB) para poder
+    // responder con un mensaje claro y no cortar la conexión cuando alguien elige un archivo algo más grande.
+    public const int LimiteSolicitud = 25 * 1024 * 1024; // 25 MB
 
     // Devuelve el tipo (PDF, DOCX...) o un mensaje de error.
     public static (string? Tipo, string? Error) Validar(IFormFile? archivo, params string[] permitidos)
@@ -28,17 +31,6 @@ public static class Archivos
             "DOC" or "PPT" or "XLS" => Empieza(b, 0xD0, 0xCF, 0x11, 0xE0),           // Word antiguo
             _ => false
         };
-    }
-
-    // Guarda el archivo con un nombre único y devuelve la ruta relativa a wwwroot.
-    public static async Task<string> Guardar(IWebHostEnvironment env, IFormFile archivo, string subcarpeta)
-    {
-        var carpeta = Path.Combine(env.WebRootPath, "uploads", subcarpeta);
-        Directory.CreateDirectory(carpeta);
-        var nombre = Guid.NewGuid() + Path.GetExtension(archivo.FileName).ToLowerInvariant();
-        await using (var stream = File.Create(Path.Combine(carpeta, nombre)))
-            await archivo.CopyToAsync(stream);
-        return $"uploads/{subcarpeta}/{nombre}";
     }
 
     // Lee el archivo subido en memoria (máximo 10 MB) para guardarlo en la base
