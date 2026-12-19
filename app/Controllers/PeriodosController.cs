@@ -148,7 +148,7 @@ public class PeriodosController : Controller
         return View(f);
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Crear(PeriodoForm f)
     {
         if (ModelState.IsValid)
@@ -196,7 +196,7 @@ public class PeriodosController : Controller
         return View(f);
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Editar(PeriodoForm f)
     {
         if (ModelState.IsValid)
@@ -221,7 +221,7 @@ public class PeriodosController : Controller
     }
 
     // Activa este periodo y cierra el que estaba activo (solo puede haber uno)
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Activar(int id)
     {
         await using var conn = await _db.AbrirAsync();
@@ -243,7 +243,7 @@ public class PeriodosController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Cerrar(int id)
     {
         await _db.EjecutarAsync(
@@ -253,7 +253,7 @@ public class PeriodosController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id)
     {
         try

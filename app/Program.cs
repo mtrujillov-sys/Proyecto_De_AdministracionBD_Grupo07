@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(o => o.Filters.Add<RepositorioTutorias.Services.AntiforgeryAmableFiltro>());
 builder.Services.AddSingleton<RepositorioTutorias.Data.Db>();
 builder.Services.AddSingleton<RepositorioTutorias.Services.EmailService>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

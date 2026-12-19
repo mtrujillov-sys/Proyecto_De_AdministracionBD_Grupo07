@@ -57,7 +57,7 @@ public class FormatosController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Sesion.Admin)]
-    [RequestSizeLimit(Archivos.TamanoMaximo + 1024 * 1024)]
+    [RequestSizeLimit(Archivos.LimiteSolicitud)]
     public async Task<IActionResult> Crear(string? nombre, string? tipo, IFormFile? archivo, string? enlace)
     {
         nombre = (nombre ?? "").Trim();
@@ -89,7 +89,7 @@ public class FormatosController : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken, Authorize(Roles = Sesion.Admin)]
-    [RequestSizeLimit(Archivos.TamanoMaximo + 1024 * 1024)]
+    [RequestSizeLimit(Archivos.LimiteSolicitud)]
     public async Task<IActionResult> Reemplazar(int id, string? nombre, string? tipo, IFormFile? archivo, string? enlace)
     {
         nombre = (nombre ?? "").Trim();

@@ -31,7 +31,7 @@ public class CategoriasController : Controller
 
     public IActionResult Crear() => View(new Categoria());
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Crear(Categoria c)
     {
         if (!ModelState.IsValid) return View(c);
@@ -62,7 +62,7 @@ public class CategoriasController : Controller
         return View(lista[0]);
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Editar(Categoria c)
     {
         if (!ModelState.IsValid) return View(c);
@@ -85,7 +85,7 @@ public class CategoriasController : Controller
         }
     }
 
-    [HttpPost]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(int id)
     {
         try
