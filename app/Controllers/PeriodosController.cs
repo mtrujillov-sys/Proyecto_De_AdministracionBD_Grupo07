@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using RepositorioTutorias.Data;
@@ -5,6 +6,7 @@ using RepositorioTutorias.Models;
 
 namespace RepositorioTutorias.Controllers;
 
+[Authorize(Roles = Sesion.Admin)]
 public class PeriodosController : Controller
 {
     private readonly Db _db;
@@ -21,6 +23,10 @@ public class PeriodosController : Controller
     // Categorias que se muestran en el formulario, con los periodos donde ya se usaron.
     private async Task CargarCategorias(PeriodoForm f)
     {
+        f.ActivoActual = (await _db.ConsultarAsync(
+            "SELECT nombre FROM periodo WHERE estado = 'ACTIVO' AND id_periodo <> @id",
+            r => r.GetString(0), new NpgsqlParameter("id", f.IdPeriodo))).FirstOrDefault();
+
         f.CategoriasDisponibles = await _db.ConsultarAsync(
             @"SELECT c.id_categoria, c.nombre,
                      COALESCE((SELECT string_agg(p.nombre, ', ' ORDER BY p.fecha_inicio DESC)
@@ -42,11 +48,22 @@ public class PeriodosController : Controller
         await using var tx = await conn.BeginTransactionAsync();
 
         var id = f.IdPeriodo;
+
+        // Solo puede haber un periodo ACTIVO: al activar este, los demás se cierran
+        if (f.Estado == "ACTIVO")
+        {
+            await using var cerrar = Comando(conn, tx,
+                "UPDATE periodo SET estado = 'CERRADO' WHERE estado = 'ACTIVO' AND id_periodo <> @id",
+                new NpgsqlParameter("id", id));
+            await cerrar.ExecuteNonQueryAsync();
+        }
+
         if (esNuevo)
         {
             await using var ins = Comando(conn, tx,
-                "INSERT INTO periodo (nombre, fecha_inicio, fecha_fin) VALUES (@n, @fi, @ff) RETURNING id_periodo",
+                "INSERT INTO periodo (nombre, fecha_inicio, fecha_fin, estado) VALUES (@n, @fi, @ff, @e) RETURNING id_periodo",
                 new NpgsqlParameter("n", f.Nombre.Trim()),
+                new NpgsqlParameter("e", f.Estado),
                 new NpgsqlParameter("fi", f.FechaInicio!.Value),
                 new NpgsqlParameter("ff", f.FechaFin!.Value));
             id = (int)(await ins.ExecuteScalarAsync())!;
@@ -119,13 +136,15 @@ public class PeriodosController : Controller
     {
         var hoy = DateOnly.FromDateTime(DateTime.Today);
         var f = new PeriodoForm { FechaInicio = hoy, FechaFin = hoy.AddMonths(6) };
+        await CargarCategorias(f);
+        // Si ya hay un periodo activo, el nuevo se propone cerrado (solo puede haber uno activo)
+        if (f.ActivoActual != null) f.Estado = "CERRADO";
 
         // Por defecto se marcan las categorias del periodo mas reciente.
         f.CategoriasSeleccionadas = await _db.ConsultarAsync(
             @"SELECT id_categoria FROM periodo_categoria
               WHERE id_periodo = (SELECT id_periodo FROM periodo ORDER BY fecha_inicio DESC LIMIT 1)",
             r => r.GetInt32(0));
-        await CargarCategorias(f);
         return View(f);
     }
 
@@ -137,12 +156,16 @@ public class PeriodosController : Controller
             try
             {
                 await Guardar(f, true);
-                TempData["Ok"] = "Periodo creado";
+                TempData["Ok"] = f.Estado == "ACTIVO" ? "Periodo creado y activado. Los demás periodos quedaron cerrados." : "Periodo creado (cerrado)";
                 return RedirectToAction(nameof(Index));
             }
             catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
             {
                 ModelState.AddModelError("Nombre", "Ya existe un periodo con ese nombre");
+            }
+            catch (PostgresException ex)
+            {
+                ModelState.AddModelError("", ex.MessageText);
             }
         }
         await CargarCategorias(f);
@@ -181,16 +204,43 @@ public class PeriodosController : Controller
             try
             {
                 await Guardar(f, false);
-                TempData["Ok"] = "Periodo actualizado";
+                TempData["Ok"] = f.Estado == "ACTIVO" ? "Periodo actualizado. Es el periodo activo; los demás quedaron cerrados." : "Periodo actualizado";
                 return RedirectToAction(nameof(Index));
             }
             catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
             {
                 ModelState.AddModelError("Nombre", "Ya existe un periodo con ese nombre");
             }
+            catch (PostgresException ex)
+            {
+                ModelState.AddModelError("", ex.MessageText);
+            }
         }
         await CargarCategorias(f);
         return View(f);
+    }
+
+    // Activa este periodo y cierra el que estaba activo (solo puede haber uno)
+    [HttpPost]
+    public async Task<IActionResult> Activar(int id)
+    {
+        await using var conn = await _db.AbrirAsync();
+        await using var tx = await conn.BeginTransactionAsync();
+        await using (var cerrar = Comando(conn, tx,
+            "UPDATE periodo SET estado = 'CERRADO' WHERE estado = 'ACTIVO' AND id_periodo <> @id",
+            new NpgsqlParameter("id", id)))
+        {
+            await cerrar.ExecuteNonQueryAsync();
+        }
+        await using (var activar = Comando(conn, tx,
+            "UPDATE periodo SET estado = 'ACTIVO' WHERE id_periodo = @id",
+            new NpgsqlParameter("id", id)))
+        {
+            await activar.ExecuteNonQueryAsync();
+        }
+        await tx.CommitAsync();
+        TempData["Ok"] = "Periodo activado. Los demás periodos quedaron cerrados.";
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]

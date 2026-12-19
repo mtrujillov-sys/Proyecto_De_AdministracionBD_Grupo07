@@ -68,6 +68,7 @@ Get-Content sql\base\rf03.sql   -Raw | docker exec -i postgres_abd psql -U USUAR
 Get-Content sql\base\rf04_tutorias.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\base\rf05_archivos_en_bd.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 Get-Content sql\base\rf06_presentaciones_enlaces.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
+Get-Content sql\base\rf07_un_periodo_activo.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 
 # Datos masivos (incluye los usuarios MASIVO de prueba). Van ANTES de los disparadores
 Get-Content sql\datos\datos_masivos.sql -Raw | docker exec -i postgres_abd psql -v ON_ERROR_STOP=1 -U USUARIO -d repositorioTutorias
@@ -92,6 +93,7 @@ Notas:
 - `rf04_tutorias.sql` crea las tablas de las pantallas del prototipo (asignaciones de tutoría, carpetas activables y formatos). Se puede ejecutar varias veces.
 - `rf05_archivos_en_bd.sql` guarda el contenido de documentos y formatos dentro de la base (tabla `documento_contenido` y columna `formato.contenido`), para que no se pierdan cuando Render vuelve a desplegar. También crea la vista `vw_entregas_carpeta`. Va después de rf04 y se puede ejecutar varias veces.
 - `rf06_presentaciones_enlaces.sql` permite subir PowerPoint (PPTX/PPT) y enlaces (por ejemplo Genially) en documentos y formatos: columna `url_enlace`, nuevos CHECK de tipo y tamaño, y actualiza F09 (`fn_validar_extension`) y T08 (`trg_validar_documento`). Se puede ejecutar varias veces.
+- `rf07_un_periodo_activo.sql` deja **un solo periodo ACTIVO** (los demás quedan CERRADOS): cierra los activos que sobren, crea el índice único parcial `ux_periodo_un_activo` y el disparador `trg_validar_un_periodo_activo` con un mensaje claro. La app, al activar un periodo, cierra el anterior. Se puede ejecutar varias veces.
 - `05_procedimientos.sql` depende de funciones, vistas y tablas de los scripts anteriores.
 - `usuario_contrasena.sql` agrega la columna `contrasena_hash` y asigna la contrasena de prueba a los usuarios que no tienen una. Se puede ejecutar varias veces sin error. Si se cargan usuarios nuevos despues, volver a ejecutarlo.
 - Los datos masivos son opcionales para probar rendimiento (200 000 documentos), pero el usuario de prueba del inicio de sesion sale de ahi.
@@ -188,7 +190,7 @@ Los cambios se despliegan manualmente en Render con Manual Deploy.
 | `app/Views` | Vistas Razor (HTML). `Shared/` tiene el menu en pestanas y los layouts |
 | `app/Data` | Db.cs: conexion a PostgreSQL y consultas parametrizadas |
 | `app/wwwroot/css` | `site.css`: estilos comunes de todas las ventanas |
-| `sql/base` | Scripts base y RF: `00_base.sql`, `rf01.sql`, `rf02.sql`, `rf03.sql`, `rf04_tutorias.sql`, `rf05_archivos_en_bd.sql`, `rf06_presentaciones_enlaces.sql`, `usuario_contrasena.sql` |
+| `sql/base` | Scripts base y RF: `00_base.sql`, `rf01.sql`, `rf02.sql`, `rf03.sql`, `rf04_tutorias.sql`, `rf05_archivos_en_bd.sql`, `rf06_presentaciones_enlaces.sql`, `rf07_un_periodo_activo.sql`, `usuario_contrasena.sql` |
 | `sql/elementos` | Elementos programables: `01_funciones.sql` a `05_procedimientos.sql` |
 | `sql/datos` | `datos_masivos.sql` (prueba de rendimiento, opcional) |
 | `sql/_legacy` | Copias historicas de scripts por integrante (conservadas, no usadas en la ejecucion principal) |

@@ -1,0 +1,24 @@
+@model RepositorioTutorias.Models.SelectorPeriodoVista
+@{ var elegido = Model.Periodos.FirstOrDefault(p => p.Id == Model.IdPeriodo); }
+@* Selector de periodo con el indicador del periodo activo (corrección del ingeniero) *@
+<div class="selector selector-periodo @(elegido?.Activo == true ? "es-activo" : "")">
+    <svg class="i"><use href="#i-calendar" /></svg>
+    <div>
+        <label for="periodo">Periodo
+            @if (elegido?.Activo == true)
+            {
+                <span class="insignia-activo" title="Este es el periodo actual">Activo</span>
+            }
+            else if (elegido != null)
+            {
+                <span class="insignia-cerrado" title="Periodo anterior: ya no recibe documentos">Cerrado</span>
+            }
+        </label>
+        <select id="periodo" name="periodo" data-auto-submit>
+            @foreach (var p in Model.Periodos)
+            {
+                <option value="@p.Id" selected="@(p.Id == Model.IdPeriodo)">@p.Nombre@(p.Activo ? " (activo)" : "")</option>
+            }
+        </select>
+    </div>
+</div>

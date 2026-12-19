@@ -6,13 +6,25 @@
 </div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success">@TempData["Ok"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+@{ var activo = Model.FirstOrDefault(p => p.Estado == "ACTIVO"); }
+<div class="aviso-activo">
+    <svg class="i"><use href="#i-circle-check" /></svg>
+    @if (activo != null)
+    {
+        <span>Periodo activo: <strong>@activo.Nombre</strong>. Solo puede haber uno; los demás quedan cerrados.</span>
+    }
+    else
+    {
+        <span>No hay ningún periodo activo. Activa uno para que los tutores puedan subir documentos.</span>
+    }
+</div>
 <div class="table-wrap">
 <table class="table">
     <thead><tr><th>Periodo</th><th>Inicio</th><th>Fin</th><th>Estado</th><th>Categorías</th><th></th></tr></thead>
     <tbody>
     @foreach (var p in Model)
     {
-        <tr>
+        <tr class="@(p.Estado == "ACTIVO" ? "fila-activa" : "")">
             <td>@p.Nombre</td>
             <td>@p.FechaInicio.ToString("yyyy-MM-dd")</td>
             <td>@p.FechaFin.ToString("yyyy-MM-dd")</td>
@@ -30,7 +42,10 @@
                     }
                     else
                     {
-                        <span class="btn btn-sm invisible" aria-hidden="true">Cerrar</span>
+                        <form asp-action="Activar" method="post" class="m-0" onsubmit="return confirm('¿Activar este periodo? El periodo que está activo ahora se cerrará.');">
+                            <input type="hidden" name="id" value="@p.IdPeriodo" />
+                            <button class="btn btn-sm btn-outline-success">Activar</button>
+                        </form>
                     }
                     <form asp-action="Eliminar" method="post" class="m-0" onsubmit="return confirm('¿Eliminar este periodo?');">
                         <input type="hidden" name="id" value="@p.IdPeriodo" />

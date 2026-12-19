@@ -22,20 +22,20 @@
         </div>
     </div>
 
-    @if (Model.IdPeriodo > 0)
-    {
-        <div class="mb-3">
-            <label asp-for="Estado" class="form-label">Estado</label>
-            <select asp-for="Estado" class="form-select">
-                <option value="ACTIVO">ACTIVO</option>
-                <option value="CERRADO">CERRADO</option>
-            </select>
+    <div class="mb-3">
+        <label asp-for="Estado" class="form-label">Estado</label>
+        <select asp-for="Estado" class="form-select">
+            <option value="ACTIVO">ACTIVO (periodo actual)</option>
+            <option value="CERRADO">CERRADO</option>
+        </select>
+        <div class="form-text">
+            Solo puede haber <strong>un periodo activo</strong>.
+            @if (Model.ActivoActual != null)
+            {
+                <span>Si eliges ACTIVO, el periodo <strong>@Model.ActivoActual</strong> se cerrará al guardar.</span>
+            }
         </div>
-    }
-    else
-    {
-        <input type="hidden" asp-for="Estado" />
-    }
+    </div>
 
     <h5>Categorias documentales del periodo</h5>
     <p class="text-muted">Marca las que quieres reutilizar y desmarca las que ya no se usan.</p>

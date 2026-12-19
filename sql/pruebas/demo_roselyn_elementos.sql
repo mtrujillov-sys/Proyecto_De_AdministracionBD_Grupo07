@@ -15,7 +15,7 @@ VALUES ('Periodo con fechas malas', DATE '2030-06-30', DATE '2030-01-05');
 
 -- ---------- Paso 2. P01: crear el periodo nuevo con el procedimiento ----------
 CALL sp_crear_periodo('Demo 2030-1', DATE '2030-01-05', DATE '2030-06-30');
--- Resultado: NOTICE Periodo Demo 2030-1 creado con id ...
+-- Resultado: NOTICE Periodo Demo 2030-1 creado con id ... (estado CERRADO: ya hay un periodo activo y solo puede haber uno)
 
 -- Paso 2b. Si se repite, el procedimiento lo rechaza (ERROR ESPERADO)
 CALL sp_crear_periodo('Demo 2030-1', DATE '2030-01-05', DATE '2030-06-30');

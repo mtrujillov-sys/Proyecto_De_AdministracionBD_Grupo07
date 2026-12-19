@@ -6,26 +6,37 @@
 </div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success"><svg class="i"><use href="#i-circle-check" /></svg>@TempData["Ok"]</div> }
 
-@if (Model.Periodos.Count > 1)
+<form method="get" class="filtros-asignaciones">
+    @if (Model.Periodos.Count > 0)
+    {
+        <partial name="_SelectorPeriodo" model="@(new RepositorioTutorias.Models.SelectorPeriodoVista { Periodos = Model.Periodos, IdPeriodo = Model.IdPeriodo })" />
+    }
+    <label class="buscador"><svg class="i"><use href="#i-search" /></svg><input class="input" type="search" name="buscar" value="@Model.Buscar" placeholder="Buscar tutor por nombre o correo" /></label>
+    <select class="form-select" name="carrera" data-auto-submit aria-label="Filtrar por carrera">
+        <option value="">Carrera: todas</option>
+        @foreach (var c in Model.Carreras)
+        {
+            <option value="@c.Id" selected="@(c.Id == Model.Carrera)">@c.Nombre</option>
+        }
+    </select>
+    <button class="btn btn-outline-secondary"><svg class="i"><use href="#i-search" /></svg>Buscar</button>
+    @if (!string.IsNullOrEmpty(Model.Buscar) || Model.Carrera != null)
+    {
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-periodo="@Model.IdPeriodo"><svg class="i"><use href="#i-x" /></svg>Limpiar</a>
+    }
+</form>
+@if (Model.TotalTutores > Model.Tutores.Count)
 {
-    <form method="get" class="selectores">
-        <div class="selector">
-            <svg class="i"><use href="#i-calendar" /></svg>
-            <div><label for="periodo">Periodo</label>
-                <select id="periodo" name="periodo" data-auto-submit>
-                    @foreach (var p in Model.Periodos)
-                    {
-                        <option value="@p.Id" selected="@(p.Id == Model.IdPeriodo)">@p.Nombre</option>
-                    }
-                </select></div>
-        </div>
-        <noscript><button class="btn">Ver</button></noscript>
-    </form>
+    <p class="text-muted">Mostrando @Model.Tutores.Count de @Model.TotalTutores tutores. Usa el buscador o la carrera para encontrar a los demás.</p>
+}
+else if (Model.Tutores.Count > 0)
+{
+    <p class="text-muted">@Model.TotalTutores tutor@(Model.TotalTutores == 1 ? "" : "es") en este periodo@(Model.Carrera != null || !string.IsNullOrEmpty(Model.Buscar) ? " con ese filtro" : "").</p>
 }
 
 @if (Model.Tutores.Count == 0)
 {
-    <div class="vacio"><svg class="i"><use href="#i-users" /></svg>No hay tutores asignados en este periodo.<br />Usa “Asignar tutor” para agregar el primero.</div>
+    <div class="vacio"><svg class="i"><use href="#i-users" /></svg>@(Model.Carrera != null || !string.IsNullOrEmpty(Model.Buscar) ? "Ningún tutor coincide con la búsqueda." : "No hay tutores asignados en este periodo.")<br />Usa “Asignar tutor” para agregar uno.</div>
 }
 <div class="grid-tutores">
     @foreach (var t in Model.Tutores)

@@ -9,12 +9,15 @@
 -- ============================================================
 -- P01 (Roselyn): sp_crear_periodo
 -- Crea un periodo validando nombre y rango de fechas.
+-- Solo puede haber un periodo ACTIVO: si ya hay uno, el nuevo se crea CERRADO
+-- (se activa después desde la app, en Administración > Periodos).
 -- ============================================================
 CREATE OR REPLACE PROCEDURE public.sp_crear_periodo(IN p_nombre character varying, IN p_inicio date, IN p_fin date)
  LANGUAGE plpgsql
 AS $procedure$
 DECLARE
     v_id integer;
+    v_estado varchar := 'ACTIVO';
 BEGIN
     IF p_nombre IS NULL OR btrim(p_nombre) = '' THEN
         RAISE EXCEPTION 'El nombre del periodo es obligatorio';
@@ -29,11 +32,15 @@ BEGIN
         RAISE EXCEPTION 'Las fechas % a % se cruzan con otro periodo existente', p_inicio, p_fin;
     END IF;
 
+    IF EXISTS (SELECT 1 FROM public.periodo WHERE estado = 'ACTIVO') THEN
+        v_estado := 'CERRADO';
+    END IF;
+
     INSERT INTO public.periodo (nombre, fecha_inicio, fecha_fin, estado)
-    VALUES (btrim(p_nombre), p_inicio, p_fin, 'ACTIVO')
+    VALUES (btrim(p_nombre), p_inicio, p_fin, v_estado)
     RETURNING id_periodo INTO v_id;
 
-    RAISE NOTICE 'Periodo % creado con id %', p_nombre, v_id;
+    RAISE NOTICE 'Periodo % creado con id % (estado %)', p_nombre, v_id, v_estado;
 END;
 $procedure$;
 
@@ -63,6 +70,7 @@ $procedure$;
 -- ============================================================
 -- P03 (Roselyn): sp_reutilizar_categorias
 -- Copia categorias activas de un periodo origen a uno destino.
+-- El destino puede ser un periodo cerrado que aun no empieza (el siguiente semestre).
 -- ============================================================
 CREATE OR REPLACE PROCEDURE public.sp_reutilizar_categorias(IN p_origen integer, IN p_destino integer)
  LANGUAGE plpgsql
@@ -79,7 +87,10 @@ BEGIN
     IF p_origen = p_destino THEN
         RAISE EXCEPTION 'El periodo origen y destino no pueden ser el mismo';
     END IF;
-    IF EXISTS (SELECT 1 FROM public.periodo WHERE id_periodo = p_destino AND estado = 'CERRADO') THEN
+    -- Un periodo cerrado que todavía no empieza se puede preparar (copiarle carpetas);
+    -- como solo puede haber un periodo ACTIVO, el siguiente semestre se crea cerrado.
+    IF EXISTS (SELECT 1 FROM public.periodo WHERE id_periodo = p_destino AND estado = 'CERRADO'
+               AND fecha_inicio <= CURRENT_DATE) THEN
         RAISE EXCEPTION 'El periodo destino % esta cerrado', p_destino;
     END IF;
 

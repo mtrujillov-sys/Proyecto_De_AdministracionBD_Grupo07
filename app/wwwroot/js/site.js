@@ -88,6 +88,85 @@ document.addEventListener('DOMContentLoaded', () => {
     el.form.submit();
   }));
 
+  // Buscador de tutores (Asignar tutor): busca en el servidor mientras se escribe,
+  // con filtro por carrera. No se carga la lista completa de usuarios.
+  document.querySelectorAll('[data-buscador-tutor]').forEach(b => {
+    const id = b.querySelector('[data-tutor-id]'), q = b.querySelector('[data-tutor-q]'), car = b.querySelector('[data-tutor-carrera]');
+    const res = b.querySelector('[data-tutor-resultados]'), elegido = b.querySelector('[data-tutor-elegido]'), busqueda = b.querySelector('[data-tutor-busqueda]');
+    const ayuda = res.innerHTML;
+    let reloj = null, pedido = 0;
+    const texto = (etq, t) => { const e = document.createElement(etq); e.textContent = t; return e; };
+    const elegir = t => {
+      id.value = t.id;
+      b.querySelector('[data-tutor-nombre]').textContent = t.nombre;
+      b.querySelector('[data-tutor-detalle]').textContent = t.correo + (t.carrera ? ' · ' + t.carrera : '');
+      elegido.hidden = false; busqueda.hidden = true;
+    };
+    const buscar = async () => {
+      const termino = q.value.trim();
+      if (termino.length < 2 && !car.value) { res.innerHTML = ayuda; return; }
+      const n = ++pedido;
+      res.innerHTML = '<p class="text-muted small mb-0">Buscando…</p>';
+      const url = b.dataset.url + '?q=' + encodeURIComponent(termino) + '&carrera=' + encodeURIComponent(car.value);
+      try {
+        const lista = await (await fetch(url, { headers: { 'Accept': 'application/json' } })).json();
+        if (n !== pedido) return;
+        res.innerHTML = '';
+        if (!lista.length) { res.append(texto('p', 'No se encontró ningún tutor.')); res.firstChild.className = 'text-muted small mb-0'; return; }
+        lista.forEach(t => {
+          const op = document.createElement('button');
+          op.type = 'button'; op.className = 'opcion-tutor'; op.setAttribute('role', 'option');
+          const d = document.createElement('div');
+          d.append(texto('strong', t.nombre), texto('small', t.correo + (t.carrera ? ' · ' + t.carrera : '')));
+          op.innerHTML = '<span class="avatar"><svg class="i"><use href="#i-user" /></svg></span>';
+          op.append(d);
+          op.addEventListener('click', () => elegir(t));
+          res.append(op);
+        });
+        if (lista.length === 20) { res.append(texto('p', 'Se muestran los primeros 20. Escribe más letras para afinar.')); res.lastChild.className = 'text-muted small mb-0'; }
+      } catch (e) { res.innerHTML = '<p class="text-danger small mb-0">No se pudo buscar. Intenta otra vez.</p>'; }
+    };
+    q.addEventListener('input', () => { clearTimeout(reloj); reloj = setTimeout(buscar, 250); });
+    q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); buscar(); } });
+    car.addEventListener('change', buscar);
+    b.querySelector('[data-tutor-cambiar]').addEventListener('click', () => {
+      id.value = 0; elegido.hidden = true; busqueda.hidden = false; q.focus();
+    });
+    b.closest('form').addEventListener('submit', e => {
+      if (!(+id.value > 0)) { e.preventDefault(); busqueda.hidden = false; q.focus(); res.innerHTML = '<p class="text-danger small mb-0">Busca y elige un tutor de la lista.</p>'; }
+    });
+  });
+
+  // Miniaturas de documentos: la primera página del PDF se dibuja con PDF.js
+  const miniaturas = document.querySelectorAll('[data-miniatura-pdf]');
+  if (miniaturas.length) {
+    const cargar = (() => { let p = null; return () => p ??= import('/lib/pdfjs/pdf.min.mjs').then(m => {
+      m.GlobalWorkerOptions.workerSrc = '/lib/pdfjs/pdf.worker.min.mjs'; return m; }); })();
+    const dibujar = async el => {
+      try {
+        const pdfjs = await cargar();
+        const doc = await pdfjs.getDocument({ url: el.dataset.miniaturaPdf, disableAutoFetch: true, disableStream: true }).promise;
+        const pag = await doc.getPage(1);
+        const base = pag.getViewport({ scale: 1 }), escala = (el.clientWidth * (window.devicePixelRatio || 1)) / base.width;
+        const vp = pag.getViewport({ scale: escala });
+        const lienzo = document.createElement('canvas');
+        lienzo.width = Math.floor(vp.width); lienzo.height = Math.floor(vp.height);
+        await pag.render({ canvasContext: lienzo.getContext('2d'), viewport: vp }).promise;
+        el.replaceChildren(lienzo); el.classList.add('lista');
+        doc.destroy();
+      } catch (e) { el.classList.add('sin-miniatura'); }
+    };
+    const obs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => {
+      if (x.isIntersecting) { obs.unobserve(x.target); dibujar(x.target); } }), { rootMargin: '200px' }) : null;
+    miniaturas.forEach(el => obs ? obs.observe(el) : dibujar(el));
+  }
+  // Miniatura guardada dentro del Word o PowerPoint (si el archivo la trae); si no, queda el ícono
+  document.querySelectorAll('img[data-miniatura-office]').forEach(img => {
+    img.addEventListener('load', () => img.parentElement.classList.add('lista'));
+    img.addEventListener('error', () => img.remove());
+    img.src = img.dataset.miniaturaOffice;
+  });
+
   // Cierra el menú Administración al tocar fuera
   document.addEventListener('click', e => {
     document.querySelectorAll('details.menu-admin[open]').forEach(d => { if (!d.contains(e.target)) d.removeAttribute('open'); });

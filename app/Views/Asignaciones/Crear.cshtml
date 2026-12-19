@@ -1,15 +1,36 @@
 @model RepositorioTutorias.Models.AsignacionForm
 @using Microsoft.AspNetCore.Mvc.Rendering
-@{ ViewData["Title"] = "Asignar tutor"; }
+@{ ViewData["Title"] = "Asignar tutor"; var elegido = ViewBag.TutorElegido as RepositorioTutorias.Models.TutorEncontrado; }
 <div class="page-head">
     <div><h2>Asignar tutor</h2><p>Elige el tutor y el curso que tendrá en el periodo.</p></div>
 </div>
 <div class="card">
     <form method="post" asp-action="Crear">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        <div class="mb-3">
-            <label class="form-label" asp-for="IdUsuario">Tutor</label>
-            <select class="form-select" asp-for="IdUsuario" asp-items="@((List<SelectListItem>)ViewBag.Tutores)"><option value="0">-- Elige un tutor --</option></select>
+        @* Buscador de tutores: no se carga la lista completa (puede haber miles de usuarios) *@
+        <div class="mb-3 buscador-tutor" data-buscador-tutor data-url="@Url.Action("BuscarTutores")">
+            <label class="form-label" for="buscar-tutor">Tutor</label>
+            <input type="hidden" asp-for="IdUsuario" data-tutor-id />
+            <div class="tutor-elegido" data-tutor-elegido @(elegido == null ? "hidden" : "")>
+                <span class="avatar"><svg class="i"><use href="#i-user" /></svg></span>
+                <div><strong data-tutor-nombre>@elegido?.Nombre</strong><small data-tutor-detalle>@elegido?.Correo@(string.IsNullOrEmpty(elegido?.Carrera) ? "" : " · " + elegido!.Carrera)</small></div>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-tutor-cambiar><svg class="i"><use href="#i-pencil" /></svg>Cambiar</button>
+            </div>
+            <div class="tutor-busqueda" data-tutor-busqueda @(elegido != null ? "hidden" : "")>
+                <div class="fila-busqueda">
+                    <label class="buscador"><svg class="i"><use href="#i-search" /></svg><input id="buscar-tutor" class="input" type="search" placeholder="Escribe el nombre o el correo del tutor" autocomplete="off" data-tutor-q /></label>
+                    <select class="form-select" data-tutor-carrera aria-label="Filtrar por carrera">
+                        <option value="">Carrera: todas</option>
+                        @foreach (var c in (List<RepositorioTutorias.Models.CarreraOpcion>)ViewBag.CarrerasFiltro)
+                        {
+                            <option value="@c.Id">@c.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="resultados-tutor" data-tutor-resultados role="listbox" aria-label="Tutores encontrados">
+                    <p class="text-muted small mb-0">Escribe al menos 2 letras o elige una carrera para buscar.</p>
+                </div>
+            </div>
         </div>
         <div class="mb-3">
             <label class="form-label" asp-for="IdPeriodo">Periodo</label>
