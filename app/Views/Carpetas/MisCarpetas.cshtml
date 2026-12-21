@@ -2,6 +2,14 @@
 @{ ViewData["Title"] = "Mis carpetas"; }
 <div class="page-head">
     <div><h2>Mis carpetas</h2><p>Elige tu tutoría y sube tus documentos.</p></div>
+    @if (Model.Periodos.Count > 0)
+    {
+        @* Selector de periodo en la esquina superior derecha (corrección del ingeniero) *@
+        <form method="get" class="form-periodo">
+            <partial name="_SelectorPeriodo" model="@(new RepositorioTutorias.Models.SelectorPeriodoVista { Periodos = Model.Periodos, IdPeriodo = Model.IdPeriodo })" />
+            <noscript><button class="btn">Ver</button></noscript>
+        </form>
+    }
 </div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success"><svg class="i"><use href="#i-circle-check" /></svg>@TempData["Ok"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>@TempData["Error"]</div> }
@@ -12,8 +20,8 @@
 }
 else
 {
-    <form method="get" class="selectores">
-        <partial name="_SelectorPeriodo" model="@(new RepositorioTutorias.Models.SelectorPeriodoVista { Periodos = Model.Periodos, IdPeriodo = Model.IdPeriodo })" />
+    <form method="get" class="selectores una">
+        <input type="hidden" name="periodo" value="@Model.IdPeriodo" />
         <div class="selector">
             <svg class="i"><use href="#i-book" /></svg>
             <div><label for="asignacion">Mi tutoría</label>
