@@ -57,6 +57,10 @@
                 }
             </nav>
             <div class="cuenta">
+                @if (ViewData["SelectorPeriodo"] is SelectorPeriodoVista selPeriodo && selPeriodo.Periodos.Count > 0)
+                {
+                    <partial name="_SelectorPeriodo" model="selPeriodo" />
+                }
                 <span class="chip-rol" title="@User.Identity?.Name"><svg class="i"><use href="#i-user" /></svg>@rolCorto</span>
                 <span class="cuenta-nombre">@correo</span>
                 <button type="button" class="btn-redondo" data-cambiar-tema aria-label="Cambiar a modo claro u oscuro">

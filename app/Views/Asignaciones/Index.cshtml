@@ -1,19 +1,12 @@
 @model RepositorioTutorias.Models.AsignacionesVista
-@{ ViewData["Title"] = "Asignaciones"; }
+@{
+    ViewData["Title"] = "Asignaciones";
+    // Selector de periodo en la barra superior, a la izquierda del rol (corrección del ingeniero)
+    ViewData["SelectorPeriodo"] = new SelectorPeriodoVista { Periodos = Model.Periodos, IdPeriodo = Model.IdPeriodo, Extras = new() { ["buscar"] = Model.Buscar, ["carrera"] = Model.Carrera?.ToString() } };
+}
 <div class="page-head">
     <div><h2>Asignaciones</h2><p>Cada tutor puede tener varios cursos. Agrega o edita sus asignaciones.</p></div>
-    <div class="acciones">
-        @if (Model.Periodos.Count > 0)
-        {
-            @* Selector de periodo en la esquina superior derecha (corrección del ingeniero) *@
-            <form method="get" class="form-periodo">
-                <partial name="_SelectorPeriodo" model="@(new RepositorioTutorias.Models.SelectorPeriodoVista { Periodos = Model.Periodos, IdPeriodo = Model.IdPeriodo })" />
-                <input type="hidden" name="buscar" value="@Model.Buscar" />
-                <input type="hidden" name="carrera" value="@Model.Carrera" />
-            </form>
-        }
-        <a class="btn btn-add" asp-action="Crear" asp-route-periodo="@Model.IdPeriodo"><svg class="i"><use href="#i-user-plus" /></svg>Asignar tutor</a>
-    </div>
+    <a class="btn btn-add" asp-action="Crear" asp-route-periodo="@Model.IdPeriodo"><svg class="i"><use href="#i-user-plus" /></svg>Asignar tutor</a>
 </div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success"><svg class="i"><use href="#i-circle-check" /></svg>@TempData["Ok"]</div> }
 

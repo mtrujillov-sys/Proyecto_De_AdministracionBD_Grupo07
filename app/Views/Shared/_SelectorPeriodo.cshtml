@@ -1,24 +1,25 @@
 @model RepositorioTutorias.Models.SelectorPeriodoVista
 @{ var elegido = Model.Periodos.FirstOrDefault(p => p.Id == Model.IdPeriodo); }
-@* Selector de periodo con el indicador del periodo activo (corrección del ingeniero) *@
-<div class="selector selector-periodo @(elegido?.Activo == true ? "es-activo" : "")">
-    <svg class="i"><use href="#i-calendar" /></svg>
-    <div>
-        <label for="periodo">Periodo
-            @if (elegido?.Activo == true)
-            {
-                <span class="insignia-activo" title="Este es el periodo actual">Activo</span>
-            }
-            else if (elegido != null)
-            {
-                <span class="insignia-cerrado" title="Periodo anterior: ya no recibe documentos">Cerrado</span>
-            }
-        </label>
-        <select id="periodo" name="periodo" data-auto-submit>
-            @foreach (var p in Model.Periodos)
-            {
-                <option value="@p.Id" selected="@(p.Id == Model.IdPeriodo)">@p.Nombre@(p.Activo ? " (activo)" : "")</option>
-            }
-        </select>
-    </div>
-</div>
+@* Selector de periodo en la barra superior, a la izquierda del rol (corrección del ingeniero) *@
+<form method="get" class="periodo-barra @(elegido?.Activo == true ? "es-activo" : "")">
+    <svg class="i" aria-hidden="true"><use href="#i-calendar" /></svg>
+    <select id="periodo" name="periodo" data-auto-submit aria-label="Periodo">
+        @foreach (var p in Model.Periodos)
+        {
+            <option value="@p.Id" selected="@(p.Id == Model.IdPeriodo)">@p.Nombre</option>
+        }
+    </select>
+    @if (elegido?.Activo == true)
+    {
+        <span class="estado-periodo" title="Este es el periodo actual">Activo</span>
+    }
+    else if (elegido != null)
+    {
+        <span class="estado-periodo cerrado" title="Periodo anterior: ya no recibe documentos">Cerrado</span>
+    }
+    @foreach (var e in Model.Extras.Where(e => !string.IsNullOrEmpty(e.Value)))
+    {
+        <input type="hidden" name="@e.Key" value="@e.Value" />
+    }
+    <noscript><button class="btn btn-sm">Ver</button></noscript>
+</form>
