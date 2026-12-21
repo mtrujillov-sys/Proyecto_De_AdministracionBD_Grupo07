@@ -3,17 +3,11 @@
     ViewData["Title"] = "Carpetas por periodo";
     var activas = Model.Carpetas.Count(c => c.Activa);
     var inactivas = Model.Carpetas.Count - activas;
+    // Selector de periodo en la barra superior, a la izquierda del rol (corrección del ingeniero)
+    ViewData["SelectorPeriodo"] = new SelectorPeriodoVista { Periodos = Model.Periodos, IdPeriodo = Model.IdPeriodo };
 }
 <div class="page-head">
     <div><h2>Carpetas por periodo</h2><p>Activa o desactiva las carpetas con el interruptor de arriba. Si la desactivas, el tutor no la verá.</p></div>
-    @if (Model.Periodos.Count > 0)
-    {
-        @* Selector de periodo en la esquina superior derecha (corrección del ingeniero) *@
-        <form method="get" class="form-periodo">
-            <partial name="_SelectorPeriodo" model="@(new RepositorioTutorias.Models.SelectorPeriodoVista { Periodos = Model.Periodos, IdPeriodo = Model.IdPeriodo })" />
-            <noscript><button class="btn">Ver</button></noscript>
-        </form>
-    }
 </div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success"><svg class="i"><use href="#i-circle-check" /></svg>@TempData["Ok"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>@TempData["Error"]</div> }

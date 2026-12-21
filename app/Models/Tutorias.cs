@@ -211,4 +211,6 @@ public class SelectorPeriodoVista
 {
     public List<PeriodoOpcion> Periodos { get; set; } = new();
     public int? IdPeriodo { get; set; }
+    // Otros filtros de la página que se conservan al cambiar de periodo
+    public Dictionary<string, string?> Extras { get; set; } = new();
 }

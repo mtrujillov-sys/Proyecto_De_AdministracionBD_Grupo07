@@ -560,14 +560,24 @@ tr.fila-activa td{background:var(--verde-suave)}
   .filtros-asignaciones,.fila-busqueda{grid-template-columns:1fr}
 }
 
-/* Selector de periodo en la esquina superior derecha del encabezado (corrección del ingeniero) */
-.page-head{align-items:flex-start}
-.page-head .form-periodo{margin:0 0 0 auto;width:340px;max-width:100%}
-.page-head .acciones .form-periodo{margin:0}
-.page-head .acciones{align-items:center}
-.page-head .form-periodo .selector{min-height:56px}
-.page-head .form-periodo .selector select{font-size:16px}
+/* Selector de periodo en la barra superior, a la izquierda del rol (corrección del ingeniero) */
 p.contador{margin:-8px 0 20px}
+.periodo-barra{position:relative;display:inline-flex;align-items:center;gap:8px;height:40px;margin:0;padding:0 34px 0 12px;border:1px solid var(--borde);border-radius:999px;background:var(--tarjeta);color:var(--texto);white-space:nowrap}
+.periodo-barra.es-activo{border-color:var(--verde)}
+.periodo-barra:focus-within{border-color:var(--verde);box-shadow:0 0 0 3px var(--verde-suave)}
+.periodo-barra>.i{width:18px;height:18px;color:var(--verde-texto);flex:none}
+.periodo-barra select{border:0;background:transparent;color:var(--texto);font:600 14px/20px var(--fuente);padding:0;cursor:pointer;appearance:none;-webkit-appearance:none;max-width:200px;text-overflow:ellipsis}
+.periodo-barra select:focus{outline:none}
+.periodo-barra .estado-periodo{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--verde-suave);color:var(--verde-texto)}
+.periodo-barra .estado-periodo::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.periodo-barra .estado-periodo.cerrado{background:var(--arena-suave);color:var(--texto-arena)}
+.periodo-barra::after{content:"";position:absolute;right:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);pointer-events:none;background:var(--verde-texto);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
 @media (max-width:768px){
-  .page-head .form-periodo,.page-head .acciones{width:100%}
+  .periodo-barra .estado-periodo{display:none}
+  .periodo-barra select{max-width:140px}
+}
+/* Admin: con el selector de periodo, las pestañas bajan a una segunda fila para que no se oculten */
+@media (max-width:1600px){
+  .topbar.admin:has(.periodo-barra) .topbar-in{flex-wrap:wrap;gap:4px 20px;padding-bottom:10px}
+  .topbar.admin:has(.periodo-barra) .pestanas{order:3;flex-basis:100%}
 }

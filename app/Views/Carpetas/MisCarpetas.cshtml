@@ -1,15 +1,11 @@
 @model RepositorioTutorias.Models.MisCarpetasVista
-@{ ViewData["Title"] = "Mis carpetas"; }
+@{
+    ViewData["Title"] = "Mis carpetas";
+    // Selector de periodo en la barra superior, a la izquierda del rol (corrección del ingeniero)
+    ViewData["SelectorPeriodo"] = new SelectorPeriodoVista { Periodos = Model.Periodos, IdPeriodo = Model.IdPeriodo };
+}
 <div class="page-head">
     <div><h2>Mis carpetas</h2><p>Elige tu tutoría y sube tus documentos.</p></div>
-    @if (Model.Periodos.Count > 0)
-    {
-        @* Selector de periodo en la esquina superior derecha (corrección del ingeniero) *@
-        <form method="get" class="form-periodo">
-            <partial name="_SelectorPeriodo" model="@(new RepositorioTutorias.Models.SelectorPeriodoVista { Periodos = Model.Periodos, IdPeriodo = Model.IdPeriodo })" />
-            <noscript><button class="btn">Ver</button></noscript>
-        </form>
-    }
 </div>
 @if (TempData["Ok"] != null) { <div class="alert alert-success"><svg class="i"><use href="#i-circle-check" /></svg>@TempData["Ok"]</div> }
 @if (TempData["Error"] != null) { <div class="alert alert-danger"><svg class="i"><use href="#i-alert-circle" /></svg>@TempData["Error"]</div> }
