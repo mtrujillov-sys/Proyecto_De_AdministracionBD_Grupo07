@@ -559,3 +559,15 @@ tr.fila-activa td{background:var(--verde-suave)}
 @media (max-width:560px){
   .filtros-asignaciones,.fila-busqueda{grid-template-columns:1fr}
 }
+
+/* Selector de periodo en la esquina superior derecha del encabezado (corrección del ingeniero) */
+.page-head{align-items:flex-start}
+.page-head .form-periodo{margin:0 0 0 auto;width:340px;max-width:100%}
+.page-head .acciones .form-periodo{margin:0}
+.page-head .acciones{align-items:center}
+.page-head .form-periodo .selector{min-height:56px}
+.page-head .form-periodo .selector select{font-size:16px}
+p.contador{margin:-8px 0 20px}
+@media (max-width:768px){
+  .page-head .form-periodo,.page-head .acciones{width:100%}
+}
