@@ -1,0 +1,62 @@
+OK  | Administrador | Iniciar sesión | http://127.0.0.1:5093/Carpetas/Index
+OK  | Administrador | Abrir /Home/Panel | HTTP 200
+OK  | Administrador | Abrir /Home/Index | HTTP 200
+OK  | Administrador | Abrir /Carpetas/Index | HTTP 200
+OK  | Administrador | Abrir /Formatos/Index | HTTP 200
+OK  | Administrador | Abrir /Asignaciones/Index | HTTP 200
+OK  | Administrador | Abrir /Asignaciones/BuscarTutores?q=mar | HTTP 200
+OK  | Administrador | Abrir /Asignaciones/Crear | HTTP 200
+OK  | Administrador | Abrir /Seguimiento/Index | HTTP 200
+OK  | Administrador | Abrir /Documentos/Index | HTTP 200
+OK  | Administrador | Abrir /Documentos/Crear | HTTP 200
+OK  | Administrador | Abrir /Periodos/Index | HTTP 200
+OK  | Administrador | Abrir /Categorias/Index | HTTP 200
+OK  | Administrador | Abrir /Facultades/Index | HTTP 200
+OK  | Administrador | Abrir /Carreras/Index | HTTP 200
+OK  | Administrador | Abrir /Usuarios/Index | HTTP 200
+OK  | Administrador | Crear facultad | HTTP 200; BD=1
+OK  | Administrador | Editar facultad | HTTP 200; BD=Facultad Integración 2
+OK  | Administrador | Crear carrera | HTTP 200; BD=1
+OK  | Administrador | Editar carrera | HTTP 200; BD=Carrera Integración 2
+OK  | Administrador | Eliminar facultad con carreras: la bloquea T05 | HTTP 200; BD=1
+OK  | Administrador | Crear usuario (T04, T06, T07) | HTTP 200; BD=1
+OK  | Administrador | Editar usuario | HTTP 200; BD=Coord Area 2
+OK  | Administrador | Crear categoría (T02) | HTTP 200; BD=1
+OK  | Administrador | Editar categoría | HTTP 200; BD=Categoria int 2
+OK  | Administrador | Eliminar categoría | HTTP 200; BD=0
+OK  | Administrador | Crear periodo con categoría nueva | HTTP 200; BD=1
+OK  | Administrador | Activar periodo (cierra el anterior) | HTTP 200; BD=Periodo int
+OK  | Administrador | Cerrar periodo (T03) | HTTP 200; BD=CERRADO
+OK  | Administrador | Editar periodo | HTTP 200; BD=Periodo int 2
+OK  | Administrador | Eliminar periodo | HTTP 200; BD=0
+OK  | Administrador | Crear carpeta | HTTP 200; BD=1
+OK  | Administrador | Desactivar carpeta | HTTP 200; BD=f
+OK  | Administrador | Ver entregas de una carpeta | HTTP 200
+OK  | Administrador | Subir formato | HTTP 200; BD=1
+OK  | Administrador | Reemplazar formato | HTTP 200; BD=g.pdf
+OK  | Administrador | Asignar curso a un tutor | HTTP 200; BD=1
+OK  | Tutor | Iniciar sesión | http://127.0.0.1:5093/Carpetas/Index
+OK  | Tutor | Abrir /Carpetas/Index | HTTP 200
+OK  | Tutor | Abrir /Formatos/Index | HTTP 200
+OK  | Tutor | Abrir /Formatos/Descargar/{id} | HTTP 200
+OK  | Tutor | Subir documento (T08, T09) | HTTP 200; BD=1
+OK  | Tutor | Reemplazar documento (P09, T10) | HTTP 200; BD=t.pdf:true,t2.pdf:false
+OK  | Tutor | Abrir su documento | HTTP 200
+OK  | Tutor | Entrar a Usuarios: la app lo rechaza | http://127.0.0.1:5093/Cuenta/Denegado?ReturnUrl=%2FUsuarios%2FIndex
+OK  | Coordinador de carrera | Iniciar sesión y abrir Seguimiento | HTTP 200
+OK  | Coordinador de carrera | Ver avance de un tutor | HTTP 200
+OK  | Coordinador de carrera | Abrir documento de su carrera | HTTP 200
+OK  | Coordinador de área | Iniciar sesión y abrir Seguimiento | HTTP 200
+OK  | Tutor | Borrar (anular) su documento | HTTP 200; BD=t
+OK  | Administrador | Subir documento de un tutor | HTTP 200; BD=1
+OK  | Administrador | Editar documento (T10) | HTTP 200; BD=Doc int 2
+OK  | Administrador | Descargar documento | HTTP 200
+OK  | Administrador | Anular documento (P09) | HTTP 200; BD=t
+OK  | Administrador | Quitar formato | HTTP 200; BD=f
+OK  | Sin sesión | Recuperar y cambiar la contraseña | HTTP 200; BD=t
+OK  | Administrador | Eliminar usuario | HTTP 200; BD=0
+OK  | Administrador | Eliminar carrera | HTTP 200; BD=0
+OK  | Administrador | Eliminar facultad | HTTP 200; BD=0
+OK  | Administrador | Quitar curso | HTTP 200; BD=0
+TOTAL 60 de 60
+usuario_bd en auditoria_documento: usr_app | auditoria_periodo: usr_app

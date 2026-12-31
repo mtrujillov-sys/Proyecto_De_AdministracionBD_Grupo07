@@ -1,0 +1,71 @@
+NOTICE:  schema "pg_temp" does not exist, skipping
+NOTICE:  Periodo Periodo de prueba creado con id 2 (estado CERRADO)
+ probar 
+--------
+ 
+(1 row)
+
+ probar 
+--------
+ 
+(1 row)
+
+ probar 
+--------
+ 
+(1 row)
+
+ probar 
+--------
+ 
+(1 row)
+
+ probar 
+--------
+ 
+(1 row)
+
+ n  |        usuario         |                   operacion                    | esperado  | obtenido  | correcto |                        mensaje                         
+----+------------------------+------------------------------------------------+-----------+-----------+----------+--------------------------------------------------------
+  1 | usr_admin_prueba       | Crear una facultad (P04)                       | PERMITIDO | PERMITIDO | SI       | 
+  2 | usr_admin_prueba       | Crear un periodo (P01)                         | PERMITIDO | PERMITIDO | SI       | 
+  3 | usr_admin_prueba       | Registrar un usuario (P06, dispara T06)        | PERMITIDO | PERMITIDO | SI       | 
+  4 | usr_admin_prueba       | Generar el resumen del periodo (P10)           | PERMITIDO | PERMITIDO | SI       | 
+  5 | usr_admin_prueba       | Anular un documento (P09, dispara T10)         | PERMITIDO | PERMITIDO | SI       | 
+  6 | usr_admin_prueba       | Leer el hash de las contrasenas                | DENEGADO  | DENEGADO  | SI       | permission denied for table usuario
+  7 | usr_admin_prueba       | Borrar un documento                            | DENEGADO  | DENEGADO  | SI       | permission denied for table documento
+  8 | usr_admin_prueba       | Borrar el historial de auditoria               | DENEGADO  | DENEGADO  | SI       | permission denied for table auditoria_usuario
+  9 | usr_admin_prueba       | Crear una tabla                                | DENEGADO  | DENEGADO  | SI       | permission denied for schema public
+ 10 | usr_coordinador_prueba | Ver documentos por carrera y periodo (V09)     | PERMITIDO | PERMITIDO | SI       | 
+ 11 | usr_coordinador_prueba | Consultar asignaciones con el nombre del tutor | PERMITIDO | PERMITIDO | SI       | 
+ 12 | usr_coordinador_prueba | Leer correos de usuarios                       | DENEGADO  | DENEGADO  | SI       | permission denied for table usuario
+ 13 | usr_coordinador_prueba | Subir un documento                             | DENEGADO  | DENEGADO  | SI       | permission denied for table documento_contenido
+ 14 | usr_coordinador_prueba | Anular un documento (P09)                      | DENEGADO  | DENEGADO  | SI       | permission denied for procedure sp_anular_documento
+ 15 | usr_coordinador_prueba | Cerrar un periodo                              | DENEGADO  | DENEGADO  | SI       | permission denied for table periodo
+ 16 | usr_tutor_prueba       | Ver las carpetas del periodo                   | PERMITIDO | PERMITIDO | SI       | 
+ 17 | usr_tutor_prueba       | Subir un documento con su archivo              | PERMITIDO | PERMITIDO | SI       | 
+ 18 | usr_tutor_prueba       | Anular un documento (P09, dispara T10)         | PERMITIDO | PERMITIDO | SI       | 
+ 19 | usr_tutor_prueba       | Cambiar el titulo de un documento              | DENEGADO  | DENEGADO  | SI       | permission denied for table documento
+ 20 | usr_tutor_prueba       | Borrar un documento                            | DENEGADO  | DENEGADO  | SI       | permission denied for table documento
+ 21 | usr_tutor_prueba       | Asignarse un curso                             | DENEGADO  | DENEGADO  | SI       | permission denied for table asignacion_tutoria
+ 22 | usr_tutor_prueba       | Cambiar su rol (P07)                           | DENEGADO  | DENEGADO  | SI       | permission denied for procedure sp_cambiar_rol_usuario
+ 23 | usr_tutor_prueba       | Crear un periodo (P01)                         | DENEGADO  | DENEGADO  | SI       | permission denied for procedure sp_crear_periodo
+ 24 | usr_auditor_prueba     | Leer el historial de documentos                | PERMITIDO | PERMITIDO | SI       | 
+ 25 | usr_auditor_prueba     | Reporte por tutor (cursor C10)                 | PERMITIDO | PERMITIDO | SI       | 
+ 26 | usr_auditor_prueba     | Alterar el historial                           | DENEGADO  | DENEGADO  | SI       | permission denied for table auditoria_documento
+ 27 | usr_auditor_prueba     | Abrir el contenido de un archivo               | DENEGADO  | DENEGADO  | SI       | permission denied for table documento_contenido
+ 28 | usr_auditor_prueba     | Eliminar un usuario                            | DENEGADO  | DENEGADO  | SI       | permission denied for table usuario
+ 29 | usr_app                | Validar el inicio de sesion                    | PERMITIDO | PERMITIDO | SI       | 
+ 30 | usr_app                | Subir un documento con su archivo              | PERMITIDO | PERMITIDO | SI       | 
+ 31 | usr_app                | Anular un documento (P09)                      | PERMITIDO | PERMITIDO | SI       | 
+ 32 | usr_app                | Leer el historial de usuarios                  | DENEGADO  | DENEGADO  | SI       | permission denied for table auditoria_usuario
+ 33 | usr_app                | Crear roles de usuario en la tabla rol         | DENEGADO  | DENEGADO  | SI       | permission denied for table rol
+ 34 | usr_app                | Vaciar la tabla documento                      | DENEGADO  | DENEGADO  | SI       | permission denied for table documento
+ 35 | usr_app                | Eliminar la tabla documento                    | DENEGADO  | DENEGADO  | SI       | must be owner of table documento
+ 36 | usr_tutor_prueba       | Ver formatos ANTES de revocar                  | PERMITIDO | PERMITIDO | SI       | 
+ 37 | usr_tutor_prueba       | Ver formatos DESPUES de REVOKE SELECT          | DENEGADO  | DENEGADO  | SI       | permission denied for table formato
+ 38 | usr_tutor_prueba       | Ver formatos al devolver el permiso (GRANT)    | PERMITIDO | PERMITIDO | SI       | 
+ 39 | usr_auditor_prueba     | Leer el historial al salir de rol_auditor      | DENEGADO  | DENEGADO  | SI       | permission denied for table auditoria_documento
+ 40 | usr_auditor_prueba     | Leer el historial al volver a rol_auditor      | PERMITIDO | PERMITIDO | SI       | 
+(40 rows)
+

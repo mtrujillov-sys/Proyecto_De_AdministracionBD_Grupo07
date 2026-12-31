@@ -91,6 +91,9 @@ Get-Content sql\base\recuperacion_contrasena.sql -Raw | docker exec -i postgres_
 
 # Datos de la demostracion de Software (ejecutar al final, despues de usuario_contrasena.sql)
 Get-Content sql\datos\demo_software.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
+
+# Roles y privilegios de PostgreSQL (siempre al final)
+Get-Content sql\seguridad\01_roles_privilegios.sql -Raw | docker exec -i postgres_abd psql -U USUARIO -d repositorioTutorias
 ```
 Notas:
 - Los datos masivos se cargan antes de los elementos programables, porque el disparador T09 impide insertar documentos en periodos cerrados.
@@ -203,9 +206,10 @@ Los cambios se despliegan manualmente en Render con Manual Deploy.
 | `app/wwwroot/css` | `site.css`: estilos comunes de todas las ventanas |
 | `sql/base` | Scripts base y RF: `00_base.sql`, `rf01.sql`, `rf02.sql`, `rf03.sql`, `rf04_tutorias.sql`, `rf05_archivos_en_bd.sql`, `rf06_presentaciones_enlaces.sql`, `rf07_un_periodo_activo.sql`, `usuario_contrasena.sql` |
 | `sql/elementos` | Elementos programables: `01_funciones.sql` a `05_procedimientos.sql` |
+| `sql/seguridad` | Roles, cuentas y privilegios de PostgreSQL, con sus pruebas (ver su `README.md`) |
 | `sql/datos` | `datos_masivos.sql` (prueba de rendimiento, opcional) y `demo_software.sql` (datos de la demostracion de Software) |
 | `docs` | Informe final de la entrega anterior, RF-01 a RF-03 (PDF + fuente), `arquitectura.png` (diagrama de arquitectura), `modelo_datos/` (diagrama ER, diccionario de datos y normalizacion) y `borradores/` |
-| `evidencias` | Capturas de pruebas (rf, elementos, rendimiento, base) |
+| `evidencias` | Pruebas (rf, elementos, rendimiento, base, seguridad) |
 
 ## Guia para las ventanas
 
@@ -245,6 +249,7 @@ Los cambios se despliegan manualmente en Render con Manual Deploy.
 
 ## Seguridad
 
+- PostgreSQL tiene cinco roles con minimo privilegio. La aplicacion puede conectarse con `usr_app`, que no es duena de la base. Ver `sql/seguridad/README.md`.
 - Todas las consultas usan parametros. Nunca se arma el SQL pegando texto del usuario.
 - Las claves de la base se guardan con `dotnet user-secrets` y no se suben al repositorio.
 - Las contrasenas de usuario se guardan cifradas (pgcrypto), nunca en texto plano.
