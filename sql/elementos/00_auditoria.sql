@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS public.auditoria_periodo (
     estado          varchar,
     operacion       varchar(10) NOT NULL,
     fecha_operacion timestamptz NOT NULL DEFAULT now(),
-    usuario_bd      text NOT NULL DEFAULT current_user
+    usuario_bd      text NOT NULL DEFAULT session_user
 );
 
 CREATE TABLE IF NOT EXISTS public.auditoria_usuario (
@@ -31,6 +31,6 @@ CREATE TABLE IF NOT EXISTS public.auditoria_documento (
     id_documento     int,
     operacion        text,
     datos_anteriores jsonb,
-    usuario_bd       text DEFAULT current_user,
+    usuario_bd       text DEFAULT session_user,
     fecha            timestamp DEFAULT now()
 );

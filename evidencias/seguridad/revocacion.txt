@@ -1,0 +1,22 @@
+-- usr_tutor_prueba
+repositorioTutorias=> SELECT id, nombre FROM formato WHERE activo;
+ id |            nombre            
+----+------------------------------
+  1 | Formato de sesión de tutoría
+  2 | Informe de corte
+(2 rows)
+-- dueño de la base
+repositorioTutorias=# REVOKE SELECT ON formato FROM rol_tutor;
+REVOKE
+-- usr_tutor_prueba
+repositorioTutorias=> SELECT id, nombre FROM formato WHERE activo;
+ERROR:  permission denied for table formato
+-- dueño de la base
+repositorioTutorias=# GRANT SELECT ON formato TO rol_tutor;
+GRANT
+-- usr_tutor_prueba
+repositorioTutorias=> SELECT count(*) FROM formato;
+ count 
+-------
+     3
+(1 row)

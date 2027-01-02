@@ -114,6 +114,8 @@ FOR EACH ROW EXECUTE FUNCTION trgfn_bloquear_eliminar_facultad();
 CREATE OR REPLACE FUNCTION public.trgfn_auditoria_usuario()
 RETURNS trigger
 LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
 AS $function$
 BEGIN
     IF TG_OP = 'INSERT' THEN
@@ -225,6 +227,8 @@ FOR EACH ROW EXECUTE FUNCTION trg_bloquear_periodo_cerrado();
 CREATE OR REPLACE FUNCTION public.trg_auditoria_documento()
 RETURNS trigger
 LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
 AS $function$
 BEGIN
   -- Guarda cómo estaba el documento antes del cambio

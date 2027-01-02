@@ -42,9 +42,9 @@
 \newcommand{\estudiante}{Kamila Calle, Roselyn Sánchez y Mayummy Trujillo}
 \newcommand{\docente}{Cordero Bazurto Jose Steven}
 \newcommand{\curso}{Quinto nivel — Paralelo A}
-\newcommand{\fechaentrega}{22 de noviembre de 2026}
+\newcommand{\fechaentrega}{3 de enero de 2027}
 \newcommand{\lugar}{Quevedo -- Ecuador}
-\newcommand{\anio}{2026}
+\newcommand{\anio}{2027}
 \newcommand{\logoinstitucional}{\includegraphics[height=3.1cm,keepaspectratio]{Imagenes/EVIDENCIAS/Logo_UTEQ.png}}
 % Comando para nombres de archivos de evidencia (usado en tablas)
 \providecommand{\evus}{\textunderscore\allowbreak}
@@ -323,9 +323,9 @@ se reutilizan. \\
 \addlinespace
 Seguridad &
 Inicio de sesión, control de acceso, cierre de sesión y contraseñas cifradas. &
-Se deja para una versión posterior. Por ahora solo se registra el rol de cada usuario. &
-Decisión del equipo para priorizar los tres módulos; la administración avanzada de
-roles corresponde a contenidos posteriores. \\
+Inicio de sesión con correo y contraseña o con Google, permisos por rol en la aplicación y
+roles y privilegios en PostgreSQL. &
+En la primera entrega se priorizaron los tres módulos; la seguridad se añadió después. \\
 \addlinespace
 Rendimiento &
 Búsquedas ágiles con al menos 1\,000 recursos. &
@@ -592,14 +592,14 @@ Las pruebas de rendimiento se hicieron con 200{,}000 documentos y no con millone
 
 \section{Limitaciones}
 \begin{itemize}[leftmargin=1.8em,itemsep=3pt]
-\item No hay inicio de sesión; queda para una versión posterior.
-\item Solo se aceptan archivos PDF y DOCX de hasta 10 MB.
-\item Los archivos se guardan en el servidor, sin copias en la nube.
+\item PostgreSQL controla los permisos por tabla y columna; que cada tutor vea solo sus documentos lo controla la aplicación.
+\item Solo se aceptan archivos PDF, Word y PowerPoint de hasta 10 MB, y enlaces.
+\item Los archivos se guardan dentro de la base de datos, por lo que su respaldo depende del respaldo de la base.
 \item Al editar un documento no se puede cambiar el archivo subido.
 \item No hay versionado ni búsqueda por el contenido de los documentos.
 \item Un periodo CERRADO no recibe documentos nuevos.
 \item El rendimiento se probó con 200{,}000 documentos y no con millones de registros.
-\item \textbf{Tiempo:} el proyecto se desarrolló en un semestre y con entregas semanales, por lo que se priorizaron los tres módulos principales y la seguridad (inicio de sesión) se dejó para una versión posterior.
+\item \textbf{Tiempo:} el proyecto se desarrolló en un semestre y con entregas semanales, por lo que primero se desarrollaron los tres módulos principales y la seguridad se añadió después.
 \item \textbf{Costo:} se usaron herramientas gratuitas (PostgreSQL, Docker, GitHub y Overleaf), sin presupuesto para servidores, almacenamiento en la nube ni servicios de pago.
 \item \textbf{Recursos:} las pruebas se hicieron en computadoras personales de las integrantes, no en un servidor de producción, y el equipo es de tres personas, con un módulo por integrante.
 \end{itemize}
@@ -613,7 +613,7 @@ Las pruebas de rendimiento se hicieron con 200{,}000 documentos y no con millone
 \# & Riesgo & Impacto & Mitigación\\ \midrule
 1 & Pérdida de archivos si falla el disco del servidor & Alto & Respaldos periódicos de archivos y base de datos\\
 2 & Archivos dañinos con extensión válida & Alto & Validar tipo y tamaño; antivirus a futuro\\
-3 & Acceso sin control por no existir inicio de sesión & Alto & Uso en red interna; autenticación en la siguiente versión\\
+3 & Acceso no autorizado a los datos & Alto & Inicio de sesión, permisos por rol en la aplicación y mínimo privilegio en PostgreSQL\\
 4 & Lentitud al crecer la cantidad de documentos & Medio & Índices y paginación\\
 5 & Datos inconsistentes al eliminar registros relacionados & Alto & \texttt{ON DELETE RESTRICT} y mensajes claros\\
 6 & Desajustes entre ramas al integrar el código & Medio & Convención de nombres y revisión cruzada de Pull Requests\\
@@ -627,6 +627,291 @@ Las pruebas de rendimiento se hicieron con 200{,}000 documentos y no con millone
 \item \textbf{Coordinador de carrera:} da seguimiento a los documentos y tutores de su carrera, consultando por periodo y categoría para verificar qué entregó cada tutor.
 \item \textbf{Coordinador de área:} revisa los documentos de las carreras de su área y apoya al administrador general en las operaciones de la aplicación.
 \item \textbf{Tutor:} sube los documentos de tutoría (plan de acción inicial, informe de corte e informe final), los edita y los consulta dentro de su carrera.
+\end{itemize}
+
+\section{Roles y privilegios en PostgreSQL}
+\setlength{\emergencystretch}{3em}
+\lstset{literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1}
+La aplicación mantiene una sola conexión a PostgreSQL y controla el perfil de cada persona con su inicio de sesión. Por eso no se creó un usuario de PostgreSQL por cada persona registrada en la tabla \texttt{usuario}. Hay cuatro perfiles funcionales y cinco roles de base de datos. Los permisos se dan a roles de grupo sin inicio de sesión (\texttt{NOLOGIN}), y las cuentas los heredan al ser miembros.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{7.4cm}}
+\caption{Roles de PostgreSQL y su relación con los perfiles de la aplicación}\label{tab:priv-roles}\\
+\toprule
+\textbf{Rol de PostgreSQL} & \textbf{Perfil de la aplicación} & \textbf{Responsabilidad}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Rol de PostgreSQL} & \textbf{Perfil de la aplicación} & \textbf{Responsabilidad}\\
+\midrule
+\endhead
+\texttt{rol\_\allowbreak{}administrador} & Administrador general & Perfil administrativo. Gestiona facultades, carreras, usuarios, periodos, categorías, asignaciones, formatos y documentos. No puede crear ni eliminar tablas.\\\addlinespace
+\texttt{rol\_\allowbreak{}coordinador} & Coordinador de carrera y coordinador de área & Solo lectura para dar seguimiento a las entregas. Los dos perfiles usan la misma pantalla (Seguimiento), por eso comparten rol.\\\addlinespace
+\texttt{rol\_\allowbreak{}tutor} & Tutor & Consulta sus carpetas y formatos, sube documentos y los anula.\\\addlinespace
+\texttt{rol\_\allowbreak{}auditor} & Ninguno (rol técnico) & Solo lectura del historial de auditoría y de los reportes. Separa a quien modifica los datos de quien revisa los cambios.\\\addlinespace
+\texttt{rol\_\allowbreak{}aplicacion} & Conexión de la app (rol técnico) & Reúne únicamente las operaciones que ejecuta el código de la aplicación.\\
+\bottomrule
+\end{longtable}
+\endgroup
+Las cuentas de prueba son \texttt{usr\_\allowbreak{}admin\_\allowbreak{}prueba}, \texttt{usr\_\allowbreak{}coordinador\_\allowbreak{}prueba}, \texttt{usr\_\allowbreak{}tutor\_\allowbreak{}prueba} y \texttt{usr\_\allowbreak{}auditor\_\allowbreak{}prueba}, una por rol. La aplicación usa \texttt{usr\_\allowbreak{}app}, miembro de \texttt{rol\_\allowbreak{}aplicacion}. Ninguna es superusuario ni puede crear bases o roles. Se crean sin contraseña, y esta se asigna a mano para que no quede en el repositorio.
+
+\subsection{Matriz de privilegios}
+El Cuadro~\ref{tab:priv-matriz} muestra solo los objetos en los que el rol tiene algún permiso; en los que no aparecen no tiene ninguno. Los valores se leyeron del catálogo de PostgreSQL después de ejecutar el script. ``Parcial'' significa que el permiso se limita a algunas columnas. Ningún rol recibe TRUNCATE, REFERENCES ni TRIGGER.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{5.0cm}cccc}
+\caption{Matriz de privilegios sobre las tablas}\label{tab:priv-matriz}\\
+\toprule
+\textbf{Rol} & \textbf{Objeto} & \textbf{SELECT} & \textbf{INSERT} & \textbf{UPDATE} & \textbf{DELETE}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Rol} & \textbf{Objeto} & \textbf{SELECT} & \textbf{INSERT} & \textbf{UPDATE} & \textbf{DELETE}\\
+\midrule
+\endhead
+\texttt{rol\_\allowbreak{}administrador} & \texttt{asignacion\_\allowbreak{}tutoria} & Sí & Sí & No & Sí\\
+\texttt{rol\_\allowbreak{}administrador} & \texttt{carrera} & Sí & Sí & Sí & Sí\\
+\texttt{rol\_\allowbreak{}administrador} & \texttt{categoria\_\allowbreak{}documental} & Sí & Sí & Sí & Sí\\
+\texttt{rol\_\allowbreak{}administrador} & \texttt{documento} & Sí & Sí & Sí & No\\
+\texttt{rol\_\allowbreak{}administrador} & \texttt{documento\_\allowbreak{}contenido} & Sí & Sí & No & No\\
+\texttt{rol\_\allowbreak{}administrador} & \texttt{facultad} & Sí & Sí & Sí & Sí\\
+\texttt{rol\_\allowbreak{}administrador} & \texttt{formato} & Sí & Sí & Sí & No\\
+\texttt{rol\_\allowbreak{}administrador} & \texttt{periodo} & Sí & Sí & Sí & Sí\\
+\texttt{rol\_\allowbreak{}administrador} & \texttt{periodo\_\allowbreak{}categoria} & Sí & Sí & Sí & Sí\\
+\texttt{rol\_\allowbreak{}administrador} & \texttt{resumen\_\allowbreak{}periodo} & Sí & Sí & No & Sí\\
+\texttt{rol\_\allowbreak{}administrador} & \texttt{rol} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}administrador} & \texttt{usuario} & Parcial & Sí & Sí & Sí\\
+\midrule
+\texttt{rol\_\allowbreak{}coordinador} & \texttt{asignacion\_\allowbreak{}tutoria} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}coordinador} & \texttt{carrera} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}coordinador} & \texttt{categoria\_\allowbreak{}documental} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}coordinador} & \texttt{documento} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}coordinador} & \texttt{documento\_\allowbreak{}contenido} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}coordinador} & \texttt{formato} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}coordinador} & \texttt{periodo} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}coordinador} & \texttt{periodo\_\allowbreak{}categoria} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}coordinador} & \texttt{usuario} & Parcial & No & No & No\\
+\midrule
+\texttt{rol\_\allowbreak{}tutor} & \texttt{asignacion\_\allowbreak{}tutoria} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}tutor} & \texttt{carrera} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}tutor} & \texttt{categoria\_\allowbreak{}documental} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}tutor} & \texttt{documento} & Sí & Sí & Parcial & No\\
+\texttt{rol\_\allowbreak{}tutor} & \texttt{documento\_\allowbreak{}contenido} & Sí & Sí & No & No\\
+\texttt{rol\_\allowbreak{}tutor} & \texttt{formato} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}tutor} & \texttt{periodo} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}tutor} & \texttt{periodo\_\allowbreak{}categoria} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}tutor} & \texttt{usuario} & Parcial & No & No & No\\
+\midrule
+\texttt{rol\_\allowbreak{}auditor} & \texttt{asignacion\_\allowbreak{}tutoria} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}auditor} & \texttt{auditoria\_\allowbreak{}documento} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}auditor} & \texttt{auditoria\_\allowbreak{}periodo} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}auditor} & \texttt{auditoria\_\allowbreak{}usuario} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}auditor} & \texttt{carrera} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}auditor} & \texttt{categoria\_\allowbreak{}documental} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}auditor} & \texttt{documento} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}auditor} & \texttt{facultad} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}auditor} & \texttt{periodo} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}auditor} & \texttt{periodo\_\allowbreak{}categoria} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}auditor} & \texttt{resumen\_\allowbreak{}periodo} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}auditor} & \texttt{rol} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}auditor} & \texttt{usuario} & Parcial & No & No & No\\
+\midrule
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{asignacion\_\allowbreak{}tutoria} & Sí & Sí & No & Sí\\
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{carrera} & Sí & Sí & Sí & Sí\\
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{categoria\_\allowbreak{}documental} & Sí & Sí & Sí & Sí\\
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{documento} & Sí & Sí & Sí & No\\
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{documento\_\allowbreak{}contenido} & Sí & Sí & No & No\\
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{facultad} & Sí & Sí & Sí & Sí\\
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{formato} & Sí & Sí & Sí & No\\
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{periodo} & Sí & Sí & Sí & Sí\\
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{periodo\_\allowbreak{}categoria} & Sí & Sí & Sí & Sí\\
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{recuperacion\_\allowbreak{}contrasena} & Sí & Sí & Sí & No\\
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{rol} & Sí & No & No & No\\
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{usuario} & Sí & Sí & Sí & Sí\\
+\bottomrule
+\end{longtable}
+\endgroup
+\begingroup\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{6.3cm}ccccc}
+\caption{Privilegio SELECT sobre las vistas}\label{tab:priv-vistas}\\
+\toprule
+\textbf{Vista} & \textbf{admin.} & \textbf{coordin.} & \textbf{tutor} & \textbf{auditor} & \textbf{aplicación}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Vista} & \textbf{admin.} & \textbf{coordin.} & \textbf{tutor} & \textbf{auditor} & \textbf{aplicación}\\
+\midrule
+\endhead
+\texttt{vw\_\allowbreak{}carreras\_\allowbreak{}facultad} & Sí & No & No & Sí & No\\
+\texttt{vw\_\allowbreak{}categorias\_\allowbreak{}por\_\allowbreak{}periodo} & Sí & No & No & Sí & No\\
+\texttt{vw\_\allowbreak{}categorias\_\allowbreak{}sin\_\allowbreak{}uso} & Sí & No & No & Sí & No\\
+\texttt{vw\_\allowbreak{}documentos\_\allowbreak{}carrera\_\allowbreak{}periodo} & Sí & Sí & No & Sí & No\\
+\texttt{vw\_\allowbreak{}documentos\_\allowbreak{}detalle} & Sí & Sí & No & Sí & No\\
+\texttt{vw\_\allowbreak{}entregas\_\allowbreak{}carpeta} & Sí & Sí & No & Sí & Sí\\
+\texttt{vw\_\allowbreak{}periodos\_\allowbreak{}estado} & Sí & No & No & Sí & No\\
+\texttt{vw\_\allowbreak{}ranking\_\allowbreak{}tutores} & Sí & No & No & Sí & No\\
+\texttt{vw\_\allowbreak{}resumen\_\allowbreak{}periodos} & Sí & No & No & Sí & No\\
+\texttt{vw\_\allowbreak{}usuarios\_\allowbreak{}por\_\allowbreak{}rol} & Sí & No & No & Sí & No\\
+\texttt{vw\_\allowbreak{}usuarios\_\allowbreak{}rol\_\allowbreak{}carrera} & Sí & No & No & No & No\\
+\bottomrule
+\end{longtable}
+\endgroup
+\begingroup\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{10.9cm}}
+\caption{Privilegio EXECUTE sobre las rutinas de la Unidad 2}\label{tab:priv-rutinas}\\
+\toprule
+\textbf{Rol} & \textbf{Funciones y procedimientos}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Rol} & \textbf{Funciones y procedimientos}\\
+\midrule
+\endhead
+\texttt{rol\_\allowbreak{}administrador} & Procedimientos \texttt{sp\_\allowbreak{}crear\_\allowbreak{}periodo}, \texttt{sp\_\allowbreak{}cerrar\_\allowbreak{}periodo}, \texttt{sp\_\allowbreak{}reutilizar\_\allowbreak{}categorias}, \texttt{sp\_\allowbreak{}registrar\_\allowbreak{}facultad}, \texttt{sp\_\allowbreak{}registrar\_\allowbreak{}carrera}, \texttt{sp\_\allowbreak{}registrar\_\allowbreak{}usuario}, \texttt{sp\_\allowbreak{}cambiar\_\allowbreak{}rol\_\allowbreak{}usuario}, \texttt{sp\_\allowbreak{}anular\_\allowbreak{}documento}, \texttt{sp\_\allowbreak{}resumen\_\allowbreak{}periodo}. Funciones \texttt{fn\_\allowbreak{}periodo\_\allowbreak{}activo}, \texttt{fn\_\allowbreak{}estado\_\allowbreak{}periodo}, \texttt{fn\_\allowbreak{}contar\_\allowbreak{}carreras\_\allowbreak{}facultad}, \texttt{fn\_\allowbreak{}validar\_\allowbreak{}correo}, \texttt{fn\_\allowbreak{}validar\_\allowbreak{}extension}, \texttt{fn\_\allowbreak{}porcentaje\_\allowbreak{}cumplimiento}.\\\addlinespace
+\texttt{rol\_\allowbreak{}coordinador} & Ninguna: su trabajo es solo de consulta.\\\addlinespace
+\texttt{rol\_\allowbreak{}tutor} & \texttt{sp\_\allowbreak{}anular\_\allowbreak{}documento} y \texttt{fn\_\allowbreak{}validar\_\allowbreak{}extension} (la usa el disparador T08 al subir un documento).\\\addlinespace
+\texttt{rol\_\allowbreak{}auditor} & Nueve cursores de reporte (C01 y C03 a C10) y \texttt{fn\_\allowbreak{}periodo\_\allowbreak{}activo}, \texttt{fn\_\allowbreak{}total\_\allowbreak{}categorias\_\allowbreak{}periodo}, \texttt{fn\_\allowbreak{}estado\_\allowbreak{}periodo}, \texttt{fn\_\allowbreak{}total\_\allowbreak{}documentos\_\allowbreak{}tutor}, \texttt{fn\_\allowbreak{}porcentaje\_\allowbreak{}cumplimiento}.\\\addlinespace
+\texttt{rol\_\allowbreak{}aplicacion} & \texttt{sp\_\allowbreak{}anular\_\allowbreak{}documento}, \texttt{fn\_\allowbreak{}periodo\_\allowbreak{}activo}, \texttt{fn\_\allowbreak{}contar\_\allowbreak{}carreras\_\allowbreak{}facultad}, \texttt{fn\_\allowbreak{}validar\_\allowbreak{}correo}, \texttt{fn\_\allowbreak{}validar\_\allowbreak{}extension}.\\
+\bottomrule
+\end{longtable}
+\endgroup
+\subsection{Justificación de los permisos}
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item \textbf{Nadie recibe DELETE sobre \texttt{documento}.} Un documento se anula con \texttt{sp\_\allowbreak{}anular\_\allowbreak{}documento}, que guarda el motivo y la fecha. Así no se pierde el historial de entregas. Con \texttt{formato} pasa lo mismo: se desactiva.
+\item \textbf{El tutor tiene un UPDATE parcial.} Solo puede cambiar las columnas \texttt{anulado}, \texttt{motivo\_\allowbreak{}anulacion} y \texttt{fecha\_\allowbreak{}anulacion}, que son las que necesita el procedimiento. No puede cambiar el título, el autor ni el periodo.
+\item \textbf{DELETE en catálogos solo para el administrador y la aplicación.} La pantalla de administración permite eliminar facultades, carreras, periodos, categorías y usuarios. Las claves foráneas \texttt{ON DELETE RESTRICT} impiden borrar los que están en uso.
+\item \textbf{El SELECT sobre \texttt{usuario} es parcial.} El tutor y el coordinador solo leen el identificador, el nombre y la carrera; el auditor lee además el rol. El administrador también ve el correo y el rol, pero no el hash de la contraseña. Solo \texttt{rol\_\allowbreak{}aplicacion} lee el hash, porque valida el inicio de sesión.
+\item \textbf{Nadie recibe INSERT, UPDATE ni DELETE en las tablas de auditoría.} Las escriben los disparadores T03, T06 y T10, que se ejecutan con los permisos del dueño (\texttt{SECURITY DEFINER}).
+\item \textbf{INSERT y DELETE en \texttt{resumen\_\allowbreak{}periodo}.} El administrador los necesita para \texttt{sp\_\allowbreak{}resumen\_\allowbreak{}periodo}, que borra el resumen anterior y lo genera de nuevo.
+\item \textbf{Secuencias.} Solo se concede USAGE en \texttt{documento\_\allowbreak{}id\_\allowbreak{}documento\_\allowbreak{}seq} a los roles que insertan documentos. Las demás tablas usan columnas \texttt{IDENTITY} y no lo necesitan.
+\item \textbf{\texttt{sp\_\allowbreak{}subir\_\allowbreak{}documento} y \texttt{cur\_\allowbreak{}reutilizar\_\allowbreak{}categorias} no se conceden a ningún rol.} La aplicación no los usa: inserta el documento junto con su archivo, y para copiar categorías ya existe \texttt{sp\_\allowbreak{}reutilizar\_\allowbreak{}categorias}.
+\end{itemize}
+
+\subsection{Pruebas de acceso}
+Las pruebas se ejecutaron con \texttt{sql/seguridad/02\_pruebas\_acceso.sql} en PostgreSQL 16. Fueron 40: 18 operaciones permitidas y 22 denegadas. Las pruebas 36 a 40 corresponden a la revocación.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{r>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.6cm}}
+\caption{Pruebas de acceso por cuenta (el resultado obtenido coincidió con el esperado en las 40)}\label{tab:priv-pruebas}\\
+\toprule
+\textbf{N.º} & \textbf{Cuenta} & \textbf{Operación} & \textbf{Resultado} & \textbf{Mensaje de PostgreSQL}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{N.º} & \textbf{Cuenta} & \textbf{Operación} & \textbf{Resultado} & \textbf{Mensaje de PostgreSQL}\\
+\midrule
+\endhead
+1 & \texttt{usr\_\allowbreak{}admin\_\allowbreak{}prueba} & Crear una facultad (P04) & Permitido & \\
+2 & \texttt{usr\_\allowbreak{}admin\_\allowbreak{}prueba} & Crear un periodo (P01) & Permitido & \\
+3 & \texttt{usr\_\allowbreak{}admin\_\allowbreak{}prueba} & Registrar un usuario (P06, dispara T06) & Permitido & \\
+4 & \texttt{usr\_\allowbreak{}admin\_\allowbreak{}prueba} & Generar el resumen del periodo (P10) & Permitido & \\
+5 & \texttt{usr\_\allowbreak{}admin\_\allowbreak{}prueba} & Anular un documento (P09, dispara T10) & Permitido & \\
+6 & \texttt{usr\_\allowbreak{}admin\_\allowbreak{}prueba} & Leer el hash de las contraseñas & Denegado & {\scriptsize \texttt{permission denied for table usuario}}\\
+7 & \texttt{usr\_\allowbreak{}admin\_\allowbreak{}prueba} & Borrar un documento & Denegado & {\scriptsize \texttt{permission denied for table documento}}\\
+8 & \texttt{usr\_\allowbreak{}admin\_\allowbreak{}prueba} & Borrar el historial de auditoria & Denegado & {\scriptsize \texttt{permission denied for table auditoria\_\allowbreak{}usuario}}\\
+9 & \texttt{usr\_\allowbreak{}admin\_\allowbreak{}prueba} & Crear una tabla & Denegado & {\scriptsize \texttt{permission denied for schema public}}\\
+10 & \texttt{usr\_\allowbreak{}coordinador\_\allowbreak{}prueba} & Ver documentos por carrera y periodo (V09) & Permitido & \\
+11 & \texttt{usr\_\allowbreak{}coordinador\_\allowbreak{}prueba} & Consultar asignaciones con el nombre del tutor & Permitido & \\
+12 & \texttt{usr\_\allowbreak{}coordinador\_\allowbreak{}prueba} & Leer correos de usuarios & Denegado & {\scriptsize \texttt{permission denied for table usuario}}\\
+13 & \texttt{usr\_\allowbreak{}coordinador\_\allowbreak{}prueba} & Subir un documento & Denegado & {\scriptsize \texttt{permission denied for table documento\_\allowbreak{}contenido}}\\
+14 & \texttt{usr\_\allowbreak{}coordinador\_\allowbreak{}prueba} & Anular un documento (P09) & Denegado & {\scriptsize \texttt{permission denied for procedure sp\_\allowbreak{}anular\_\allowbreak{}documento}}\\
+15 & \texttt{usr\_\allowbreak{}coordinador\_\allowbreak{}prueba} & Cerrar un periodo & Denegado & {\scriptsize \texttt{permission denied for table periodo}}\\
+16 & \texttt{usr\_\allowbreak{}tutor\_\allowbreak{}prueba} & Ver las carpetas del periodo & Permitido & \\
+17 & \texttt{usr\_\allowbreak{}tutor\_\allowbreak{}prueba} & Subir un documento con su archivo & Permitido & \\
+18 & \texttt{usr\_\allowbreak{}tutor\_\allowbreak{}prueba} & Anular un documento (P09, dispara T10) & Permitido & \\
+19 & \texttt{usr\_\allowbreak{}tutor\_\allowbreak{}prueba} & Cambiar el título de un documento & Denegado & {\scriptsize \texttt{permission denied for table documento}}\\
+20 & \texttt{usr\_\allowbreak{}tutor\_\allowbreak{}prueba} & Borrar un documento & Denegado & {\scriptsize \texttt{permission denied for table documento}}\\
+21 & \texttt{usr\_\allowbreak{}tutor\_\allowbreak{}prueba} & Asignarse un curso & Denegado & {\scriptsize \texttt{permission denied for table asignacion\_\allowbreak{}tutoria}}\\
+22 & \texttt{usr\_\allowbreak{}tutor\_\allowbreak{}prueba} & Cambiar su rol (P07) & Denegado & {\scriptsize \texttt{permission denied for procedure sp\_\allowbreak{}cambiar\_\allowbreak{}rol\_\allowbreak{}usuario}}\\
+23 & \texttt{usr\_\allowbreak{}tutor\_\allowbreak{}prueba} & Crear un periodo (P01) & Denegado & {\scriptsize \texttt{permission denied for procedure sp\_\allowbreak{}crear\_\allowbreak{}periodo}}\\
+24 & \texttt{usr\_\allowbreak{}auditor\_\allowbreak{}prueba} & Leer el historial de documentos & Permitido & \\
+25 & \texttt{usr\_\allowbreak{}auditor\_\allowbreak{}prueba} & Reporte por tutor (cursor C10) & Permitido & \\
+26 & \texttt{usr\_\allowbreak{}auditor\_\allowbreak{}prueba} & Alterar el historial & Denegado & {\scriptsize \texttt{permission denied for table auditoria\_\allowbreak{}documento}}\\
+27 & \texttt{usr\_\allowbreak{}auditor\_\allowbreak{}prueba} & Abrir el contenido de un archivo & Denegado & {\scriptsize \texttt{permission denied for table documento\_\allowbreak{}contenido}}\\
+28 & \texttt{usr\_\allowbreak{}auditor\_\allowbreak{}prueba} & Eliminar un usuario & Denegado & {\scriptsize \texttt{permission denied for table usuario}}\\
+29 & \texttt{usr\_\allowbreak{}app} & Validar el inicio de sesión & Permitido & \\
+30 & \texttt{usr\_\allowbreak{}app} & Subir un documento con su archivo & Permitido & \\
+31 & \texttt{usr\_\allowbreak{}app} & Anular un documento (P09) & Permitido & \\
+32 & \texttt{usr\_\allowbreak{}app} & Leer el historial de usuarios & Denegado & {\scriptsize \texttt{permission denied for table auditoria\_\allowbreak{}usuario}}\\
+33 & \texttt{usr\_\allowbreak{}app} & Crear roles de usuario en la tabla rol & Denegado & {\scriptsize \texttt{permission denied for table rol}}\\
+34 & \texttt{usr\_\allowbreak{}app} & Vaciar la tabla documento & Denegado & {\scriptsize \texttt{permission denied for table documento}}\\
+35 & \texttt{usr\_\allowbreak{}app} & Eliminar la tabla documento & Denegado & {\scriptsize \texttt{must be owner of table documento}}\\
+36 & \texttt{usr\_\allowbreak{}tutor\_\allowbreak{}prueba} & Ver formatos ANTES de revocar & Permitido & \\
+37 & \texttt{usr\_\allowbreak{}tutor\_\allowbreak{}prueba} & Ver formatos DESPUES de REVOKE SELECT & Denegado & {\scriptsize \texttt{permission denied for table formato}}\\
+38 & \texttt{usr\_\allowbreak{}tutor\_\allowbreak{}prueba} & Ver formatos al devolver el permiso (GRANT) & Permitido & \\
+39 & \texttt{usr\_\allowbreak{}auditor\_\allowbreak{}prueba} & Leer el historial al salir de rol\_\allowbreak{}auditor & Denegado & {\scriptsize \texttt{permission denied for table auditoria\_\allowbreak{}documento}}\\
+40 & \texttt{usr\_\allowbreak{}auditor\_\allowbreak{}prueba} & Leer el historial al volver a rol\_\allowbreak{}auditor & Permitido & \\
+\bottomrule
+\end{longtable}
+\endgroup
+\begin{lstlisting}[caption={Revocación comprobada con conexiones reales},label={lst:priv-revoca},numbers=none,columns=fixed,basewidth=.5em,basicstyle=\ttfamily\scriptsize]
+-- usr_tutor_prueba
+repositorioTutorias=> SELECT id, nombre FROM formato WHERE activo;
+ id |            nombre            
+----+------------------------------
+  1 | Formato de sesión de tutoría
+  2 | Informe de corte
+(2 rows)
+-- dueño de la base
+repositorioTutorias=# REVOKE SELECT ON formato FROM rol_tutor;
+REVOKE
+-- usr_tutor_prueba
+repositorioTutorias=> SELECT id, nombre FROM formato WHERE activo;
+ERROR:  permission denied for table formato
+-- dueño de la base
+repositorioTutorias=# GRANT SELECT ON formato TO rol_tutor;
+GRANT
+-- usr_tutor_prueba
+repositorioTutorias=> SELECT count(*) FROM formato;
+ count 
+-------
+     3
+(1 row)
+\end{lstlisting}
+
+\subsection{Integración con la aplicación}
+La aplicación se ejecutó con la cuenta \texttt{usr\_app} en lugar del dueño de la base, sin cambios en el código. Las 60 comprobaciones del Cuadro~\ref{tab:priv-app} fueron correctas y PostgreSQL no registró errores de permisos.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{9.6cm}r}
+\caption{Operaciones de la aplicación comprobadas con la cuenta \texttt{usr\_app}}\label{tab:priv-app}\\
+\toprule
+\textbf{Perfil} & \textbf{Operaciones} & \textbf{Pruebas}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Perfil} & \textbf{Operaciones} & \textbf{Pruebas}\\
+\midrule
+\endhead
+Administrador general & Iniciar sesión y abrir las 15 pantallas; crear, editar y eliminar facultades, carreras, usuarios, categorías y periodos; activar y cerrar periodos; crear y desactivar carpetas; asignar y quitar cursos; subir, reemplazar y quitar formatos; subir, editar, descargar y anular documentos. & 46\\\addlinespace
+Tutor & Iniciar sesión, ver carpetas, descargar un formato, subir, reemplazar, abrir y anular un documento, y rechazo al entrar a Usuarios. & 9\\\addlinespace
+Coordinador de carrera & Iniciar sesión, abrir Seguimiento, ver el avance de un tutor y abrir un documento. & 3\\\addlinespace
+Coordinador de área & Iniciar sesión y abrir Seguimiento. & 1\\\addlinespace
+Sin sesión & Recuperar y cambiar la contraseña. & 1\\
+\bottomrule
+\end{longtable}
+\endgroup
+\begin{figure}[H]\centering
+\includegraphics[width=.86\linewidth]{Imagenes/EVIDENCIAS/app_admin.png}
+\caption{Panel del administrador con la aplicación conectada como \texttt{usr\_app}.}\label{fig:priv-app_admin}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=.86\linewidth]{Imagenes/EVIDENCIAS/app_tutor.png}
+\caption{Carpetas del tutor con la misma conexión.}\label{fig:priv-app_tutor}
+\end{figure}
+
+\subsection{Ajustes y límites}
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item \textbf{Permiso insuficiente en los disparadores de auditoría.} T06 y T10 se ejecutaban con los permisos de quien hacía el cambio, así que habría que dar INSERT en el historial a todos. Se cambiaron a \texttt{SECURITY DEFINER}, igual que T03.
+\item \textbf{Usuario registrado en el historial.} Con \texttt{SECURITY DEFINER}, \texttt{current\_\allowbreak{}user} es el dueño de la base. El valor por defecto de \texttt{usuario\_\allowbreak{}bd} pasó a \texttt{session\_\allowbreak{}user}, y ahora guarda la cuenta que se conectó.
+\item \textbf{Permiso excesivo de ejecución.} PostgreSQL permite a cualquier cuenta (\texttt{PUBLIC}) ejecutar las funciones nuevas. Se revocó en las rutinas del proyecto y se concedió solo a los roles que las usan.
+\item \textbf{API web de Supabase.} El script también retira los permisos de los roles \texttt{anon} y \texttt{authenticated} cuando existen, porque la aplicación no usa esa API.
+\end{itemize}
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+\item Los permisos son por tabla y columna, no por fila. PostgreSQL impide que \texttt{rol\_\allowbreak{}tutor} cambie un título, pero que cada tutor vea solo sus documentos lo controla la aplicación. Hacerlo en la base requiere políticas por fila (RLS), que quedan para una etapa posterior.
+\item Como la aplicación usa una sola cuenta, PostgreSQL la limita como conjunto. La diferencia entre administrador, coordinador y tutor dentro de la aplicación la hacen los controladores.
+\item El auditor no lee los correos en la tabla \texttt{usuario}, pero sí los que quedaron en el historial \texttt{auditoria\_\allowbreak{}usuario}.
+\item Si se agregan tablas o funciones, hay que añadirlas a la matriz y volver a ejecutar el script.
 \end{itemize}
 
 % ---------------------- MATRIZ DE REQUISITOS ----------------------
@@ -696,8 +981,8 @@ RF-01, RF-02 ni RF-03 de los módulos anteriores.
 RF-01 & Registrar usuarios y asignarles un rol & Completado &
 Cubierto por RF-02. Ahora son cuatro roles (administrador general, coordinador de carrera,
 coordinador de área y tutor). \\
-RF-02 & Iniciar sesión con usuario y contraseña & Pendiente &
-Se deja para una versión posterior. Por ahora solo se registra el rol. \\
+RF-02 & Iniciar sesión con usuario y contraseña & Completado &
+Con correo y contraseña o con la cuenta de Google institucional. \\
 RF-03 & Consultar, modificar y desactivar usuarios & Pendiente &
 Consultar y modificar ya están en RF-02. Falta la opción de desactivar. \\
 RF-04 & Registrar y modificar asignaturas & Reemplazado &
@@ -717,12 +1002,13 @@ RF-10 & Editar los datos de los recursos & Completado &
 Cubierto por RF-03. Prueba: \ev{RF03\_editar\_documento.png}. \\
 RF-11 & Eliminar recursos & Completado &
 Cubierto por RF-03. Pide confirmación y elimina también el archivo guardado. \\
-RF-12 & Restringir operaciones según el rol & Pendiente &
-Depende del inicio de sesión, que se deja para una versión posterior. \\
+RF-12 & Restringir operaciones según el rol & Completado &
+Cada controlador exige el rol correspondiente y PostgreSQL limita la cuenta de la aplicación
+(Cuadro~\ref{tab:priv-matriz}). \\
 RF-13 & Detectar archivos repetidos & Pendiente & No se implementó en esta versión. \\
 \addlinespace
-RNF-01 & Cierre automático de sesión & Pendiente & Depende del inicio de sesión. \\
-RNF-02 & Contraseñas cifradas & Pendiente & Depende del inicio de sesión. \\
+RNF-01 & Cierre automático de sesión & Completado & La sesión vence tras 8 horas sin uso. \\
+RNF-02 & Contraseñas cifradas & Completado & Se guarda solo el hash bcrypt (extensión pgcrypto). \\
 RNF-03 & Rendimiento con volumen alto & Completado &
 Las tablas tienen índices en las llaves foráneas y en los campos de filtro. Se probó con
 200\,000 documentos: con índices, las consultas con filtro tardaron entre 3.1 y 14.5 ms
@@ -743,7 +1029,8 @@ El estudiante ya no es un actor del sistema; la prueba de usabilidad no se hizo.
 \item Los tres módulos funcionan de forma integrada en la rama \texttt{main}.
 \item Las restricciones \texttt{ON DELETE RESTRICT} evitan eliminar registros con documentos asociados.
 \item Con 200{,}000 documentos de prueba, los índices mejoraron las consultas con filtro (hasta 7.0 veces); no se probó con millones de registros.
-\item Como mejora futura se recomienda añadir inicio de sesión, respaldos automáticos y almacenamiento en la nube.
+\item Los roles de PostgreSQL limitan cada cuenta a las operaciones que necesita, y la aplicación funciona con una cuenta que no es dueña de la base.
+\item Como mejora futura se recomienda añadir políticas por fila y respaldos automáticos.
 \end{enumerate}
 
 \appendix
